@@ -8,6 +8,8 @@ import { DOMAIN_META, DomainIcon } from './DomainIcon.tsx';
 export interface ZoomRequest {
   cardId: string;
   rect: DOMRect;
+  pointerX?: number;
+  pointerY?: number;
   unit?: BoardUnit;
   liveMight?: number;
   fromTouch?: boolean;
@@ -78,6 +80,8 @@ export function CardFace({
     onInspect({
       cardId,
       rect: elRef.current.getBoundingClientRect(),
+      pointerX: e.clientX,
+      pointerY: e.clientY,
       unit,
       liveMight: displayMight,
       fromTouch: false,
@@ -95,13 +99,17 @@ export function CardFace({
     if (e.pointerType === 'mouse' || !onInspect) return;
     clearHold();
     heldZoom.current = false;
-    holdOrigin.current = { x: e.clientX, y: e.clientY };
+    const touchX = e.clientX;
+    const touchY = e.clientY;
+    holdOrigin.current = { x: touchX, y: touchY };
     holdTimer.current = window.setTimeout(() => {
       if (!elRef.current) return;
       heldZoom.current = true;
       onInspect({
         cardId,
         rect: elRef.current.getBoundingClientRect(),
+        pointerX: touchX,
+        pointerY: touchY,
         unit,
         liveMight: displayMight,
         fromTouch: true,

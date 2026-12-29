@@ -2,7 +2,8 @@
 
 .rf-battle-root {
   --rf-rail-w: clamp(92px, min(11vw, 18dvh), 166px);
-  --rf-unit-w: clamp(54px, min(6.6vw, 11.4dvh), 108px);
+  --rf-unit-w: clamp(50px, min(6.2vw, 10.2dvh), 100px);
+  --rf-bf-unit-w: clamp(44px, min(5.4vw, 8.2dvh), 84px);
   --rf-topbar-h: clamp(36px, 4.8dvh, 48px);
   --rf-dock-h: clamp(114px, 19.5dvh, 184px);
   --rf-hand-w: clamp(64px, calc((var(--rf-dock-h) - 16px) * 5 / 7), 120px);
@@ -180,22 +181,32 @@
 
 .rf-legend-pair {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 4px;
+  min-width: 0;
 }
 .rf-zone-mini-card {
   display: flex;
   flex-direction: column;
   gap: 2px;
   align-items: center;
+  min-width: 0;
+  width: 100%;
+}
+.rf-zone-mini-card .rf-card {
+  width: 100%;
+  min-width: 0;
 }
 .rf-zone-tag {
   font-size: 8px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   color: var(--rf-muted);
   text-align: center;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 .rf-empty-mini {
   width: 100%;
@@ -442,10 +453,15 @@
 .rf-bf-side {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
   gap: 6px;
   min-height: 0;
+  min-width: 0;
   overflow-x: auto;
+  overflow-y: hidden;
+}
+.rf-bf-side .rf-board-unit-slot {
+  width: var(--rf-bf-unit-w);
 }
 
 /* Right Rail: Clickable Piles & Action Lever */
@@ -561,12 +577,13 @@
 .rf-hand-center {
   display: flex;
   align-items: flex-end;
-  justify-content: center;
+  justify-content: safe center;
   gap: 6px;
   height: 100%;
   padding: 2px 4px;
   overflow-x: auto;
   overflow-y: visible;
+  min-width: 0;
 }
 .rf-hand-card-wrap {
   width: var(--rf-hand-w);
@@ -721,11 +738,69 @@
   pointer-events: none;
 }
 
+/* ==================== FOLDABLE / DUO INNER SCREEN & COMPACT TABLET (540–960px) ==================== */
+@media (max-width: 960px) {
+  .rf-battle-root {
+    --rf-rail-w: 88px;
+    --rf-unit-w: 56px;
+    --rf-bf-unit-w: 48px;
+    --rf-dock-h: 118px;
+    --rf-hand-w: 72px;
+  }
+  .rf-rail-left {
+    overflow: hidden;
+  }
+  /* Stack Legend & Champion vertically on fold/square inner screens so cards stay large & zero overlap */
+  .rf-legend-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .rf-legend-pair .rf-card {
+    max-width: 68px;
+  }
+  .rf-hand-dock {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .rf-dock-right-info, .rf-dock-hint {
+    display: none;
+  }
+  .rf-runes-strip {
+    max-width: 148px;
+    flex-shrink: 0;
+  }
+  .rf-battlefields-row {
+    gap: 6px;
+  }
+  .rf-bf-sanctum {
+    padding: 5px 7px;
+  }
+  .rf-bf-title-wrap {
+    font-size: 11px;
+  }
+  .rf-bf-rule-line {
+    font-size: 9.5px;
+  }
+}
+
+@media (max-width: 960px) and (max-height: 700px) {
+  .rf-battle-root {
+    --rf-rail-w: 114px;
+  }
+  .rf-legend-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3px;
+  }
+  .rf-legend-pair .rf-card {
+    max-width: none;
+  }
+}
+
 /* ==================== PHONE PORTRAIT & LANDSCAPE (RULES 28 & 36) ==================== */
 @media (max-width: 760px) {
   .rf-battle-root {
-    --rf-rail-w: 62px;
+    --rf-rail-w: 64px;
     --rf-unit-w: 48px;
+    --rf-bf-unit-w: 42px;
     --rf-dock-h: 104px;
     --rf-hand-w: 62px;
   }
@@ -738,7 +813,10 @@
   .rf-base-header { font-size: 9px; }
   .rf-res-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rf-legend-pair {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rf-legend-pair .rf-card {
+    max-width: 56px;
   }
   .rf-zone-tag { font-size: 7px; }
   .rf-spire-pips { display: none; }

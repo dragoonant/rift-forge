@@ -424,6 +424,46 @@ button {
   to { box-shadow: 0 0 24px rgba(244, 63, 94, 0.95); }
 }
 
+/* Champion Legend Ability Ready Pulsation */
+.rf-legend-ready-slot {
+  position: relative;
+  cursor: pointer;
+}
+.rf-legend-ability-ready {
+  border-color: #fde68a !important;
+  cursor: pointer;
+  animation: rfLegendPulse 1.35s ease-in-out infinite;
+}
+@keyframes rfLegendPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 12px rgba(229, 184, 92, 0.72), 0 0 4px rgba(34, 211, 238, 0.45);
+  }
+  50% {
+    transform: scale(1.055);
+    box-shadow: 0 0 28px rgba(34, 211, 238, 0.95), 0 0 18px rgba(253, 230, 138, 0.95);
+  }
+}
+.rf-legend-ready-pill {
+  margin-top: 2px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid #fde68a;
+  background: linear-gradient(90deg, #0891b2, #d97706);
+  color: #fffef5;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: rfLegendPillPulse 1.35s ease-in-out infinite;
+}
+@keyframes rfLegendPillPulse {
+  0%, 100% { box-shadow: 0 0 6px rgba(253, 230, 138, 0.6); filter: brightness(1); }
+  50% { box-shadow: 0 0 16px rgba(34, 211, 238, 0.95); filter: brightness(1.18); }
+}
+
 .rf-card-back {
   width: 100%;
   aspect-ratio: 5 / 7;

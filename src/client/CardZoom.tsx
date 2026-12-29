@@ -20,24 +20,89 @@ export function CardZoom({
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
   const isNarrow = vw < 700;
-  const cardW = isNarrow ? Math.min(230, vw - 24) : 264;
-  const cardH = Math.round(cardW * 1.4);
+  const cardW = isNarrow ? Math.min(220, vw - 24) : 264;
+  const cardH = Math.min(Math.round(cardW * 1.42), vh - 24);
   const glossary = extractGlossaryForCard(def);
-  const glossW = glossary.length > 0 && !isNarrow ? 236 : 0;
+  const glossW = glossary.length > 0 && !isNarrow && vw >= 900 ? 232 : 0;
   const totalW = cardW + (glossW ? glossW + 10 : 0);
 
-  // Anchor in-place over card, clamped inside viewport; hand grows upward; touch offsets away from finger
-  let left = req.rect.left + req.rect.width / 2 - cardW / 2;
-  let top = req.fromHand ? req.rect.bottom - cardH - 8 : req.rect.top + req.rect.height / 2 - cardH / 2;
+  // Rule 43: ALWAYS place zoomed card AWAY from the mouse cursor or finger so pointer NEVER obscures card text!
+  const px = req.pointerX ?? (req.rect.left + req.rect.width / 2);
+  const py = req.pointerY ?? (req.rect.top + req.rect.height / 2);
+  const pad = 12;
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+
+  let left = pad;
+  let top = pad;
 
   if (req.fromTouch) {
-    // Shift upward/sideways so thumb doesn't block rules text
-    top = req.rect.top - cardH - 18;
-    if (top < 12) top = Math.min(vh - cardH - 12, req.rect.bottom + 18);
+    // Touch: prefer well ABOVE the finger (48px clearance), else well BELOW the finger, else opposite horizontal half!
+    const aboveTop = Math.min(req.rect.top, py - 42) - cardH - 14;
+    const belowTop = Math.max(req.rect.bottom, py + 48) + 14;
+    if (aboveTop >= pad) {
+      top = aboveTop;
+      left = clamp(req.rect.left + req.rect.width / 2 - totalW / 2, pad, vw - totalW - pad);
+    } else if (belowTop + cardH + pad <= vh) {
+      top = belowTop;
+      left = clamp(req.rect.left + req.rect.width / 2 - totalW / 2, pad, vw - totalW - pad);
+    } else {
+      // Constrained height (e.g. phone landscape): place on opposite horizontal side from finger
+      left = px < vw / 2 ? vw - totalW - pad : pad;
+      top = clamp(vh / 2 - cardH / 2, pad, vh - cardH - pad);
+    }
+  } else {
+    // Desktop hover: place adjacent to the hovered card & cursor with >= 22px gutter
+    const gutter = 22;
+    const rightLeft = Math.max(req.rect.right + gutter, px + 26);
+    const leftLeft = Math.min(req.rect.left - gutter, px - 26) - totalW;
+    const aboveTop = Math.min(req.rect.top - 16, py - 26) - cardH;
+    const belowTop = Math.max(req.rect.bottom + 16, py + 26);
+    const centeredTop = clamp(req.rect.top + req.rect.height / 2 - cardH / 2, pad, vh - cardH - pad);
+
+    if (req.fromHand && aboveTop >= pad) {
+      // Hand cards sit along the bottom dock -> float cleanly ABOVE the hand card, away from the cursor below
+      top = aboveTop;
+      left = clamp(req.rect.left + req.rect.width / 2 - totalW / 2, pad, vw - totalW - pad);
+    } else if (px < vw / 2 && rightLeft + totalW + pad <= vw) {
+      left = rightLeft;
+      top = centeredTop;
+    } else if (px >= vw / 2 && leftLeft >= pad) {
+      left = leftLeft;
+      top = centeredTop;
+    } else if (rightLeft + totalW + pad <= vw) {
+      left = rightLeft;
+      top = centeredTop;
+    } else if (leftLeft >= pad) {
+      left = leftLeft;
+      top = centeredTop;
+    } else if (aboveTop >= pad) {
+      top = aboveTop;
+      left = clamp(req.rect.left + req.rect.width / 2 - totalW / 2, pad, vw - totalW - pad);
+    } else if (belowTop + cardH + pad <= vh) {
+      top = belowTop;
+      left = clamp(req.rect.left + req.rect.width / 2 - totalW / 2, pad, vw - totalW - pad);
+    } else {
+      // Final fallback: opposite viewport corner from pointer
+      left = px < vw / 2 ? vw - totalW - pad : pad;
+      top = py < vh / 2 ? vh - cardH - pad : pad;
+    }
   }
 
-  left = Math.max(12, Math.min(vw - totalW - 12, left));
-  top = Math.max(12, Math.min(vh - cardH - 12, top));
+  left = clamp(left, pad, Math.max(pad, vw - totalW - pad));
+  top = clamp(top, pad, Math.max(pad, vh - cardH - pad));
+
+  // Hard Rule 43 guarantee: if clamped box still contains (px, py), flip to the farthest side away from pointer
+  const pointerInside = px >= left - 8 && px <= left + totalW + 8 && py >= top - 8 && py <= top + cardH + 8;
+  if (pointerInside) {
+    if (vw - totalW - pad - px > px - pad) {
+      left = Math.max(pad, vw - totalW - pad);
+    } else {
+      left = pad;
+    }
+    if (px >= left - 8 && px <= left + totalW + 8 && py >= top - 8 && py <= top + cardH + 8) {
+      top = py < vh / 2 ? Math.max(pad, vh - cardH - pad) : pad;
+    }
+  }
 
   const primaryDomain = def.domains[0] ?? null;
   const domColor = primaryDomain ? DOMAIN_META[primaryDomain].color : '#38bdf8';
@@ -47,6 +112,7 @@ export function CardZoom({
   return (
     <div
       className={`rf-zoom-wrap ${req.pinned ? 'rf-zoom-pinned' : ''}`}
+      data-testid="card-zoom"
       style={{ left, top }}
       onClick={req.pinned ? onDismiss : undefined}
     >

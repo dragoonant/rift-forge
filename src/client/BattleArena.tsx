@@ -710,7 +710,7 @@ export function BattleArena({
 
           <div className="rf-legend-pair rf-my-legends">
             <div
-              className="rf-zone-mini-card"
+              className={`rf-zone-mini-card ${canActivateLegend ? 'rf-legend-ready-slot' : ''}`}
               data-testid="legend-zone-0"
               onClick={() => canActivateLegend && safeDispatch({ type: 'ACTIVATE_LEGEND' })}
             >
@@ -720,8 +720,22 @@ export function BattleArena({
                 compact
                 exhausted={p0.legendExhausted}
                 playable={canActivateLegend}
+                className={canActivateLegend ? 'rf-legend-ability-ready' : ''}
                 onInspect={onInspect}
               />
+              {canActivateLegend && (
+                <button
+                  type="button"
+                  className="rf-legend-ready-pill"
+                  data-testid="legend-ready-badge"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    safeDispatch({ type: 'ACTIVATE_LEGEND' });
+                  }}
+                >
+                  READY
+                </button>
+              )}
             </div>
 
             <div className="rf-zone-mini-card" data-testid="champion-zone-0">
