@@ -1,0 +1,5041 @@
+// Generated from official Riftbound: Origins card data via tools/build-card-data.mjs
+// Audited 1:1 against docs/sources/cards.json by tools/audit-cards.ts
+import type { CardDef } from '../engine/types.ts';
+import { TOKENS } from './tokens.ts';
+
+export const BASE_CARDS: Record<string, CardDef> = {
+  "ogn-001-298": {
+    "id": "ogn-001-298",
+    "name": "Blazing Scorcher",
+    "fullName": "Blazing Scorcher",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Dragon",
+      "Noxus"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 5,
+    "keywords": [
+      "Accelerate"
+    ],
+    "rulesText": "Accelerate",
+    "effectId": "ogn-001-298"
+  },
+  "ogn-003-298": {
+    "id": "ogn-003-298",
+    "name": "Chemtech Enforcer",
+    "fullName": "Chemtech Enforcer",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Zaun"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Assault"
+    ],
+    "assaultValue": 2,
+    "rulesText": "Assault 2 • When you play me, discard 1.",
+    "effectId": "ogn-003-298"
+  },
+  "ogn-004-298": {
+    "id": "ogn-004-298",
+    "name": "Cleave",
+    "fullName": "Cleave",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Give a unit Assault 3 this turn.",
+    "effectId": "ogn-004-298"
+  },
+  "ogn-005-298": {
+    "id": "ogn-005-298",
+    "name": "Disintegrate",
+    "fullName": "Disintegrate",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 4,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Deal 3 to a unit at a battlefield. If this kills it, do this: draw 1.",
+    "effectId": "ogn-005-298"
+  },
+  "ogn-006-298": {
+    "id": "ogn-006-298",
+    "name": "Flame Chompers",
+    "fullName": "Flame Chompers",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Zaun"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When you discard me, you may pay 1 Domain Power to play me.",
+    "effectId": "ogn-006-298"
+  },
+  "ogn-007-298": {
+    "id": "ogn-007-298",
+    "name": "Fury Rune",
+    "fullName": "Fury Rune",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Rune",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Add 1 Energy. Recycle to bottom of Rune Deck: Add 1 Fury Power.",
+    "effectId": "ogn-007-298"
+  },
+  "ogn-008-298": {
+    "id": "ogn-008-298",
+    "name": "Get Excited!",
+    "fullName": "Get Excited!",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Discard 1. Deal its Energy cost as damage to a unit at a battlefield.",
+    "effectId": "ogn-008-298"
+  },
+  "ogn-009-298": {
+    "id": "ogn-009-298",
+    "name": "Hextech Ray",
+    "fullName": "Hextech Ray",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Deal 3 to a unit at a battlefield.",
+    "effectId": "ogn-009-298"
+  },
+  "ogn-010-298": {
+    "id": "ogn-010-298",
+    "name": "Legion Rearguard",
+    "fullName": "Legion Rearguard",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Trifarian",
+      "Noxus"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Accelerate"
+    ],
+    "rulesText": "Accelerate",
+    "effectId": "ogn-010-298"
+  },
+  "ogn-012-298": {
+    "id": "ogn-012-298",
+    "name": "Noxus Hopeful",
+    "fullName": "Noxus Hopeful",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Trifarian",
+      "Noxus"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Legion"
+    ],
+    "rulesText": "Legion — I cost 2 Energy less.",
+    "effectId": "ogn-012-298"
+  },
+  "ogn-013-298": {
+    "id": "ogn-013-298",
+    "name": "Pouty Poro",
+    "fullName": "Pouty Poro",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Poro"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Deflect"
+    ],
+    "deflectValue": 1,
+    "rulesText": "Deflect",
+    "effectId": "ogn-013-298"
+  },
+  "ogn-014-298": {
+    "id": "ogn-014-298",
+    "name": "Sky Splitter",
+    "fullName": "Sky Splitter",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 8,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • This spell's Energy cost is reduced by the highest Might among units you control. • Deal 5 to a unit at a battlefield.",
+    "effectId": "ogn-014-298"
+  },
+  "ogn-015-298": {
+    "id": "ogn-015-298",
+    "name": "Captain Farron",
+    "fullName": "Captain Farron",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Trifarian",
+      "Noxus"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "Other friendly units here have Assault.",
+    "effectId": "ogn-015-298"
+  },
+  "ogn-016-298": {
+    "id": "ogn-016-298",
+    "name": "Dangerous Duo",
+    "fullName": "Dangerous Duo",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Mech",
+      "Bandle City"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Legion"
+    ],
+    "rulesText": "Legion — When you play me, give a unit +2 Might this turn.",
+    "effectId": "ogn-016-298"
+  },
+  "ogn-017-298": {
+    "id": "ogn-017-298",
+    "name": "Iron Ballista",
+    "fullName": "Iron Ballista",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "This enters exhausted. • Exhaust: Deal 2 to a unit at a battlefield.",
+    "effectId": "ogn-017-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-019-298": {
+    "id": "ogn-019-298",
+    "name": "Raging Soul",
+    "fullName": "Raging Soul",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Spirit",
+      "Shadow Isles"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "If you've discarded a card this turn, I have Assault and Ganking.",
+    "effectId": "ogn-019-298"
+  },
+  "ogn-021-298": {
+    "id": "ogn-021-298",
+    "name": "Sun Disc",
+    "fullName": "Sun Disc",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Legion — The next unit you play this turn enters ready.",
+    "effectId": "ogn-021-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-024-298": {
+    "id": "ogn-024-298",
+    "name": "Void Seeker",
+    "fullName": "Void Seeker",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Deal 4 to a unit at a battlefield. Draw 1.",
+    "effectId": "ogn-024-298"
+  },
+  "ogn-027-298": {
+    "id": "ogn-027-298",
+    "name": "Darius",
+    "subtitle": "Trifarian",
+    "fullName": "Darius, Trifarian",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Trifarian",
+      "Darius",
+      "Noxus"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When you play your second card in a turn, give me +2 Might this turn and ready me.",
+    "effectId": "ogn-027-298"
+  },
+  "ogn-028-298": {
+    "id": "ogn-028-298",
+    "name": "Draven",
+    "subtitle": "Showboat",
+    "fullName": "Draven, Showboat",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Draven",
+      "Noxus"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "My Might is increased by your points.",
+    "effectId": "ogn-028-298"
+  },
+  "ogn-029-298": {
+    "id": "ogn-029-298",
+    "name": "Falling Star",
+    "fullName": "Falling Star",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 2,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Deal 3 to a unit. • Deal 3 to a unit.",
+    "effectId": "ogn-029-298"
+  },
+  "ogn-030-298": {
+    "id": "ogn-030-298",
+    "name": "Jinx",
+    "subtitle": "Demolitionist",
+    "fullName": "Jinx, Demolitionist",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Jinx",
+      "Zaun"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Accelerate",
+      "Assault"
+    ],
+    "assaultValue": 2,
+    "rulesText": "Accelerate • Assault 2 • When you play me, discard 2.",
+    "effectId": "ogn-030-298"
+  },
+  "ogn-032-298": {
+    "id": "ogn-032-298",
+    "name": "Ravenborn Tome",
+    "fullName": "Ravenborn Tome",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: The next spell you play this turn deals 1 Bonus Damage.",
+    "effectId": "ogn-032-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-034-298": {
+    "id": "ogn-034-298",
+    "name": "Tryndamere",
+    "subtitle": "Barbarian",
+    "fullName": "Tryndamere, Barbarian",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Tryndamere",
+      "Freljord"
+    ],
+    "energy": 7,
+    "power": 2,
+    "might": 8,
+    "keywords": [],
+    "rulesText": "When I conquer after an attack, if you assigned 5 or more excess damage to enemy units, you score 1 point.",
+    "effectId": "ogn-034-298"
+  },
+  "ogn-035-298": {
+    "id": "ogn-035-298",
+    "name": "Vayne",
+    "subtitle": "Hunter",
+    "fullName": "Vayne, Hunter",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Vayne",
+      "Demacia"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 2,
+    "keywords": [
+      "Assault"
+    ],
+    "assaultValue": 3,
+    "rulesText": "Assault 3 • If an opponent controls a battlefield, I enter ready. • When I conquer, you may pay 1 Energy to return me to my owner's hand.",
+    "effectId": "ogn-035-298"
+  },
+  "ogn-036-298": {
+    "id": "ogn-036-298",
+    "name": "Vi",
+    "subtitle": "Destructive",
+    "fullName": "Vi, Destructive",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Vi",
+      "Piltover"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Ganking"
+    ],
+    "rulesText": "Ganking • Recycle 1 from your trash: Give me +1 Might this turn.",
+    "effectId": "ogn-036-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": false
+  },
+  "ogn-037-298": {
+    "id": "ogn-037-298",
+    "name": "Immortal Phoenix",
+    "fullName": "Immortal Phoenix",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Spirit"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Assault"
+    ],
+    "assaultValue": 2,
+    "rulesText": "Assault 2 • When you kill a unit with a spell, you may pay 1 Energy1 Domain Power to play me from your trash.",
+    "effectId": "ogn-037-298"
+  },
+  "ogn-039-298": {
+    "id": "ogn-039-298",
+    "name": "Kai'Sa",
+    "subtitle": "Survivor",
+    "fullName": "Kai'Sa, Survivor",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Kai'Sa",
+      "The Void"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Accelerate"
+    ],
+    "rulesText": "Accelerate • When I conquer, draw 1.",
+    "effectId": "ogn-039-298"
+  },
+  "ogn-040-298": {
+    "id": "ogn-040-298",
+    "name": "Seal of Rage",
+    "fullName": "Seal of Rage",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Add 1 Domain Power.",
+    "effectId": "ogn-040-298",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-041-298": {
+    "id": "ogn-041-298",
+    "name": "Volibear",
+    "subtitle": "Furious",
+    "fullName": "Volibear, Furious",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Volibear",
+      "Freljord"
+    ],
+    "energy": 10,
+    "power": 2,
+    "might": 9,
+    "keywords": [
+      "Deflect"
+    ],
+    "deflectValue": 2,
+    "rulesText": "Deflect 2 • When I attack, deal 5 damage split among any number of enemy units here.",
+    "effectId": "ogn-041-298"
+  },
+  "ogn-042-298": {
+    "id": "ogn-042-298",
+    "name": "Calm Rune",
+    "fullName": "Calm Rune",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Rune",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Add 1 Energy. Recycle to bottom of Rune Deck: Add 1 Calm Power.",
+    "effectId": "ogn-042-298"
+  },
+  "ogn-043-298": {
+    "id": "ogn-043-298",
+    "name": "Charm",
+    "fullName": "Charm",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Move an enemy unit.",
+    "effectId": "ogn-043-298"
+  },
+  "ogn-044-298": {
+    "id": "ogn-044-298",
+    "name": "Clockwork Keeper",
+    "fullName": "Clockwork Keeper",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Shurima"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "You may pay 1 Domain Power as an additional cost to play me. • When you play me, if you paid the additional cost, draw 1.",
+    "effectId": "ogn-044-298"
+  },
+  "ogn-045-298": {
+    "id": "ogn-045-298",
+    "name": "Defy",
+    "fullName": "Defy",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Counter a spell that costs no more than 4 Energy and no more than 1 Power.",
+    "effectId": "ogn-045-298"
+  },
+  "ogn-046-298": {
+    "id": "ogn-046-298",
+    "name": "En Garde",
+    "fullName": "En Garde",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Give a friendly unit +1 Might this turn, then an additional +1 Might this turn if it is the only unit you control there.",
+    "effectId": "ogn-046-298"
+  },
+  "ogn-050-298": {
+    "id": "ogn-050-298",
+    "name": "Rune Prison",
+    "fullName": "Rune Prison",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Stun a unit.",
+    "effectId": "ogn-050-298"
+  },
+  "ogn-051-298": {
+    "id": "ogn-051-298",
+    "name": "Solari Shieldbearer",
+    "fullName": "Solari Shieldbearer",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Mount Targon"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "When you play me, stun a unit.",
+    "effectId": "ogn-051-298"
+  },
+  "ogn-052-298": {
+    "id": "ogn-052-298",
+    "name": "Stalwart Poro",
+    "fullName": "Stalwart Poro",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Poro"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Shield"
+    ],
+    "shieldValue": 1,
+    "rulesText": "Shield",
+    "effectId": "ogn-052-298"
+  },
+  "ogn-053-298": {
+    "id": "ogn-053-298",
+    "name": "Stand United",
+    "fullName": "Stand United",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action",
+      "Hidden"
+    ],
+    "rulesText": "Hidden • Action • Buff a friendly unit. Buffs give an additional +1 Might to friendly units this turn.",
+    "effectId": "ogn-053-298"
+  },
+  "ogn-054-298": {
+    "id": "ogn-054-298",
+    "name": "Sunlit Guardian",
+    "fullName": "Sunlit Guardian",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Shurima"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Tank",
+      "Shield"
+    ],
+    "shieldValue": 1,
+    "rulesText": "Shield • Tank",
+    "effectId": "ogn-054-298"
+  },
+  "ogn-055-298": {
+    "id": "ogn-055-298",
+    "name": "Wielder of Water",
+    "fullName": "Wielder of Water",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Ionia"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "While I'm attacking or defending alone, I have +2 Might.",
+    "effectId": "ogn-055-298"
+  },
+  "ogn-057-298": {
+    "id": "ogn-057-298",
+    "name": "Block",
+    "fullName": "Block",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action",
+      "Hidden"
+    ],
+    "rulesText": "Hidden • Action • Give a unit Shield 3 and Tank this turn.",
+    "effectId": "ogn-057-298"
+  },
+  "ogn-058-298": {
+    "id": "ogn-058-298",
+    "name": "Discipline",
+    "fullName": "Discipline",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Give a unit +2 Might this turn. Draw 1.",
+    "effectId": "ogn-058-298"
+  },
+  "ogn-059-298": {
+    "id": "ogn-059-298",
+    "name": "Eclipse Herald",
+    "fullName": "Eclipse Herald",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Bird",
+      "Mount Targon"
+    ],
+    "energy": 7,
+    "power": 1,
+    "might": 7,
+    "keywords": [],
+    "rulesText": "When you stun an enemy unit, ready me and give me +1 Might this turn.",
+    "effectId": "ogn-059-298"
+  },
+  "ogn-061-298": {
+    "id": "ogn-061-298",
+    "name": "Poro Herder",
+    "fullName": "Poro Herder",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Freljord"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When you play me, if you control a Poro, buff me and draw 1.",
+    "effectId": "ogn-061-298"
+  },
+  "ogn-063-298": {
+    "id": "ogn-063-298",
+    "name": "Spirit's Refuge",
+    "fullName": "Spirit's Refuge",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you play this, buff a friendly unit. • Friendly buffed units have Deflect if they didn't already.",
+    "effectId": "ogn-063-298"
+  },
+  "ogn-064-298": {
+    "id": "ogn-064-298",
+    "name": "Wind Wall",
+    "fullName": "Wind Wall",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 2,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Counter a spell.",
+    "effectId": "ogn-064-298"
+  },
+  "ogn-065-298": {
+    "id": "ogn-065-298",
+    "name": "Wizened Elder",
+    "fullName": "Wizened Elder",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Ionia"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "While I'm buffed, I have an additional +1 Might.",
+    "effectId": "ogn-065-298"
+  },
+  "ogn-066a-298": {
+    "id": "ogn-066a-298",
+    "name": "Ahri",
+    "subtitle": "Alluring",
+    "fullName": "Ahri, Alluring",
+    "setCode": "ogn",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Ahri",
+      "Ionia"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "When I hold, you score 1 point.",
+    "effectId": "ogn-066a-298"
+  },
+  "ogn-072-298": {
+    "id": "ogn-072-298",
+    "name": "Solari Shrine",
+    "fullName": "Solari Shrine",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you kill a stunned enemy unit, you may exhaust this to draw 1.",
+    "effectId": "ogn-072-298"
+  },
+  "ogn-073-298": {
+    "id": "ogn-073-298",
+    "name": "Sona",
+    "subtitle": "Harmonious",
+    "fullName": "Sona, Harmonious",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Sona",
+      "Demacia"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "At the end of your turn, if I'm at a battlefield, ready up to 4 friendly runes.",
+    "effectId": "ogn-073-298"
+  },
+  "ogn-074-298": {
+    "id": "ogn-074-298",
+    "name": "Taric",
+    "subtitle": "Protector",
+    "fullName": "Taric, Protector",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Taric",
+      "Mount Targon"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Tank",
+      "Shield"
+    ],
+    "shieldValue": 1,
+    "rulesText": "Shield • Tank • Other friendly units here have Shield.",
+    "effectId": "ogn-074-298"
+  },
+  "ogn-076-298": {
+    "id": "ogn-076-298",
+    "name": "Yasuo",
+    "subtitle": "Remorseful",
+    "fullName": "Yasuo, Remorseful",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Yasuo",
+      "Ionia"
+    ],
+    "energy": 6,
+    "power": 2,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "When I attack, deal damage equal to my Might to an enemy unit here.",
+    "effectId": "ogn-076-298"
+  },
+  "ogn-077-298": {
+    "id": "ogn-077-298",
+    "name": "Zhonya's Hourglass",
+    "fullName": "Zhonya's Hourglass",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Hidden"
+    ],
+    "rulesText": "Hidden • If a friendly unit would die, kill this instead. Heal that unit, exhaust it, and recall it.",
+    "effectId": "ogn-077-298"
+  },
+  "ogn-078-298": {
+    "id": "ogn-078-298",
+    "name": "Lee Sin",
+    "subtitle": "Ascetic",
+    "fullName": "Lee Sin, Ascetic",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Lee Sin",
+      "Ionia"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Shield"
+    ],
+    "shieldValue": 1,
+    "rulesText": "Shield • Exhaust: Buff me. • I can have any number of buffs.",
+    "effectId": "ogn-078-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-079a-298": {
+    "id": "ogn-079a-298",
+    "name": "Leona",
+    "subtitle": "Zealot",
+    "fullName": "Leona, Zealot",
+    "setCode": "ogn",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Leona",
+      "Mount Targon"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "If an opponent's score is within 3 points of the Victory Score, I enter ready. • Stunned enemy units here have -8 Might, to a minimum of 1 Might.",
+    "effectId": "ogn-079a-298"
+  },
+  "ogn-081-298": {
+    "id": "ogn-081-298",
+    "name": "Seal of Focus",
+    "fullName": "Seal of Focus",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Add 1 Domain Power.",
+    "effectId": "ogn-081-298",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-083-298": {
+    "id": "ogn-083-298",
+    "name": "Consult the Past",
+    "fullName": "Consult the Past",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 4,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction",
+      "Hidden"
+    ],
+    "rulesText": "Hidden • Reaction • Draw 2.",
+    "effectId": "ogn-083-298"
+  },
+  "ogn-084-298": {
+    "id": "ogn-084-298",
+    "name": "Eager Apprentice",
+    "fullName": "Eager Apprentice",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Piltover"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "While I'm at a battlefield, the Energy costs for spells you play is reduced by 1 Energy, to a minimum of 1 Energy.",
+    "effectId": "ogn-084-298"
+  },
+  "ogn-085-298": {
+    "id": "ogn-085-298",
+    "name": "Falling Comet",
+    "fullName": "Falling Comet",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 5,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Deal 6 to a unit at a battlefield.",
+    "effectId": "ogn-085-298"
+  },
+  "ogn-087-298": {
+    "id": "ogn-087-298",
+    "name": "Lecturing Yordle",
+    "fullName": "Lecturing Yordle",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Yordle",
+      "Bandle City"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Tank"
+    ],
+    "rulesText": "Tank • When you play me, draw 1.",
+    "effectId": "ogn-087-298"
+  },
+  "ogn-089a-298": {
+    "id": "ogn-089a-298",
+    "name": "Mind Rune",
+    "fullName": "Mind Rune",
+    "setCode": "ogn",
+    "rarity": "Showcase",
+    "cardType": "Rune",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Add 1 Energy. Recycle to bottom of Rune Deck: Add 1 Mind Power.",
+    "effectId": "ogn-089a-298"
+  },
+  "ogn-090-298": {
+    "id": "ogn-090-298",
+    "name": "Orb of Regret",
+    "fullName": "Orb of Regret",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Give a unit -1 Might this turn, to a minimum of 1 Might.",
+    "effectId": "ogn-090-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-092-298": {
+    "id": "ogn-092-298",
+    "name": "Riptide Rex",
+    "fullName": "Riptide Rex",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Pirate",
+      "Bilgewater"
+    ],
+    "energy": 6,
+    "power": 2,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "When you play me, deal 6 to an enemy unit at a battlefield.",
+    "effectId": "ogn-092-298"
+  },
+  "ogn-093-298": {
+    "id": "ogn-093-298",
+    "name": "Smoke Screen",
+    "fullName": "Smoke Screen",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Give a unit -4 Might this turn, to a minimum of 1 Might.",
+    "effectId": "ogn-093-298"
+  },
+  "ogn-094-298": {
+    "id": "ogn-094-298",
+    "name": "Sprite Call",
+    "fullName": "Sprite Call",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action",
+      "Hidden"
+    ],
+    "rulesText": "Hidden • Action • Play a ready 3 Might Sprite unit token with Temporary.",
+    "effectId": "ogn-094-298"
+  },
+  "ogn-095-298": {
+    "id": "ogn-095-298",
+    "name": "Stupefy",
+    "fullName": "Stupefy",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Give a unit -1 Might this turn, to a minimum of 1 Might. Draw 1.",
+    "effectId": "ogn-095-298"
+  },
+  "ogn-096-298": {
+    "id": "ogn-096-298",
+    "name": "Watchful Sentry",
+    "fullName": "Watchful Sentry",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Freljord"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 1,
+    "keywords": [
+      "Deathknell"
+    ],
+    "rulesText": "Deathknell — Draw 1.",
+    "effectId": "ogn-096-298"
+  },
+  "ogn-097-298": {
+    "id": "ogn-097-298",
+    "name": "Blastcone Fae",
+    "fullName": "Blastcone Fae",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Fae",
+      "Bandle City"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 2,
+    "keywords": [
+      "Hidden"
+    ],
+    "rulesText": "Hidden • When you play me, give a unit -2 Might this turn, to a minimum of 1 Might.",
+    "effectId": "ogn-097-298"
+  },
+  "ogn-098-298": {
+    "id": "ogn-098-298",
+    "name": "Energy Conduit",
+    "fullName": "Energy Conduit",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Add 1 Energy.",
+    "effectId": "ogn-098-298",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-100-298": {
+    "id": "ogn-100-298",
+    "name": "Gemcraft Seer",
+    "fullName": "Gemcraft Seer",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Mount Targon"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Vision"
+    ],
+    "rulesText": "Vision • Other friendly units have Vision.",
+    "effectId": "ogn-100-298"
+  },
+  "ogn-101-298": {
+    "id": "ogn-101-298",
+    "name": "Mushroom Pouch",
+    "fullName": "Mushroom Pouch",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "At the start of your Beginning Phase, if you control a facedown card at a battlefield, draw 1.",
+    "effectId": "ogn-101-298"
+  },
+  "ogn-103-298": {
+    "id": "ogn-103-298",
+    "name": "Ravenbloom Student",
+    "fullName": "Ravenbloom Student",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Noxus"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "When you play a spell, give me +1 Might this turn.",
+    "effectId": "ogn-103-298"
+  },
+  "ogn-104-298": {
+    "id": "ogn-104-298",
+    "name": "Retreat",
+    "fullName": "Retreat",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Return a friendly unit to its owner's hand. Its owner channels 1 rune exhausted.",
+    "effectId": "ogn-104-298"
+  },
+  "ogn-105-298": {
+    "id": "ogn-105-298",
+    "name": "Singularity",
+    "fullName": "Singularity",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 6,
+    "power": 2,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Deal 6 to each of up to two units.",
+    "effectId": "ogn-105-298"
+  },
+  "ogn-106-298": {
+    "id": "ogn-106-298",
+    "name": "Sprite Mother",
+    "fullName": "Sprite Mother",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Fae"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When you play me, play a ready 3 Might Sprite unit token with Temporary here.",
+    "effectId": "ogn-106-298"
+  },
+  "ogn-110-298": {
+    "id": "ogn-110-298",
+    "name": "Ekko",
+    "subtitle": "Recurrent",
+    "fullName": "Ekko, Recurrent",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Ekko",
+      "Zaun"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Accelerate",
+      "Deathknell"
+    ],
+    "rulesText": "Accelerate • Deathknell — Recycle me to ready your runes.",
+    "effectId": "ogn-110-298"
+  },
+  "ogn-112a-298": {
+    "id": "ogn-112a-298",
+    "name": "Kai'Sa",
+    "subtitle": "Evolutionary",
+    "fullName": "Kai'Sa, Evolutionary",
+    "setCode": "ogn",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Kai'Sa",
+      "The Void"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 6,
+    "keywords": [
+      "Ganking"
+    ],
+    "rulesText": "Ganking • When I conquer, you may play a spell from your trash with Energy cost less than your points without paying its Energy cost. Then recycle it.",
+    "effectId": "ogn-112a-298"
+  },
+  "ogn-114-298": {
+    "id": "ogn-114-298",
+    "name": "Progress Day",
+    "fullName": "Progress Day",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 6,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Draw 4.",
+    "effectId": "ogn-114-298"
+  },
+  "ogn-116-298": {
+    "id": "ogn-116-298",
+    "name": "Thousand-Tailed Watcher",
+    "fullName": "Thousand-Tailed Watcher",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Ionia"
+    ],
+    "energy": 7,
+    "power": 1,
+    "might": 7,
+    "keywords": [
+      "Accelerate"
+    ],
+    "rulesText": "Accelerate • When you play me, give enemy units -3 Might this turn, to a minimum of 1 Might.",
+    "effectId": "ogn-116-298"
+  },
+  "ogn-117-298": {
+    "id": "ogn-117-298",
+    "name": "Viktor",
+    "subtitle": "Innovator",
+    "fullName": "Viktor, Innovator",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Viktor",
+      "Zaun"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When you play a card on an opponent's turn, play a 1 Might Recruit unit token in your base.",
+    "effectId": "ogn-117-298"
+  },
+  "ogn-118-298": {
+    "id": "ogn-118-298",
+    "name": "Wraith of Echoes",
+    "fullName": "Wraith of Echoes",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Spirit",
+      "Shadow Isles"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "The first time another friendly unit dies each turn, draw 1.",
+    "effectId": "ogn-118-298"
+  },
+  "ogn-119a-298": {
+    "id": "ogn-119a-298",
+    "name": "Ahri",
+    "subtitle": "Inquisitive",
+    "fullName": "Ahri, Inquisitive",
+    "setCode": "ogn",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Ahri",
+      "Ionia"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When I attack or defend, give an enemy unit here -2 Might this turn, to a minimum of 1 Might.",
+    "effectId": "ogn-119a-298"
+  },
+  "ogn-120-298": {
+    "id": "ogn-120-298",
+    "name": "Seal of Insight",
+    "fullName": "Seal of Insight",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Add 1 Domain Power.",
+    "effectId": "ogn-120-298",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-121-298": {
+    "id": "ogn-121-298",
+    "name": "Teemo",
+    "subtitle": "Strategist",
+    "fullName": "Teemo, Strategist",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Yordle",
+      "Teemo",
+      "Bandle City"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 2,
+    "keywords": [
+      "Hidden"
+    ],
+    "rulesText": "Hidden • When I defend, choose an enemy unit here and reveal the top 5 cards of your Main Deck. Deal 1 to that unit for each card with Hidden revealed this way, then recycle the revealed cards.",
+    "effectId": "ogn-121-298"
+  },
+  "ogn-124-298": {
+    "id": "ogn-124-298",
+    "name": "Arena Bar",
+    "fullName": "Arena Bar",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Buff an exhausted friendly unit.",
+    "effectId": "ogn-124-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-125-298": {
+    "id": "ogn-125-298",
+    "name": "Bilgewater Bully",
+    "fullName": "Bilgewater Bully",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Bilgewater"
+    ],
+    "energy": 6,
+    "power": 0,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "While I'm buffed, I have Ganking.",
+    "effectId": "ogn-125-298"
+  },
+  "ogn-126-298": {
+    "id": "ogn-126-298",
+    "name": "Body Rune",
+    "fullName": "Body Rune",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Rune",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Add 1 Energy. Recycle to bottom of Rune Deck: Add 1 Body Power.",
+    "effectId": "ogn-126-298"
+  },
+  "ogn-127-298": {
+    "id": "ogn-127-298",
+    "name": "Cannon Barrage",
+    "fullName": "Cannon Barrage",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Deal 2 to all enemy units in combat.",
+    "effectId": "ogn-127-298"
+  },
+  "ogn-128-298": {
+    "id": "ogn-128-298",
+    "name": "Challenge",
+    "fullName": "Challenge",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Choose a friendly unit and an enemy unit. They deal damage equal to their Mights to each other.",
+    "effectId": "ogn-128-298"
+  },
+  "ogn-129-298": {
+    "id": "ogn-129-298",
+    "name": "Confront",
+    "fullName": "Confront",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Units you play this turn enter ready. Draw 1.",
+    "effectId": "ogn-129-298"
+  },
+  "ogn-130-298": {
+    "id": "ogn-130-298",
+    "name": "Crackshot Corsair",
+    "fullName": "Crackshot Corsair",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Pirate",
+      "Bilgewater"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When I attack, deal 1 to an enemy unit here.",
+    "effectId": "ogn-130-298"
+  },
+  "ogn-131-298": {
+    "id": "ogn-131-298",
+    "name": "Dune Drake",
+    "fullName": "Dune Drake",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Dragon",
+      "Shurima"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When I attack, give me +2 Might this turn if there is a ready enemy unit here.",
+    "effectId": "ogn-131-298"
+  },
+  "ogn-132-298": {
+    "id": "ogn-132-298",
+    "name": "First Mate",
+    "fullName": "First Mate",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Pirate",
+      "Bilgewater"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When you play me, ready another unit.",
+    "effectId": "ogn-132-298"
+  },
+  "ogn-133-298": {
+    "id": "ogn-133-298",
+    "name": "Flurry of Blades",
+    "fullName": "Flurry of Blades",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Deal 1 to all units at battlefields.",
+    "effectId": "ogn-133-298"
+  },
+  "ogn-134-298": {
+    "id": "ogn-134-298",
+    "name": "Mobilize",
+    "fullName": "Mobilize",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Channel 1 rune exhausted. If you can't, draw 1.",
+    "effectId": "ogn-134-298"
+  },
+  "ogn-135-298": {
+    "id": "ogn-135-298",
+    "name": "Pakaa Cub",
+    "fullName": "Pakaa Cub",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Cat",
+      "Ixtal"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Hidden"
+    ],
+    "rulesText": "Hidden",
+    "effectId": "ogn-135-298"
+  },
+  "ogn-136-298": {
+    "id": "ogn-136-298",
+    "name": "Pit Rookie",
+    "fullName": "Pit Rookie",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Bilgewater"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "When you play me, buff another friendly unit.",
+    "effectId": "ogn-136-298"
+  },
+  "ogn-137-298": {
+    "id": "ogn-137-298",
+    "name": "Stormclaw Ursine",
+    "fullName": "Stormclaw Ursine",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Freljord"
+    ],
+    "energy": 7,
+    "power": 0,
+    "might": 6,
+    "keywords": [
+      "Tank"
+    ],
+    "rulesText": "Tank • When you play me, channel 1 rune exhausted.",
+    "effectId": "ogn-137-298"
+  },
+  "ogn-138-298": {
+    "id": "ogn-138-298",
+    "name": "Catalyst of Aeons",
+    "fullName": "Catalyst of Aeons",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 4,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Channel 2 runes exhausted. If you couldn't channel 2 runes this way, draw 1.",
+    "effectId": "ogn-138-298"
+  },
+  "ogn-139-298": {
+    "id": "ogn-139-298",
+    "name": "Cithria of Cloudfield",
+    "fullName": "Cithria of Cloudfield",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Elite",
+      "Demacia"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 1,
+    "keywords": [],
+    "rulesText": "When you play another unit, buff me.",
+    "effectId": "ogn-139-298"
+  },
+  "ogn-141-298": {
+    "id": "ogn-141-298",
+    "name": "Kinkou Monk",
+    "fullName": "Kinkou Monk",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Ionia"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "When you play me, buff up to two other friendly units.",
+    "effectId": "ogn-141-298"
+  },
+  "ogn-143-298": {
+    "id": "ogn-143-298",
+    "name": "Pirate's Haven",
+    "fullName": "Pirate's Haven",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you ready a friendly unit, give it +1 Might this turn.",
+    "effectId": "ogn-143-298"
+  },
+  "ogn-144-298": {
+    "id": "ogn-144-298",
+    "name": "Spoils of War",
+    "fullName": "Spoils of War",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 4,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • If an enemy unit has died this turn, this costs 2 Energy less. • Draw 2.",
+    "effectId": "ogn-144-298"
+  },
+  "ogn-146-298": {
+    "id": "ogn-146-298",
+    "name": "Wallop",
+    "fullName": "Wallop",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • As you play this, you may spend a buff as an additional cost. If you do, ignore this spell's cost. • Ready a unit.",
+    "effectId": "ogn-146-298"
+  },
+  "ogn-147-298": {
+    "id": "ogn-147-298",
+    "name": "Wildclaw Shaman",
+    "fullName": "Wildclaw Shaman",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Freljord"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When you play me, you may spend a buff to buff me and ready me.",
+    "effectId": "ogn-147-298"
+  },
+  "ogn-148-298": {
+    "id": "ogn-148-298",
+    "name": "Anivia",
+    "subtitle": "Primal",
+    "fullName": "Anivia, Primal",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Bird",
+      "Anivia",
+      "Freljord"
+    ],
+    "energy": 7,
+    "power": 2,
+    "might": 8,
+    "keywords": [],
+    "rulesText": "When I attack, deal 3 to all enemy units here.",
+    "effectId": "ogn-148-298"
+  },
+  "ogn-149-298": {
+    "id": "ogn-149-298",
+    "name": "Carnivorous Snapvine",
+    "fullName": "Carnivorous Snapvine",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Shadow Isles"
+    ],
+    "energy": 5,
+    "power": 2,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "When you play me, choose an enemy unit at a battlefield. We deal damage equal to our Mights to each other.",
+    "effectId": "ogn-149-298"
+  },
+  "ogn-151-298": {
+    "id": "ogn-151-298",
+    "name": "Lee Sin",
+    "subtitle": "Centered",
+    "fullName": "Lee Sin, Centered",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Lee Sin",
+      "Ionia"
+    ],
+    "energy": 6,
+    "power": 0,
+    "might": 6,
+    "keywords": [
+      "Accelerate"
+    ],
+    "rulesText": "Accelerate • Other buffed friendly units at my battlefield have +2 Might.",
+    "effectId": "ogn-151-298"
+  },
+  "ogn-154-298": {
+    "id": "ogn-154-298",
+    "name": "Primal Strength",
+    "fullName": "Primal Strength",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 4,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Give a unit +7 Might this turn.",
+    "effectId": "ogn-154-298"
+  },
+  "ogn-155-298": {
+    "id": "ogn-155-298",
+    "name": "Qiyana",
+    "subtitle": "Victorious",
+    "fullName": "Qiyana, Victorious",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Qiyana",
+      "Ixtal"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Deflect"
+    ],
+    "deflectValue": 1,
+    "rulesText": "Deflect • When I conquer, draw 1 or channel 1 rune exhausted.",
+    "effectId": "ogn-155-298"
+  },
+  "ogn-158a-298": {
+    "id": "ogn-158a-298",
+    "name": "Volibear",
+    "subtitle": "Imposing",
+    "fullName": "Volibear, Imposing",
+    "setCode": "ogn",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Volibear",
+      "Freljord"
+    ],
+    "energy": 12,
+    "power": 2,
+    "might": 10,
+    "keywords": [
+      "Tank",
+      "Shield"
+    ],
+    "shieldValue": 3,
+    "rulesText": "Shield 3 • Tank • When an opponent moves to a battlefield other than mine, draw 1.",
+    "effectId": "ogn-158a-298"
+  },
+  "ogn-159-298": {
+    "id": "ogn-159-298",
+    "name": "Warwick",
+    "subtitle": "Hunter",
+    "fullName": "Warwick, Hunter",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Dog",
+      "Warwick",
+      "Zaun"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "I enter ready. • When I attack, kill all damaged enemy units here.",
+    "effectId": "ogn-159-298"
+  },
+  "ogn-162a-298": {
+    "id": "ogn-162a-298",
+    "name": "Miss Fortune",
+    "subtitle": "Captain",
+    "fullName": "Miss Fortune, Captain",
+    "setCode": "ogn",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Pirate",
+      "Miss Fortune",
+      "Bilgewater"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Accelerate",
+      "Ganking"
+    ],
+    "rulesText": "Accelerate • Ganking • The first time I move each turn, you may ready something else that's exhausted.",
+    "effectId": "ogn-162a-298"
+  },
+  "ogn-163-298": {
+    "id": "ogn-163-298",
+    "name": "Seal of Strength",
+    "fullName": "Seal of Strength",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Add 1 Domain Power.",
+    "effectId": "ogn-163-298",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-164a-298": {
+    "id": "ogn-164a-298",
+    "name": "Sett",
+    "subtitle": "Brawler",
+    "fullName": "Sett, Brawler",
+    "setCode": "ogn",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Sett",
+      "Ionia"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "When I'm played and when I conquer, buff me. • Spend my buff: Give me +4 Might this turn.",
+    "effectId": "ogn-164a-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": false
+  },
+  "ogn-166-298": {
+    "id": "ogn-166-298",
+    "name": "Chaos Rune",
+    "fullName": "Chaos Rune",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Rune",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Add 1 Energy. Recycle to bottom of Rune Deck: Add 1 Chaos Power.",
+    "effectId": "ogn-166-298"
+  },
+  "ogn-167-298": {
+    "id": "ogn-167-298",
+    "name": "Ember Monk",
+    "fullName": "Ember Monk",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Bandle City"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "When you play a card from Hidden, give me +2 Might this turn.",
+    "effectId": "ogn-167-298"
+  },
+  "ogn-168-298": {
+    "id": "ogn-168-298",
+    "name": "Fight or Flight",
+    "fullName": "Fight or Flight",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action",
+      "Hidden"
+    ],
+    "rulesText": "Hidden • Action • Move a unit from a battlefield to its base.",
+    "effectId": "ogn-168-298"
+  },
+  "ogn-169-298": {
+    "id": "ogn-169-298",
+    "name": "Gust",
+    "fullName": "Gust",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Return a unit at a battlefield with 3 Might or less to its owner's hand.",
+    "effectId": "ogn-169-298"
+  },
+  "ogn-171-298": {
+    "id": "ogn-171-298",
+    "name": "Mystic Poro",
+    "fullName": "Mystic Poro",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Poro"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Vision"
+    ],
+    "rulesText": "Vision",
+    "effectId": "ogn-171-298"
+  },
+  "ogn-172-298": {
+    "id": "ogn-172-298",
+    "name": "Rebuke",
+    "fullName": "Rebuke",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 2,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Return a unit at a battlefield to its owner's hand.",
+    "effectId": "ogn-172-298"
+  },
+  "ogn-173-298": {
+    "id": "ogn-173-298",
+    "name": "Ride the Wind",
+    "fullName": "Ride the Wind",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Move a friendly unit and ready it.",
+    "effectId": "ogn-173-298"
+  },
+  "ogn-175-298": {
+    "id": "ogn-175-298",
+    "name": "Shipyard Skulker",
+    "fullName": "Shipyard Skulker",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Pirate",
+      "Bilgewater"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "",
+    "effectId": "ogn-175-298"
+  },
+  "ogn-176-298": {
+    "id": "ogn-176-298",
+    "name": "Sneaky Deckhand",
+    "fullName": "Sneaky Deckhand",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Pirate",
+      "Bilgewater"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "You may play me to an open battlefield.",
+    "effectId": "ogn-176-298"
+  },
+  "ogn-178-298": {
+    "id": "ogn-178-298",
+    "name": "Undercover Agent",
+    "fullName": "Undercover Agent",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Deathknell"
+    ],
+    "rulesText": "Deathknell — Discard 2, then draw 2.",
+    "effectId": "ogn-178-298"
+  },
+  "ogn-182-298": {
+    "id": "ogn-182-298",
+    "name": "Scrapheap",
+    "fullName": "Scrapheap",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When this is played, discarded, or killed, draw 1.",
+    "effectId": "ogn-182-298"
+  },
+  "ogn-183-298": {
+    "id": "ogn-183-298",
+    "name": "Stacked Deck",
+    "fullName": "Stacked Deck",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Look at the top 3 cards of your Main Deck. Put 1 into your hand and recycle the rest.",
+    "effectId": "ogn-183-298"
+  },
+  "ogn-184-298": {
+    "id": "ogn-184-298",
+    "name": "The Syren",
+    "fullName": "The Syren",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "1 Energy, Exhaust: Move a friendly unit at a battlefield to its base.",
+    "effectId": "ogn-184-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-185-298": {
+    "id": "ogn-185-298",
+    "name": "Traveling Merchant",
+    "fullName": "Traveling Merchant",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Bilgewater"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "When I move, discard 1, then draw 1.",
+    "effectId": "ogn-185-298"
+  },
+  "ogn-188-298": {
+    "id": "ogn-188-298",
+    "name": "Zaunite Bouncer",
+    "fullName": "Zaunite Bouncer",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Zaun"
+    ],
+    "energy": 4,
+    "power": 2,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "When you play me, return another unit at a battlefield to its owner's hand.",
+    "effectId": "ogn-188-298"
+  },
+  "ogn-189-298": {
+    "id": "ogn-189-298",
+    "name": "Kayn",
+    "subtitle": "Unleashed",
+    "fullName": "Kayn, Unleashed",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Kayn",
+      "Ionia"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 6,
+    "keywords": [
+      "Ganking"
+    ],
+    "rulesText": "Ganking • If I have moved twice this turn, I don't take damage.",
+    "effectId": "ogn-189-298"
+  },
+  "ogn-190-298": {
+    "id": "ogn-190-298",
+    "name": "Kog'Maw",
+    "subtitle": "Caustic",
+    "fullName": "Kog'Maw, Caustic",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Kog'Maw",
+      "The Void"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 1,
+    "keywords": [
+      "Deathknell"
+    ],
+    "rulesText": "Deathknell — Deal 4 to all units at my battlefield.",
+    "effectId": "ogn-190-298"
+  },
+  "ogn-191-298": {
+    "id": "ogn-191-298",
+    "name": "Maddened Marauder",
+    "fullName": "Maddened Marauder",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Pirate",
+      "Bilgewater"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Tank"
+    ],
+    "rulesText": "Tank • When you play me, move a unit from a battlefield to its base.",
+    "effectId": "ogn-191-298"
+  },
+  "ogn-193-298": {
+    "id": "ogn-193-298",
+    "name": "Miss Fortune",
+    "subtitle": "Buccaneer",
+    "fullName": "Miss Fortune, Buccaneer",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Pirate",
+      "Miss Fortune",
+      "Bilgewater"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "You may play me to an open battlefield. • Friendly units may be played to open battlefields.",
+    "effectId": "ogn-193-298"
+  },
+  "ogn-197-298": {
+    "id": "ogn-197-298",
+    "name": "Teemo",
+    "subtitle": "Scout",
+    "fullName": "Teemo, Scout",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Yordle",
+      "Teemo",
+      "Bandle City"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 1,
+    "keywords": [
+      "Hidden"
+    ],
+    "rulesText": "Hidden • When you play me, give me +3 Might this turn.",
+    "effectId": "ogn-197-298"
+  },
+  "ogn-199-298": {
+    "id": "ogn-199-298",
+    "name": "Tideturner",
+    "fullName": "Tideturner",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Bilgewater"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Hidden"
+    ],
+    "rulesText": "Hidden • When you play me, you may choose a unit you control at another location. Move me to its location and it to my original location.",
+    "effectId": "ogn-199-298"
+  },
+  "ogn-202a-298": {
+    "id": "ogn-202a-298",
+    "name": "Jinx",
+    "subtitle": "Rebel",
+    "fullName": "Jinx, Rebel",
+    "setCode": "ogn",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Jinx",
+      "Zaun"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When you discard one or more cards, ready me and give me +1 Might this turn.",
+    "effectId": "ogn-202a-298"
+  },
+  "ogn-204-298": {
+    "id": "ogn-204-298",
+    "name": "Seal of Discord",
+    "fullName": "Seal of Discord",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Add 1 Domain Power.",
+    "effectId": "ogn-204-298",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-205-298": {
+    "id": "ogn-205-298",
+    "name": "Yasuo",
+    "subtitle": "Windrider",
+    "fullName": "Yasuo, Windrider",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Yasuo",
+      "Ionia"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Ganking"
+    ],
+    "rulesText": "Ganking • The third time I move in a turn, you score 1 point.",
+    "effectId": "ogn-205-298"
+  },
+  "ogn-206-298": {
+    "id": "ogn-206-298",
+    "name": "Back to Back",
+    "fullName": "Back to Back",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Give two friendly units each +2 Might this turn.",
+    "effectId": "ogn-206-298"
+  },
+  "ogn-207-298": {
+    "id": "ogn-207-298",
+    "name": "Call to Glory",
+    "fullName": "Call to Glory",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • As you play this, you may spend a buff as an additional cost. If you do, ignore this spell's cost. • Give a unit +3 Might this turn.",
+    "effectId": "ogn-207-298"
+  },
+  "ogn-208-298": {
+    "id": "ogn-208-298",
+    "name": "Cruel Patron",
+    "fullName": "Cruel Patron",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Noxus"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "As an additional cost to play me, kill a friendly unit.",
+    "effectId": "ogn-208-298"
+  },
+  "ogn-209-298": {
+    "id": "ogn-209-298",
+    "name": "Cull the Weak",
+    "fullName": "Cull the Weak",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Each player kills one of their units.",
+    "effectId": "ogn-209-298"
+  },
+  "ogn-210-298": {
+    "id": "ogn-210-298",
+    "name": "Daring Poro",
+    "fullName": "Daring Poro",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Poro"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Assault"
+    ],
+    "assaultValue": 1,
+    "rulesText": "Assault",
+    "effectId": "ogn-210-298"
+  },
+  "ogn-211-298": {
+    "id": "ogn-211-298",
+    "name": "Faithful Manufactor",
+    "fullName": "Faithful Manufactor",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Piltover"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "When you play me, play a 1 Might Recruit unit token here.",
+    "effectId": "ogn-211-298"
+  },
+  "ogn-212-298": {
+    "id": "ogn-212-298",
+    "name": "Forge of the Future",
+    "fullName": "Forge of the Future",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you play this, play a 1 Might Recruit unit token at your base. • Kill this: Recycle up to 4 cards from trashes.",
+    "effectId": "ogn-212-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": false
+  },
+  "ogn-213-298": {
+    "id": "ogn-213-298",
+    "name": "Hidden Blade",
+    "fullName": "Hidden Blade",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action",
+      "Hidden"
+    ],
+    "rulesText": "Hidden • Action • Kill a unit at a battlefield. Its controller draws 2.",
+    "effectId": "ogn-213-298"
+  },
+  "ogn-214-298": {
+    "id": "ogn-214-298",
+    "name": "Order Rune",
+    "fullName": "Order Rune",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Rune",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Add 1 Energy. Recycle to bottom of Rune Deck: Add 1 Order Power.",
+    "effectId": "ogn-214-298"
+  },
+  "ogn-216-298": {
+    "id": "ogn-216-298",
+    "name": "Soaring Scout",
+    "fullName": "Soaring Scout",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Bird",
+      "Freljord"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 1,
+    "keywords": [
+      "Deathknell"
+    ],
+    "rulesText": "Deathknell — Channel 1 rune exhausted.",
+    "effectId": "ogn-216-298"
+  },
+  "ogn-217-298": {
+    "id": "ogn-217-298",
+    "name": "Trifarian Gloryseeker",
+    "fullName": "Trifarian Gloryseeker",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Trifarian",
+      "Noxus"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Legion"
+    ],
+    "rulesText": "Legion — When you play me, buff me.",
+    "effectId": "ogn-217-298"
+  },
+  "ogn-218-298": {
+    "id": "ogn-218-298",
+    "name": "Vanguard Captain",
+    "fullName": "Vanguard Captain",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Elite",
+      "Demacia"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Legion"
+    ],
+    "rulesText": "Legion — When you play me, play two 1 Might Recruit unit tokens here.",
+    "effectId": "ogn-218-298"
+  },
+  "ogn-219-298": {
+    "id": "ogn-219-298",
+    "name": "Vanguard Sergeant",
+    "fullName": "Vanguard Sergeant",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Elite",
+      "Demacia"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "",
+    "effectId": "ogn-219-298"
+  },
+  "ogn-220-298": {
+    "id": "ogn-220-298",
+    "name": "Facebreaker",
+    "fullName": "Facebreaker",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action",
+      "Hidden"
+    ],
+    "rulesText": "Hidden • Action • Stun a friendly unit and an enemy unit at the same battlefield.",
+    "effectId": "ogn-220-298"
+  },
+  "ogn-222-298": {
+    "id": "ogn-222-298",
+    "name": "Noxian Drummer",
+    "fullName": "Noxian Drummer",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Trifarian",
+      "Noxus"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When I move to a battlefield, play a 1 Might Recruit unit token here.",
+    "effectId": "ogn-222-298"
+  },
+  "ogn-223-298": {
+    "id": "ogn-223-298",
+    "name": "Peak Guardian",
+    "fullName": "Peak Guardian",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Mount Targon"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When you play me, buff me. Then, if I am at a battlefield, buff all other friendly units there.",
+    "effectId": "ogn-223-298"
+  },
+  "ogn-225-298": {
+    "id": "ogn-225-298",
+    "name": "Solari Chief",
+    "fullName": "Solari Chief",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Mount Targon"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "When you play me, choose an enemy unit. If it is stunned, kill it. Otherwise, stun it.",
+    "effectId": "ogn-225-298"
+  },
+  "ogn-228-298": {
+    "id": "ogn-228-298",
+    "name": "Vanguard Helm",
+    "fullName": "Vanguard Helm",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When a buffed friendly unit dies, buff another friendly unit.",
+    "effectId": "ogn-228-298"
+  },
+  "ogn-229-298": {
+    "id": "ogn-229-298",
+    "name": "Vengeance",
+    "fullName": "Vengeance",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 4,
+    "power": 2,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Kill a unit.",
+    "effectId": "ogn-229-298"
+  },
+  "ogn-232-298": {
+    "id": "ogn-232-298",
+    "name": "Fiora",
+    "subtitle": "Victorious",
+    "fullName": "Fiora, Victorious",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Fiora",
+      "Demacia"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "While I'm Mighty, I have Deflect, Ganking, and Shield.",
+    "effectId": "ogn-232-298"
+  },
+  "ogn-233-298": {
+    "id": "ogn-233-298",
+    "name": "Grand Strategem",
+    "fullName": "Grand Strategem",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 6,
+    "power": 3,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Give friendly units +5 Might this turn.",
+    "effectId": "ogn-233-298"
+  },
+  "ogn-234-298": {
+    "id": "ogn-234-298",
+    "name": "Harnessed Dragon",
+    "fullName": "Harnessed Dragon",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Dragon",
+      "Demacia"
+    ],
+    "energy": 8,
+    "power": 2,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "When you play me, kill an enemy unit.",
+    "effectId": "ogn-234-298"
+  },
+  "ogn-236-298": {
+    "id": "ogn-236-298",
+    "name": "Karthus",
+    "subtitle": "Eternal",
+    "fullName": "Karthus, Eternal",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Spirit",
+      "Karthus",
+      "Shadow Isles"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "Your Deathknell effects trigger an additional time.",
+    "effectId": "ogn-236-298"
+  },
+  "ogn-238a-298": {
+    "id": "ogn-238a-298",
+    "name": "Leona",
+    "subtitle": "Determined",
+    "fullName": "Leona, Determined",
+    "setCode": "ogn",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Leona",
+      "Mount Targon"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Shield"
+    ],
+    "shieldValue": 1,
+    "rulesText": "Shield • When I attack, stun an enemy unit here.",
+    "effectId": "ogn-238a-298"
+  },
+  "ogn-239-298": {
+    "id": "ogn-239-298",
+    "name": "Machine Evangel",
+    "fullName": "Machine Evangel",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Piltover"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Deathknell"
+    ],
+    "rulesText": "Deathknell — Play three 1 Might Recruit unit tokens into your base.",
+    "effectId": "ogn-239-298"
+  },
+  "ogn-240-298": {
+    "id": "ogn-240-298",
+    "name": "Sett",
+    "subtitle": "Kingpin",
+    "fullName": "Sett, Kingpin",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Sett",
+      "Ionia"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Tank"
+    ],
+    "rulesText": "Tank • I get +1 Might for each buffed friendly unit at my battlefield.",
+    "effectId": "ogn-240-298"
+  },
+  "ogn-241-298": {
+    "id": "ogn-241-298",
+    "name": "Shen",
+    "subtitle": "Kinkou",
+    "fullName": "Shen, Kinkou",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Shen",
+      "Ionia"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Reaction",
+      "Tank",
+      "Shield"
+    ],
+    "shieldValue": 2,
+    "rulesText": "Reaction • Shield 2 • Tank",
+    "effectId": "ogn-241-298"
+  },
+  "ogn-243-298": {
+    "id": "ogn-243-298",
+    "name": "Darius",
+    "subtitle": "Executioner",
+    "fullName": "Darius, Executioner",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Trifarian",
+      "Darius",
+      "Noxus"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 6,
+    "keywords": [
+      "Legion"
+    ],
+    "rulesText": "Legion — When you play me, ready me. • Other friendly units have +1 Might here.",
+    "effectId": "ogn-243-298"
+  },
+  "ogn-245-298": {
+    "id": "ogn-245-298",
+    "name": "Seal of Unity",
+    "fullName": "Seal of Unity",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 0,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Add 1 Domain Power.",
+    "effectId": "ogn-245-298",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-246-298": {
+    "id": "ogn-246-298",
+    "name": "Viktor",
+    "subtitle": "Leader",
+    "fullName": "Viktor, Leader",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Viktor",
+      "Zaun"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "When another non-Recruit unit you control dies, play a 1 Might Recruit unit token into your base.",
+    "effectId": "ogn-246-298"
+  },
+  "ogn-247-298": {
+    "id": "ogn-247-298",
+    "name": "Daughter of the Void",
+    "fullName": "Daughter of the Void",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "tags": [
+      "Kai'Sa"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Add 1 Power. Use only to play spells.",
+    "effectId": "ogn-247-298",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-248-298": {
+    "id": "ogn-248-298",
+    "name": "Icathian Rain",
+    "subtitle": "Kai'Sa",
+    "fullName": "Icathian Rain, Kai'Sa",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "tags": [
+      "Kai'Sa"
+    ],
+    "energy": 7,
+    "power": 3,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Deal 2 to a unit. • Deal 2 to a unit. • Deal 2 to a unit. • Deal 2 to a unit. • Deal 2 to a unit. • Deal 2 to a unit.",
+    "effectId": "ogn-248-298"
+  },
+  "ogn-249-298": {
+    "id": "ogn-249-298",
+    "name": "Relentless Storm",
+    "fullName": "Relentless Storm",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "tags": [
+      "Volibear"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you play a Mighty unit, you may exhaust me to channel 1 rune exhausted.",
+    "effectId": "ogn-249-298"
+  },
+  "ogn-250-298": {
+    "id": "ogn-250-298",
+    "name": "Stormbringer",
+    "subtitle": "Volibear",
+    "fullName": "Stormbringer, Volibear",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "tags": [
+      "Volibear"
+    ],
+    "energy": 6,
+    "power": 2,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Choose a friendly unit in your base. Deal damage equal to its Might to all enemy units at a battlefield, then move your unit there.",
+    "effectId": "ogn-250-298"
+  },
+  "ogn-251-298": {
+    "id": "ogn-251-298",
+    "name": "Loose Cannon",
+    "fullName": "Loose Cannon",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Jinx"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "At start of your Beginning Phase, draw 1 if you have one or fewer cards in your hand.",
+    "effectId": "ogn-251-298"
+  },
+  "ogn-252-298": {
+    "id": "ogn-252-298",
+    "name": "Super Mega Death Rocket!",
+    "subtitle": "Jinx",
+    "fullName": "Super Mega Death Rocket!, Jinx",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Jinx"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Deal 5 to a unit. • When you conquer, you may discard 1 to return this from your trash to your hand.",
+    "effectId": "ogn-252-298"
+  },
+  "ogn-253-298": {
+    "id": "ogn-253-298",
+    "name": "Hand of Noxus",
+    "fullName": "Hand of Noxus",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "tags": [
+      "Darius"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Legion"
+    ],
+    "rulesText": "Exhaust: Reaction, Legion — Add 1 Energy.",
+    "effectId": "ogn-253-298",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-254-298": {
+    "id": "ogn-254-298",
+    "name": "Noxian Guillotine",
+    "subtitle": "Darius",
+    "fullName": "Noxian Guillotine, Darius",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "tags": [
+      "Darius"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action",
+      "Legion"
+    ],
+    "rulesText": "Action • Choose a unit. Kill it the next time it takes damage this turn. • Legion — Kill it now instead.",
+    "effectId": "ogn-254-298"
+  },
+  "ogn-255-298": {
+    "id": "ogn-255-298",
+    "name": "Nine-Tailed Fox",
+    "fullName": "Nine-Tailed Fox",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Ahri"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When an enemy unit attacks a battlefield you control, give it -1 Might this turn, to a minimum of 1 Might.",
+    "effectId": "ogn-255-298"
+  },
+  "ogn-256-298": {
+    "id": "ogn-256-298",
+    "name": "Fox-Fire",
+    "subtitle": "Ahri",
+    "fullName": "Fox-Fire, Ahri",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Ahri"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action",
+      "Hidden"
+    ],
+    "rulesText": "Hidden • Action • Kill any number of units at a battlefield with total Might 4 or less.",
+    "effectId": "ogn-256-298"
+  },
+  "ogn-257-298": {
+    "id": "ogn-257-298",
+    "name": "Blind Monk",
+    "fullName": "Blind Monk",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "tags": [
+      "Lee Sin"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "1 Energy, Exhaust: Buff a friendly unit.",
+    "effectId": "ogn-257-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-258-298": {
+    "id": "ogn-258-298",
+    "name": "Dragon's Rage",
+    "subtitle": "Lee Sin",
+    "fullName": "Dragon's Rage, Lee Sin",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "tags": [
+      "Lee Sin"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Move an enemy unit. Then do this: Choose another enemy unit at its destination. They deal damage equal to their Mights to each other.",
+    "effectId": "ogn-258-298"
+  },
+  "ogn-259-298": {
+    "id": "ogn-259-298",
+    "name": "Unforgiven",
+    "fullName": "Unforgiven",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "tags": [
+      "Yasuo"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "2 Energy, Exhaust: Move a friendly unit to or from its base.",
+    "effectId": "ogn-259-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 2,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-260-298": {
+    "id": "ogn-260-298",
+    "name": "Last Breath",
+    "subtitle": "Yasuo",
+    "fullName": "Last Breath, Yasuo",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "tags": [
+      "Yasuo"
+    ],
+    "energy": 3,
+    "power": 2,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Ready a friendly unit. It deals damage equal to its Might to an enemy unit at a battlefield.",
+    "effectId": "ogn-260-298"
+  },
+  "ogn-261-298": {
+    "id": "ogn-261-298",
+    "name": "Radiant Dawn",
+    "fullName": "Radiant Dawn",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "tags": [
+      "Leona"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you stun one or more enemy units, buff a friendly unit.",
+    "effectId": "ogn-261-298"
+  },
+  "ogn-262-298": {
+    "id": "ogn-262-298",
+    "name": "Zenith Blade",
+    "subtitle": "Leona",
+    "fullName": "Zenith Blade, Leona",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "tags": [
+      "Leona"
+    ],
+    "energy": 3,
+    "power": 2,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Stun an enemy unit at a battlefield. You may move a friendly unit to that enemy unit's battlefield.",
+    "effectId": "ogn-262-298"
+  },
+  "ogn-263-298": {
+    "id": "ogn-263-298",
+    "name": "Swift Scout",
+    "fullName": "Swift Scout",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "tags": [
+      "Teemo"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "You may pay 1 Energy to hide a card with Hidden instead of 1 Power. • 1 Energy, Exhaust: Put a Teemo unit you own into your hand from your Champion Zone or the board.",
+    "effectId": "ogn-263-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-264-298": {
+    "id": "ogn-264-298",
+    "name": "Guerilla Warfare",
+    "subtitle": "Teemo",
+    "fullName": "Guerilla Warfare, Teemo",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "tags": [
+      "Teemo"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Return up to two cards with Hidden from your trash to your hand. You can hide ignoring costs this turn.",
+    "effectId": "ogn-264-298"
+  },
+  "ogn-265-298": {
+    "id": "ogn-265-298",
+    "name": "Herald of the Arcane",
+    "fullName": "Herald of the Arcane",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "tags": [
+      "Viktor"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "1 Energy, Exhaust: Play a 1 Might Recruit unit token.",
+    "effectId": "ogn-265-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-266-298": {
+    "id": "ogn-266-298",
+    "name": "Siphon Power",
+    "subtitle": "Viktor",
+    "fullName": "Siphon Power, Viktor",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "tags": [
+      "Viktor"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Choose a battlefield. Give friendly units there +1 Might this turn and enemy units there -1 Might this turn, to a minimum of 1 Might.",
+    "effectId": "ogn-266-298"
+  },
+  "ogn-267-298": {
+    "id": "ogn-267-298",
+    "name": "Bounty Hunter",
+    "fullName": "Bounty Hunter",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "tags": [
+      "Miss Fortune"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Give a unit Ganking this turn.",
+    "effectId": "ogn-267-298",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogn-268-298": {
+    "id": "ogn-268-298",
+    "name": "Bullet Time",
+    "subtitle": "Miss Fortune",
+    "fullName": "Bullet Time, Miss Fortune",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "tags": [
+      "Miss Fortune"
+    ],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Pay any amount of 1 Power to deal that much damage to all enemy units at a battlefield.",
+    "effectId": "ogn-268-298"
+  },
+  "ogn-269-298": {
+    "id": "ogn-269-298",
+    "name": "The Boss",
+    "fullName": "The Boss",
+    "setCode": "ogn",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Sett"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "If a buffed unit you control would die, you may pay 1 Power, exhaust me, and spend its buff to heal it, exhaust it, and recall it instead. • When you conquer, ready me.",
+    "effectId": "ogn-269-298"
+  },
+  "ogn-270-298": {
+    "id": "ogn-270-298",
+    "name": "Showstopper",
+    "subtitle": "Sett",
+    "fullName": "Showstopper, Sett",
+    "setCode": "ogn",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Sett"
+    ],
+    "energy": 1,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Buff a friendly unit in your base, then move it to a battlefield.",
+    "effectId": "ogn-270-298"
+  },
+  "ogn-275-298": {
+    "id": "ogn-275-298",
+    "name": "Altar to Unity",
+    "fullName": "Altar to Unity",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you hold here, play a 1 Might Recruit unit token in your base.",
+    "effectId": "ogn-275-298"
+  },
+  "ogn-276-298": {
+    "id": "ogn-276-298",
+    "name": "Aspirant's Climb",
+    "fullName": "Aspirant's Climb",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Increase the points needed to win the game by 1.",
+    "effectId": "ogn-276-298"
+  },
+  "ogn-277-298": {
+    "id": "ogn-277-298",
+    "name": "Back-Alley Bar",
+    "fullName": "Back-Alley Bar",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When a unit moves from here, give it +1 Might this turn.",
+    "effectId": "ogn-277-298"
+  },
+  "ogn-278-298": {
+    "id": "ogn-278-298",
+    "name": "Bandle Tree",
+    "fullName": "Bandle Tree",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "You may hide an additional card here.",
+    "effectId": "ogn-278-298"
+  },
+  "ogn-279-298": {
+    "id": "ogn-279-298",
+    "name": "Fortified Position",
+    "fullName": "Fortified Position",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you defend here, choose a unit. It gains Shield 2 this combat.",
+    "effectId": "ogn-279-298"
+  },
+  "ogn-280-298": {
+    "id": "ogn-280-298",
+    "name": "Grove of the God-Willow",
+    "fullName": "Grove of the God-Willow",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you hold here, draw 1.",
+    "effectId": "ogn-280-298"
+  },
+  "ogn-281-298": {
+    "id": "ogn-281-298",
+    "name": "Hallowed Tomb",
+    "fullName": "Hallowed Tomb",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you hold here, you may return your Chosen Champion from your trash to your Champion Zone if it is empty.",
+    "effectId": "ogn-281-298"
+  },
+  "ogn-282-298": {
+    "id": "ogn-282-298",
+    "name": "Monastery of Hirana",
+    "fullName": "Monastery of Hirana",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here, you may spend a buff to draw 1.",
+    "effectId": "ogn-282-298"
+  },
+  "ogn-283-298": {
+    "id": "ogn-283-298",
+    "name": "Navori Fighting Pit",
+    "fullName": "Navori Fighting Pit",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you hold here, buff a unit here.",
+    "effectId": "ogn-283-298"
+  },
+  "ogn-284-298": {
+    "id": "ogn-284-298",
+    "name": "Obelisk of Power",
+    "fullName": "Obelisk of Power",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "At the start of each player's first Beginning Phase, that player channels 1 rune.",
+    "effectId": "ogn-284-298"
+  },
+  "ogn-285-298": {
+    "id": "ogn-285-298",
+    "name": "Reaver's Row",
+    "fullName": "Reaver's Row",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you defend here, you may move a friendly unit here to base.",
+    "effectId": "ogn-285-298"
+  },
+  "ogn-286-298": {
+    "id": "ogn-286-298",
+    "name": "Reckoner's Arena",
+    "fullName": "Reckoner's Arena",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you hold here, activate the conquer effects of units here.",
+    "effectId": "ogn-286-298"
+  },
+  "ogn-288-298": {
+    "id": "ogn-288-298",
+    "name": "Startipped Peak",
+    "fullName": "Startipped Peak",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you hold here, you may channel 1 rune exhausted.",
+    "effectId": "ogn-288-298"
+  },
+  "ogn-289-298": {
+    "id": "ogn-289-298",
+    "name": "Targon's Peak",
+    "fullName": "Targon's Peak",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here, ready up to 2 runes at the end of this turn.",
+    "effectId": "ogn-289-298"
+  },
+  "ogn-290-298": {
+    "id": "ogn-290-298",
+    "name": "The Arena's Greatest",
+    "fullName": "The Arena's Greatest",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "At the start of each player's first Beginning Phase, that player gains 1 point.",
+    "effectId": "ogn-290-298"
+  },
+  "ogn-291-298": {
+    "id": "ogn-291-298",
+    "name": "The Candlelit Sanctum",
+    "fullName": "The Candlelit Sanctum",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here, look at the top two cards of your Main Deck. You may recycle one or both of them. Put those you don't back in any order.",
+    "effectId": "ogn-291-298"
+  },
+  "ogn-292-298": {
+    "id": "ogn-292-298",
+    "name": "The Dreaming Tree",
+    "fullName": "The Dreaming Tree",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When a player chooses a friendly unit here with a spell for the first time each turn, they draw 1.",
+    "effectId": "ogn-292-298"
+  },
+  "ogn-293-298": {
+    "id": "ogn-293-298",
+    "name": "The Grand Plaza",
+    "fullName": "The Grand Plaza",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you hold here, if you have 7+ units here, you win the game.",
+    "effectId": "ogn-293-298"
+  },
+  "ogn-294-298": {
+    "id": "ogn-294-298",
+    "name": "Trifarian War Camp",
+    "fullName": "Trifarian War Camp",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Units here have +1 Might.",
+    "effectId": "ogn-294-298"
+  },
+  "ogn-295-298": {
+    "id": "ogn-295-298",
+    "name": "Vilemaw's Lair",
+    "fullName": "Vilemaw's Lair",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Units can't move from here to base.",
+    "effectId": "ogn-295-298"
+  },
+  "ogn-296-298": {
+    "id": "ogn-296-298",
+    "name": "Void Gate",
+    "fullName": "Void Gate",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Spells and abilities deal 1 Bonus Damage to units here.",
+    "effectId": "ogn-296-298"
+  },
+  "ogn-297-298": {
+    "id": "ogn-297-298",
+    "name": "Windswept Hillock",
+    "fullName": "Windswept Hillock",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Units here have Ganking.",
+    "effectId": "ogn-297-298"
+  },
+  "ogn-298-298": {
+    "id": "ogn-298-298",
+    "name": "Zaun Warrens",
+    "fullName": "Zaun Warrens",
+    "setCode": "ogn",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here, discard 1, then draw 1.",
+    "effectId": "ogn-298-298"
+  }
+};
+
+export const CARDS: Record<string, CardDef> = {
+  ...BASE_CARDS,
+  ...TOKENS,
+};
+
+export const BASIC_RUNE_BY_DOMAIN = {
+  Fury: 'ogn-007-298',
+  Calm: 'ogn-042-298',
+  Mind: 'ogn-089a-298',
+  Body: 'ogn-126-298',
+  Chaos: 'ogn-166-298',
+  Order: 'ogn-214-298',
+} as const;

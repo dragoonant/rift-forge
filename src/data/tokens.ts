@@ -1,0 +1,43 @@
+// Official Riftbound: Origins Unit Tokens
+import type { CardDef } from '../engine/types.ts';
+
+export const TOKENS: Record<string, CardDef> = {
+  'tok-recruit': {
+    id: 'tok-recruit',
+    name: 'Recruit',
+    fullName: 'Recruit',
+    setCode: 'ogn',
+    rarity: 'Token',
+    cardType: 'Unit',
+    isChampion: false,
+    isSignature: false,
+    isToken: true,
+    domains: [],
+    tags: ['Recruit'],
+    energy: 0,
+    power: 0,
+    might: 1,
+    keywords: [],
+    rulesText: '1 Might Recruit token.',
+    effectId: 'tok-recruit',
+  },
+  'tok-sprite': {
+    id: 'tok-sprite',
+    name: 'Sprite',
+    fullName: 'Sprite',
+    setCode: 'ogn',
+    rarity: 'Token',
+    cardType: 'Unit',
+    isChampion: false,
+    isSignature: false,
+    isToken: true,
+    domains: [],
+    tags: ['Fae'],
+    energy: 0,
+    power: 0,
+    might: 3,
+    keywords: ['Temporary'],
+    rulesText: 'Temporary — Kill this unit at the start of your Beginning Phase before scoring.',
+    effectId: 'tok-sprite',
+  },
+};
