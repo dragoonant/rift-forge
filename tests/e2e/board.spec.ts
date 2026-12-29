@@ -143,4 +143,97 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
 
     expect(errors).toEqual([]);
   });
+
+  test('Crowded Battlefield: token stacking (x4), auto-fan + scroll chevrons, and interactive All Units modal', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    // Test at Fold inner screen (768x884) where Battlefields are compact & horizontal scrolling kicks in!
+    await page.setViewportSize({ width: 768, height: 884 });
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').click();
+    await page.getByTestId('btn-start-match').click();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
+    await mullBtn.click();
+
+    // Wait for rf-save to persist, then populate Battlefield I with 4 identical Recruit tokens + 8 distinct allies + 3 foes!
+    await page.waitForTimeout(400);
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      const mkUnit = (uid: string, cardId: string, seat: 0 | 1, isToken = false) => ({
+        uid,
+        cardId,
+        owner: seat,
+        controller: seat,
+        location: 'bf-0',
+        exhausted: false,
+        damage: 0,
+        buffs: 0,
+        stunned: false,
+        movedThisTurn: 0,
+        isToken,
+        tempMightTurn: 0,
+        tempMightCombat: 0,
+        tempKeywordsTurn: [],
+        tempAssaultTurn: 0,
+        tempShieldTurn: 0,
+        tempShieldCombat: 0,
+        combatRole: 'none',
+      });
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.units = [
+        // 4 identical Recruit tokens (must stack into 1 card with ×4 badge!)
+        mkUnit('tok-1', 'tok-recruit', 0, true),
+        mkUnit('tok-2', 'tok-recruit', 0, true),
+        mkUnit('tok-3', 'tok-recruit', 0, true),
+        mkUnit('tok-4', 'tok-recruit', 0, true),
+        // 8 distinct friendly units (forces both auto-fan AND horizontal scroll chevrons!)
+        mkUnit('my-1', 'ogn-039-298', 0),
+        mkUnit('my-2', 'ogn-084-298', 0),
+        mkUnit('my-3', 'ogn-096-298', 0),
+        mkUnit('my-4', 'ogn-103-298', 0),
+        mkUnit('my-5', 'ogn-087-298', 0),
+        mkUnit('my-6', 'ogn-112a-298', 0),
+        mkUnit('my-7', 'ogn-001-298', 0),
+        mkUnit('my-8', 'ogn-016-298', 0),
+        // 3 enemy units on the same Battlefield (activates adaptive 2-sided vertical combat layout!)
+        mkUnit('foe-1', 'ogn-030-298', 1),
+        mkUnit('foe-2', 'ogn-003-298', 1),
+        mkUnit('foe-3', 'ogn-019-298', 1),
+      ];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').click();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    // 1. Identical Recruit tokens collapsed into a ×4 badge
+    await expect(page.locator('[data-testid="bf-0-mine-row"] .rf-count-pill')).toContainText('×4');
+
+    // 2. Scroll right chevron appears & clicking it reveals scroll left chevron
+    const rightBtn = page.getByTestId('bf-0-mine-scroll-right');
+    await expect(rightBtn).toBeVisible();
+    await page.screenshot({ path: path.join(OUT, 'battle-crowded-bf.png') });
+    await rightBtn.click();
+    await page.waitForTimeout(350);
+    await expect(page.getByTestId('bf-0-mine-scroll-left')).toBeVisible();
+
+    // 3. "All (15)" expand button opens interactive full-grid Battlefield Inspector modal showing all 15 unstacked units!
+    const expandBtn = page.getByTestId('bf-expand-0');
+    await expect(expandBtn).toContainText('All (15)');
+    await expandBtn.click();
+    const modal = page.getByTestId('bf-inspector-modal');
+    await expect(modal).toBeVisible();
+    await expect(modal.locator('.rf-board-unit-slot')).toHaveCount(15);
+    await page.screenshot({ path: path.join(OUT, 'battle-crowded-modal.png') });
+
+    expect(errors).toEqual([]);
+  });
 });

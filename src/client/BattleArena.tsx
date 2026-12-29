@@ -30,6 +30,7 @@ import type { TutorialLesson } from '../tutorial/lessons.ts';
 import { PLAYMAT_URL } from './artManifest.ts';
 import { type FloatPop, planBeatsFromLog, type SpotlightBeat } from './battleBeats.ts';
 import { BattleFxLayer } from './BattleFxLayer.tsx';
+import { BattlefieldUnitRow, type UnitStackGroup } from './BattlefieldUnitRow.tsx';
 import { CardBack } from './CardBack.tsx';
 import { CardFace, type ZoomRequest } from './CardFace.tsx';
 import type { ArrowLine } from './CombatArrows.tsx';
@@ -82,6 +83,8 @@ export function BattleArena({
 }: BattleArenaProps) {
   const [logOpen, setLogOpen] = useState(false);
   const [pileView, setPileView] = useState<PileView | null>(null);
+  const [inspectBf, setInspectBf] = useState<0 | 1 | null>(null);
+  const [bfOverflow, setBfOverflow] = useState<[boolean, boolean]>([false, false]);
   const [toast, setToast] = useState<string | null>(null);
   const [hideChoiceModal, setHideChoiceModal] = useState(false);
   const [pickedIds, setPickedIds] = useState<string[]>([]);
@@ -458,7 +461,11 @@ export function BattleArena({
   };
 
   // Drag directly from a ready friendly Unit onto a Battlefield or Base!
-  const startUnitDrag = (e: React.PointerEvent, unit: BoardUnit) => {
+  const startUnitDrag = (
+    e: React.PointerEvent,
+    unit: BoardUnit,
+    opts?: { deferHorizontalScroll?: boolean; groupUids?: string[] }
+  ) => {
     if (!isHumanTurn || unit.controller !== 0 || unit.exhausted || onBoardChoice || e.button === 2) return;
     const dests = validStandardMoveDestinations(state, unit);
     if (dests.length === 0) return;
@@ -468,7 +475,16 @@ export function BattleArena({
     let dragging = false;
 
     const onMove = (ev: PointerEvent) => {
-      const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+      const dx = ev.clientX - startX;
+      const dy = ev.clientY - startY;
+      const dist = Math.hypot(dx, dy);
+      // On touch inside a scrollable Battlefield row, let horizontal swipes scroll the row smoothly!
+      if (!dragging && opts?.deferHorizontalScroll && e.pointerType !== 'mouse' && dist >= threshold) {
+        if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+          onCancel();
+          return;
+        }
+      }
       if (!dragging && dist >= threshold) {
         dragging = true;
         onInspect(null);
@@ -488,12 +504,13 @@ export function BattleArena({
         const locEl = els.find((el) => el.hasAttribute('data-drop-loc'));
         const dest = locEl?.getAttribute('data-drop-loc') as LocationId | null;
         if (dest && dests.includes(dest)) {
+          const baseUids = opts?.groupUids && opts.groupUids.length > 0 ? opts.groupUids : [unit.uid];
           const squad = selectedSquad.includes(unit.uid)
             ? selectedSquad.filter((id) => {
                 const u = state.units.find((x) => x.uid === id);
                 return u && validStandardMoveDestinations(state, u).includes(dest);
               })
-            : [unit.uid];
+            : baseUids;
           initiateMove(squad.length > 0 ? squad : [unit.uid], dest);
         }
       }
@@ -538,39 +555,61 @@ export function BattleArena({
     </div>
   );
 
-  const renderUnitOnBoard = (u: BoardUnit) => {
+  const renderUnitOnBoard = (
+    u: BoardUnit,
+    opts?: { stackGroup?: UnitStackGroup; overlapPx?: number; isScrollable?: boolean; inModal?: boolean }
+  ) => {
+    const groupUids = opts?.stackGroup ? opts.stackGroup.units.map((x) => x.uid) : [u.uid];
+    const stackCount = groupUids.length;
     const might = queryUnitMight(state, u);
     const isPickable = Boolean(onBoardChoice && onBoardChoice.options.some((o) => o.id === u.uid));
     const isPicked = pickedIds.includes(u.uid);
-    const isSquadSel = selectedSquad.includes(u.uid);
+    const isSquadSel = groupUids.some((id) => selectedSquad.includes(id));
     const canMove = isHumanTurn && u.controller === 0 && !u.exhausted && !onBoardChoice && validStandardMoveDestinations(state, u).length > 0;
     const canAct = isHumanTurn && u.controller === 0 && acts.some((a) => a.type === 'ACTIVATE_UNIT' && a.unitUid === u.uid);
 
     return (
       <div
-        key={u.uid}
-        className={`rf-board-unit-slot ${isPickable ? 'rf-unit-pickable' : ''}`}
+        key={opts?.stackGroup ? opts.stackGroup.key : u.uid}
+        className={[
+          'rf-board-unit-slot',
+          isPickable ? 'rf-unit-pickable' : '',
+          isSquadSel ? 'rf-unit-slot-selected' : '',
+          opts?.overlapPx ? 'rf-unit-fanned' : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+        style={opts?.overlapPx ? { marginLeft: -opts.overlapPx } : undefined}
         data-fx-anchor={`unit:${u.uid}`}
       >
         <CardFace
           cardId={u.cardId}
           unit={u}
           liveMight={might}
-          compact
+          compact={!opts?.inModal}
           playable={canMove || canAct}
           selected={isSquadSel || isPicked}
           targetable={isPickable}
           dimmed={Boolean(onBoardChoice && !isPickable)}
+          countBadge={stackCount > 1 ? stackCount : undefined}
           onInspect={onInspect}
-          onPointerDown={(e) => startUnitDrag(e, u)}
-          onClick={() => {
+          onPointerDown={
+            opts?.inModal
+              ? undefined
+              : (e) => startUnitDrag(e, u, { deferHorizontalScroll: opts?.isScrollable, groupUids })
+          }
+          onClick={(e) => {
+            e.stopPropagation();
             if (Date.now() < suppressClickUntilRef.current) return;
             if (onBoardChoice) {
               handleOnBoardPick(u.uid);
               return;
             }
             if (canMove) {
-              setSelectedSquad((prev) => (prev.includes(u.uid) ? prev.filter((x) => x !== u.uid) : [...prev, u.uid]));
+              setSelectedSquad((prev) => {
+                const allSel = groupUids.every((id) => prev.includes(id));
+                return allSel ? prev.filter((x) => !groupUids.includes(x)) : Array.from(new Set([...prev, ...groupUids]));
+              });
             } else if (canAct) {
               safeDispatch({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
             }
@@ -806,7 +845,7 @@ export function BattleArena({
                     <CardFace cardId={g.cardId} compact exhausted={g.exhausted} onInspect={onInspect} />
                   </div>
                 ))}
-                {unitsAt(state, 'base-1', 1).map(renderUnitOnBoard)}
+                {unitsAt(state, 'base-1', 1).map((u) => renderUnitOnBoard(u))}
               </div>
             </div>
           </div>
@@ -829,11 +868,25 @@ export function BattleArena({
                 });
               const canHideHere = isHumanTurn && canHideAtBattlefield(state, 0, bf.index);
               const myHiddenReady = bf.hiddenCards.filter((h) => h.controller === 0 && state.turn > h.hiddenOnTurn);
+              const hasBothSides = foeUnits.length > 0 && myUnits.length > 0;
+              const totalUnitsHere = foeUnits.length + myUnits.length;
+              const foeMightSum = foeUnits.reduce((s, u) => s + queryUnitMight(state, u), 0);
+              const myMightSum = myUnits.reduce((s, u) => s + queryUnitMight(state, u), 0);
+              const showExpandBtn = totalUnitsHere >= 4 || bfOverflow[bf.index];
+              const hideEmptyTrap = hasBothSides && bf.hiddenCards.length === 0 && !canHideHere;
 
               return (
                 <div
                   key={bf.index}
-                  className={`rf-bf-sanctum ${ctrlClass} ${isShowdownHere ? 'rf-bf-showdown' : ''} ${squadCanMoveHere ? 'rf-bf-drop-ready' : ''}`}
+                  className={[
+                    'rf-bf-sanctum',
+                    ctrlClass,
+                    isShowdownHere ? 'rf-bf-showdown' : '',
+                    squadCanMoveHere ? 'rf-bf-drop-ready' : '',
+                    hasBothSides ? 'rf-bf-both-sides' : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                   data-drop-loc={loc}
                   data-fx-anchor={`bf:${bf.index}`}
                   data-testid={`battlefield-${bf.index}`}
@@ -852,7 +905,12 @@ export function BattleArena({
                       className="rf-bf-title-wrap"
                       onPointerEnter={(e) => {
                         if (e.pointerType === 'mouse') {
-                          onInspect({ cardId: bf.cardId, rect: e.currentTarget.getBoundingClientRect() });
+                          onInspect({
+                            cardId: bf.cardId,
+                            rect: e.currentTarget.getBoundingClientRect(),
+                            pointerX: e.clientX,
+                            pointerY: e.clientY,
+                          });
                         }
                       }}
                       onPointerLeave={(e) => {
@@ -863,6 +921,19 @@ export function BattleArena({
                       <strong>{def?.fullName}</strong>
                     </div>
                     <div className="rf-bf-status-badges">
+                      {showExpandBtn && (
+                        <button
+                          type="button"
+                          className="rf-bf-expand-btn"
+                          data-testid={`bf-expand-${bf.index}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setInspectBf(bf.index);
+                          }}
+                        >
+                          All ({totalUnitsHere})
+                        </button>
+                      )}
                       {isShowdownHere && (
                         <span className="rf-sd-badge">{state.showdown?.isCombat ? 'COMBAT' : 'SHOWDOWN'}</span>
                       )}
@@ -871,60 +942,93 @@ export function BattleArena({
                       </span>
                     </div>
                   </div>
-                  <div className="rf-bf-rule-line">{def?.rulesText}</div>
+                  {!hasBothSides && <div className="rf-bf-rule-line">{def?.rulesText}</div>}
 
-                  {/* Hidden Facedown Trap Slot */}
-                  <div
-                    className={`rf-bf-hidden-strip ${canHideHere ? 'rf-hidden-accept' : ''}`}
-                    data-drop-hidden={bf.index}
-                    data-testid={`hidden-slot-${bf.index}`}
-                  >
-                    {bf.hiddenCards.length === 0 ? (
-                      <span className="rf-hidden-empty">{canHideHere ? 'Drop Hidden Card Here' : 'Facedown Slot'}</span>
-                    ) : (
-                      bf.hiddenCards.map((h) => {
-                        const canReveal = isHumanTurn && h.controller === 0 && myHiddenReady.some((x) => x.uid === h.uid);
-                        return (
-                          <button
-                            key={h.uid}
-                            type="button"
-                            className={`rf-hidden-chip ${canReveal ? 'rf-hidden-ready' : ''}`}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              if (canReveal) {
-                                safeDispatch({
-                                  type: 'PLAY_CARD',
-                                  sourceZone: 'hidden',
-                                  cardUid: h.uid,
-                                  battlefieldIndex: bf.index,
-                                  location: loc,
-                                });
-                              }
-                            }}
-                            onPointerEnter={(e) => {
-                              if (e.pointerType === 'mouse' && h.controller === 0 && h.cardId !== 'HIDDEN') {
-                                onInspect({ cardId: h.cardId, rect: e.currentTarget.getBoundingClientRect() });
-                              }
-                            }}
-                            onPointerLeave={(e) => {
-                              if (e.pointerType === 'mouse') onInspect(null);
-                            }}
-                          >
-                            ✦ {h.controller === 0 ? (canReveal ? `Flip ${CARDS[h.cardId]?.name}` : `Hidden: ${CARDS[h.cardId]?.name}`) : 'Foe Hidden Trap'}
-                          </button>
-                        );
-                      })
-                    )}
-                  </div>
+                  {/* Hidden Facedown Trap Slot (auto-collapses when empty during active 2-sided combat for extra unit room!) */}
+                  {!hideEmptyTrap && (
+                    <div
+                      className={`rf-bf-hidden-strip ${canHideHere ? 'rf-hidden-accept' : ''}`}
+                      data-drop-hidden={bf.index}
+                      data-testid={`hidden-slot-${bf.index}`}
+                    >
+                      {bf.hiddenCards.length === 0 ? (
+                        <span className="rf-hidden-empty">{canHideHere ? 'Drop Hidden Card Here' : 'Facedown Slot'}</span>
+                      ) : (
+                        bf.hiddenCards.map((h) => {
+                          const canReveal = isHumanTurn && h.controller === 0 && myHiddenReady.some((x) => x.uid === h.uid);
+                          return (
+                            <button
+                              key={h.uid}
+                              type="button"
+                              className={`rf-hidden-chip ${canReveal ? 'rf-hidden-ready' : ''}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (canReveal) {
+                                  safeDispatch({
+                                    type: 'PLAY_CARD',
+                                    sourceZone: 'hidden',
+                                    cardUid: h.uid,
+                                    battlefieldIndex: bf.index,
+                                    location: loc,
+                                  });
+                                }
+                              }}
+                              onPointerEnter={(e) => {
+                                if (e.pointerType === 'mouse' && h.controller === 0 && h.cardId !== 'HIDDEN') {
+                                  onInspect({
+                                    cardId: h.cardId,
+                                    rect: e.currentTarget.getBoundingClientRect(),
+                                    pointerX: e.clientX,
+                                    pointerY: e.clientY,
+                                  });
+                                }
+                              }}
+                              onPointerLeave={(e) => {
+                                if (e.pointerType === 'mouse') onInspect(null);
+                              }}
+                            >
+                              ✦ {h.controller === 0 ? (canReveal ? `Flip ${CARDS[h.cardId]?.name}` : `Hidden: ${CARDS[h.cardId]?.name}`) : 'Foe Hidden Trap'}
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
+                  )}
 
-                  {/* Battlefield Units (Opponent top, Player bottom) */}
+                  {/* Battlefield Units (Opponent top, Player bottom — Auto-Fan + Token Stacking + Scroll Chevrons) */}
                   <div className="rf-bf-combat-sides">
-                    <div className="rf-bf-side rf-bf-side-foe">
-                      {foeUnits.map(renderUnitOnBoard)}
-                    </div>
-                    <div className="rf-bf-side rf-bf-side-mine">
-                      {myUnits.map(renderUnitOnBoard)}
-                    </div>
+                    <BattlefieldUnitRow
+                      testIdPrefix={`bf-${bf.index}-foe`}
+                      sideClass="rf-bf-side-foe"
+                      units={foeUnits}
+                      allowStacking={!onBoardChoice}
+                      totalMight={foeMightSum}
+                      sideLabel="enemy"
+                      onOverflowChange={(ov) =>
+                        setBfOverflow((prev) =>
+                          prev[bf.index] === ov ? prev : bf.index === 0 ? [ov, prev[1]] : [prev[0], ov]
+                        )
+                      }
+                      renderGroup={(grp, _idx, overlapPx, isScrollable) =>
+                        renderUnitOnBoard(grp.lead, { stackGroup: grp, overlapPx, isScrollable })
+                      }
+                    />
+                    <BattlefieldUnitRow
+                      testIdPrefix={`bf-${bf.index}-mine`}
+                      sideClass="rf-bf-side-mine"
+                      units={myUnits}
+                      allowStacking={!onBoardChoice}
+                      totalMight={myMightSum}
+                      sideLabel="friendly"
+                      onOverflowChange={(ov) =>
+                        setBfOverflow((prev) =>
+                          prev[bf.index] === ov ? prev : bf.index === 0 ? [ov, prev[1]] : [prev[0], ov]
+                        )
+                      }
+                      renderGroup={(grp, _idx, overlapPx, isScrollable) =>
+                        renderUnitOnBoard(grp.lead, { stackGroup: grp, overlapPx, isScrollable })
+                      }
+                    />
                   </div>
                 </div>
               );
@@ -975,7 +1079,7 @@ export function BattleArena({
                     </div>
                   );
                 })}
-                {unitsAt(state, 'base-0', 0).map(renderUnitOnBoard)}
+                {unitsAt(state, 'base-0', 0).map((u) => renderUnitOnBoard(u))}
                 {unitsAt(state, 'base-0', 0).length === 0 && p0.gear.length === 0 && (
                   <div className="rf-base-empty-hint">Drag Units or Gear here from your Hand</div>
                 )}
@@ -1376,6 +1480,82 @@ export function BattleArena({
           </div>
         </div>
       )}
+
+      {/* Interactive Battlefield Unit Inspector Modal (Crowded Battlefield Full-Grid View) */}
+      {inspectBf !== null && (() => {
+        const bf = state.battlefields[inspectBf];
+        const bfDef = CARDS[bf.cardId];
+        const loc = bfLoc(bf.index);
+        const foeU = unitsAt(state, loc, 1);
+        const myU = unitsAt(state, loc, 0);
+        const foeM = foeU.reduce((s, u) => s + queryUnitMight(state, u), 0);
+        const myM = myU.reduce((s, u) => s + queryUnitMight(state, u), 0);
+        const myReadyUids = myU
+          .filter((u) => !u.exhausted && validStandardMoveDestinations(state, u).length > 0)
+          .map((u) => u.uid);
+
+        return (
+          <div className="rf-modal-backdrop" onClick={() => setInspectBf(null)} data-testid="bf-inspector-modal">
+            <div className="rf-peek-modal rf-bf-inspect-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="rf-peek-head">
+                <div>
+                  <h3>
+                    Battlefield {bf.index === 0 ? 'I' : 'II'} — {bfDef?.fullName}
+                  </h3>
+                  <p className="rf-muted">{bfDef?.rulesText}</p>
+                </div>
+                <button type="button" className="rf-btn rf-btn-ghost" onClick={() => setInspectBf(null)}>
+                  Close
+                </button>
+              </div>
+              <div className="rf-peek-scroll rf-bf-inspect-body">
+                <section className="rf-bf-inspect-sec">
+                  <div className="rf-bf-inspect-sec-head">
+                    <span>Enemy Units ({foeU.length})</span>
+                    <strong>{foeM} Total Might</strong>
+                  </div>
+                  {foeU.length === 0 ? (
+                    <p className="rf-muted">No enemy units at this Battlefield.</p>
+                  ) : (
+                    <div className="rf-bf-inspect-grid">
+                      {foeU.map((u) => renderUnitOnBoard(u, { inModal: true }))}
+                    </div>
+                  )}
+                </section>
+
+                <section className="rf-bf-inspect-sec">
+                  <div className="rf-bf-inspect-sec-head">
+                    <span>Your Units ({myU.length})</span>
+                    <div className="rf-bf-inspect-actions">
+                      <strong>{myM} Total Might</strong>
+                      {isHumanTurn && !onBoardChoice && myReadyUids.length > 0 && (
+                        <button
+                          type="button"
+                          className="rf-btn rf-btn-secondary rf-btn-xs"
+                          onClick={() => {
+                            setSelectedSquad(myReadyUids);
+                            setInspectBf(null);
+                            showToast(`Selected ${myReadyUids.length} ready units — click a Battlefield or Base to move!`);
+                          }}
+                        >
+                          Select All Ready ({myReadyUids.length})
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  {myU.length === 0 ? (
+                    <p className="rf-muted">No friendly units at this Battlefield.</p>
+                  ) : (
+                    <div className="rf-bf-inspect-grid">
+                      {myU.map((u) => renderUnitOnBoard(u, { inModal: true }))}
+                    </div>
+                  )}
+                </section>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Sliding Battle Log Drawer (Rule 30: never moves board) */}
       <aside className={`rf-log-drawer ${logOpen ? 'rf-log-open' : ''}`} data-testid="log-drawer">

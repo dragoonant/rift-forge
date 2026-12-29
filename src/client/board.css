@@ -392,7 +392,22 @@
   background: rgba(212, 162, 76, 0.22);
   color: var(--rf-gold);
 }
-.rf-bf-status-badges { display: flex; gap: 4px; }
+.rf-bf-status-badges { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.rf-bf-expand-btn {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(8, 145, 178, 0.3);
+  border: 1px solid var(--rf-cyan);
+  color: #cffafe;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.rf-bf-expand-btn:hover {
+  background: rgba(34, 211, 238, 0.45);
+  color: #fff;
+}
 .rf-ctrl-badge {
   font-size: 9.5px;
   font-weight: 800;
@@ -448,9 +463,24 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 4px;
+  gap: 3px;
+}
+.rf-bf-both-sides .rf-bf-combat-sides {
+  justify-content: space-evenly;
+}
+.rf-bf-side-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.rf-bf-side-empty {
+  flex: 0 1 4px;
 }
 .rf-bf-side {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: safe center;
@@ -458,10 +488,136 @@
   min-height: 0;
   min-width: 0;
   overflow-x: auto;
-  overflow-y: hidden;
+  overflow-y: visible;
+  padding: 3px 4px;
+  scrollbar-width: none;
+}
+.rf-bf-side::-webkit-scrollbar {
+  display: none;
+}
+.rf-side-scrollable .rf-bf-side {
+  padding: 3px 28px;
+}
+.rf-bf-side-fanned {
+  gap: 0;
 }
 .rf-bf-side .rf-board-unit-slot {
   width: var(--rf-bf-unit-w);
+  transition: transform 0.14s ease, margin-left 0.18s ease;
+}
+.rf-bf-both-sides .rf-bf-side .rf-board-unit-slot {
+  width: calc(var(--rf-bf-unit-w) * 0.9);
+}
+.rf-unit-fanned {
+  position: relative;
+  z-index: 1;
+}
+.rf-unit-fanned:hover,
+.rf-unit-slot-selected {
+  z-index: 25 !important;
+  transform: translateY(-4px) scale(1.06);
+}
+
+/* Scrollable Battlefield edge fades + explicit ‹ / › chevron buttons */
+.rf-fade-left::before,
+.rf-fade-right::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  z-index: 18;
+  pointer-events: none;
+}
+.rf-fade-left::before {
+  left: 0;
+  background: linear-gradient(90deg, rgba(6, 13, 27, 0.92), transparent);
+}
+.rf-fade-right::after {
+  right: 0;
+  background: linear-gradient(270deg, rgba(6, 13, 27, 0.92), transparent);
+}
+.rf-bf-scroll-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 30;
+  width: 24px;
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid var(--rf-gold);
+  background: rgba(8, 18, 36, 0.94);
+  color: #fde68a;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.75);
+}
+.rf-bf-scroll-btn:hover {
+  background: #0e7490;
+  border-color: #67e8f9;
+  color: #fff;
+}
+.rf-bf-scroll-left { left: 2px; }
+.rf-bf-scroll-right { right: 2px; }
+
+.rf-bf-side-summary {
+  position: absolute;
+  right: 4px;
+  bottom: 1px;
+  z-index: 16;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgba(6, 13, 27, 0.86);
+  border: 1px solid rgba(147, 168, 199, 0.35);
+  color: #cbd5e1;
+  font-size: 8.5px;
+  font-weight: 800;
+  pointer-events: none;
+}
+
+/* Interactive All-Units Battlefield Inspector Modal */
+.rf-bf-inspect-modal {
+  width: min(860px, 94vw);
+  max-height: 86dvh;
+}
+.rf-bf-inspect-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.rf-bf-inspect-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rf-bf-inspect-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--rf-border);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--rf-gold);
+}
+.rf-bf-inspect-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rf-bf-inspect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 10px;
+}
+.rf-bf-inspect-grid .rf-board-unit-slot {
+  width: 100%;
 }
 
 /* Right Rail: Clickable Piles & Action Lever */
