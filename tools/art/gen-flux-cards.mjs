@@ -24,7 +24,9 @@ fs.mkdirSync(OUT_DIR, { recursive: true });
 const args = process.argv.slice(2);
 const sampleIdx = args.indexOf('--sample');
 const sampleCount = sampleIdx >= 0 ? Number(args[sampleIdx + 1] || 3) : 0;
-const force = args.includes('--force');
+const onlyIdx = args.indexOf('--only');
+const onlyIds = onlyIdx >= 0 ? new Set((args[onlyIdx + 1] || '').split(',').map((s) => s.trim()).filter(Boolean)) : null;
+const force = args.includes('--force') || Boolean(onlyIds);
 
 const plan = JSON.parse(fs.readFileSync(PLAN_PATH, 'utf8'));
 const STYLE = 'High-craft painterly fantasy illustration, rich oil brushwork, bold heroic silhouettes, vivid atmospheric lighting, deep contrast, wordless and untitled, full-bleed.';
@@ -142,9 +144,11 @@ if (!st) {
 }
 await keepLoaded();
 
-// Pick targets: if --sample 3, pick 1 Legend, 1 Spell, 1 Battlefield for diverse visual QC!
+// Pick targets: --only ids, or --sample 3, or full pool
 let targets = plan.scenes;
-if (sampleCount > 0) {
+if (onlyIds && onlyIds.size > 0) {
+  targets = plan.scenes.filter((s) => onlyIds.has(s.id));
+} else if (sampleCount > 0) {
   const legend = plan.scenes.find((s) => s.cardType === 'Legend');
   const spell = plan.scenes.find((s) => s.cardType === 'Spell');
   const bf = plan.scenes.find((s) => s.cardType === 'Battlefield');
