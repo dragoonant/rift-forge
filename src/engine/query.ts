@@ -156,12 +156,13 @@ export function queryDeflectValue(state: GameState, unit: BoardUnit): number {
   const def = CARDS[unit.cardId];
   let val = def.deflectValue ?? 0;
   const player = state.players[unit.controller];
-  // Spirit's Refuge grants Deflect (1) if it didn't already have Deflect
-  if (val === 0 && unit.buffs > 0 && player.gear.some((g) => g.cardId === 'ogn-063-298')) {
-    val = 1;
-  }
+  // Fiora, Victorious gains Deflect 1 while Mighty (check before Spirit's Refuge "if they didn't already")
   if (unit.cardId === 'ogn-232-298' && queryUnitBaseArithmeticMight(state, unit, false) >= 5) {
     val += 1;
+  }
+  // Spirit's Refuge grants Deflect (1) ONLY if the unit didn't already have Deflect
+  if (val === 0 && unit.buffs > 0 && player.gear.some((g) => g.cardId === 'ogn-063-298')) {
+    val = 1;
   }
   return val;
 }
@@ -285,11 +286,12 @@ export function queryCardCost(
     ignoreEnergy?: boolean;
     ignoreAll?: boolean;
   }
-): { energy: number; power: number; powerDomain: Domain | 'Any' } {
+): { energy: number; power: number; powerDomain: Domain | 'Any'; powerDomains?: Domain[] } {
   const def = CARDS[cardId];
   const player = state.players[seat];
   const opp = opponentOf(seat);
   const primaryDomain: Domain | 'Any' = def.domains.length === 1 ? def.domains[0] : (def.domains[0] ?? 'Any');
+  const powerDomains: Domain[] | undefined = def.domains.length > 0 ? def.domains : undefined;
 
   if (opts?.ignoreAll || opts?.fromHidden) {
     // Hidden cards played from facedown ignore base cost (Core Rules 811.1.b)
@@ -299,7 +301,7 @@ export function queryCardCost(
       e += 1;
       p += 1;
     }
-    return { energy: e, power: p, powerDomain: primaryDomain };
+    return { energy: e, power: p, powerDomain: primaryDomain, powerDomains };
   }
 
   let energy = opts?.ignoreEnergy ? 0 : def.energy;
@@ -363,7 +365,7 @@ export function queryCardCost(
     }
   }
 
-  return { energy, power, powerDomain: primaryDomain };
+  return { energy, power, powerDomain: primaryDomain, powerDomains };
 }
 
 /**

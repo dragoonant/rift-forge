@@ -127,6 +127,7 @@ export interface BoardGear {
   controller: Seat;
   exhausted: boolean;
   playedFromHidden?: boolean;
+  playedThisTurn?: boolean;
 }
 
 export interface BoardRune {
@@ -216,6 +217,7 @@ export interface ChainItem {
   mode?: string;
   countered?: boolean;
   paidAccelerate?: boolean;
+  wasLegionActive?: boolean;
   /** Snapshot for Deathknell / source-left-board lookups */
   snapshotLocation?: LocationId;
   snapshotMight?: number;
@@ -230,7 +232,8 @@ export interface ShowdownState {
   focus: Seat;
   priority: Seat;
   consecutivePasses: number;
-  damagePhase: 'none' | 'assign_attacker' | 'assign_defender' | 'resolved';
+  damagePhase: 'none' | 'assign_attacker' | 'assign_defender' | 'post_cleanup' | 'resolved';
+  excessAtkDmg?: number;
   attackerAssignments: Record<string, number>;
   defenderAssignments: Record<string, number>;
 }

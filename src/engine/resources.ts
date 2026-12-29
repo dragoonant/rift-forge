@@ -128,7 +128,13 @@ export function solvePayment(
 
   // 2c. Matching domain power already in Rune Pool
   if (remPower > 0) {
-    if (powerDomain !== 'Any') {
+    if (opts?.powerDomainsAllowed && opts.powerDomainsAllowed.length > 0) {
+      let avail = 0;
+      for (const d of opts.powerDomainsAllowed) avail += pool.power[d] || 0;
+      const take = Math.min(remPower, avail);
+      plan.poolDomainPower = take;
+      remPower -= take;
+    } else if (powerDomain !== 'Any') {
       const avail = pool.power[powerDomain] || 0;
       const take = Math.min(remPower, avail);
       plan.poolDomainPower = take;
@@ -194,7 +200,8 @@ export function executePayment(
   state: GameState,
   seat: Seat,
   plan: PaymentPlan,
-  powerDomain: Domain | 'Any'
+  powerDomain: Domain | 'Any',
+  powerDomainsAllowed?: Domain[]
 ): void {
   const player = state.players[seat];
   const pool = player.runePool;
@@ -230,7 +237,14 @@ export function executePayment(
   // Spend pool domain power
   let remDom = plan.poolDomainPower;
   if (remDom > 0) {
-    if (powerDomain !== 'Any') {
+    if (powerDomainsAllowed && powerDomainsAllowed.length > 0) {
+      for (const d of powerDomainsAllowed) {
+        if (remDom <= 0) break;
+        const take = Math.min(remDom, pool.power[d]);
+        pool.power[d] -= take;
+        remDom -= take;
+      }
+    } else if (powerDomain !== 'Any') {
       const take = Math.min(remDom, pool.power[powerDomain]);
       pool.power[powerDomain] -= take;
       remDom -= take;

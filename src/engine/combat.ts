@@ -6,6 +6,7 @@ import {
   killUnit,
   logEvent,
   recallUnit,
+  resolveChainEffect,
   seatLabel,
   triggerOnAttackDefend,
   triggerOnConquer,
@@ -409,7 +410,51 @@ function applySimultaneousCombatDamage(state: GameState): void {
     killUnit(state, unit, { sourceSeat: killer });
   }
 
-  finishCombatResolution(state, excessAtkDmg);
+  sd.damagePhase = 'post_cleanup';
+  sd.excessAtkDmg = excessAtkDmg;
+  drainPostCombatCleanupAndFinish(state);
+}
+
+/**
+ * Core Rules 468.1–468.2 -> 468.3–468.5:
+ * Drain combat-damage / Deathknell triggers (and any resulting lethal damage)
+ * BEFORE Combat Cleanup heals survivors, recalls Attackers, and establishes Control / Conquer!
+ */
+export function drainPostCombatCleanupAndFinish(state: GameState): void {
+  const sd = state.showdown;
+  if (!sd || sd.damagePhase !== 'post_cleanup') return;
+
+  let guard = 0;
+  while (guard++ < 30) {
+    if (state.pendingChoice) return;
+    // Kill any units that just took lethal damage from a Deathknell / trigger
+    const lethal = state.units.filter((u) => u.damage > 0 && u.damage >= queryUnitMight(state, u));
+    if (lethal.length > 0) {
+      for (const u of lethal) killUnit(state, u);
+      continue;
+    }
+    if (state.pendingQueue.length > 0) {
+      const trig = state.pendingQueue.shift()!;
+      resolveChainEffect(state, {
+        uid: allocUid(state, 'tr'),
+        kind: 'trigger',
+        controller: trig.controller,
+        sourceUid: trig.sourceUid,
+        sourceCardId: trig.sourceCardId,
+        label: trig.label,
+        effectId: trig.effectId,
+        targetUids: [],
+        snapshotLocation: trig.snapshotLocation,
+        snapshotMight: trig.snapshotMight,
+        targetBattlefield: trig.targetBattlefield,
+      });
+      if (state.pendingChoice) return;
+      continue;
+    }
+    break;
+  }
+
+  finishCombatResolution(state, sd.excessAtkDmg ?? 0);
 }
 
 function finishCombatResolution(state: GameState, excessAtkDmg: number): void {
@@ -419,27 +464,30 @@ function finishCombatResolution(state: GameState, excessAtkDmg: number): void {
   const loc = bfLoc(bfIdx);
   const bf = state.battlefields[bfIdx];
 
-  // 3c. Heal all Units (Core Rules 468.1.a.1)
-  let healedAny = false;
-  for (const u of state.units) {
-    if (u.damage > 0) {
-      u.damage = 0;
-      healedAny = true;
+  // Core Rules 468.1.a.1 & 468.1.a.2 ONLY run after Combat Showdowns (not Non-Combat Showdowns — Core Rules 348.2)!
+  if (sd.isCombat) {
+    // 3c. Heal all Units (Core Rules 468.1.a.1)
+    let healedAny = false;
+    for (const u of state.units) {
+      if (u.damage > 0) {
+        u.damage = 0;
+        healedAny = true;
+      }
     }
-  }
-  if (healedAny) {
-    logEvent(state, sd.attacker, 'HEAL_ALL', 'Combat Cleanup healed all surviving units.', { battlefieldIndex: bfIdx });
-  }
+    if (healedAny) {
+      logEvent(state, sd.attacker, 'HEAL_ALL', 'Combat Cleanup healed all surviving units.', { battlefieldIndex: bfIdx });
+    }
 
-  // 3d. Recall Attackers present at Battlefield if Defenders are still present (Core Rules 468.1.a.2)
-  const remAtk = unitsAt(state, loc, sd.attacker);
-  const remDef = unitsAt(state, loc, sd.defender);
-  if (remAtk.length > 0 && remDef.length > 0) {
-    const hasSymbolSolari = state.players[sd.attacker].gear.some((g) => g.cardId === 'ogn-227-298');
-    for (const a of [...remAtk]) recallUnit(state, a, 'defenders held the line');
-    // Symbol of the Solari (`ogn-227-298`): if combat tie recalls your attackers, recall ALL units there instead!
-    if (hasSymbolSolari) {
-      for (const d of [...remDef]) recallUnit(state, d, 'Symbol of the Solari');
+    // 3d. Recall Attackers present at Battlefield if Defenders are still present (Core Rules 468.1.a.2)
+    const remAtk = unitsAt(state, loc, sd.attacker);
+    const remDef = unitsAt(state, loc, sd.defender);
+    if (remAtk.length > 0 && remDef.length > 0) {
+      const hasSymbolSolari = state.players[sd.attacker].gear.some((g) => g.cardId === 'ogn-227-298');
+      for (const a of [...remAtk]) recallUnit(state, a, 'defenders held the line');
+      // Symbol of the Solari (`ogn-227-298`): if combat tie recalls your attackers, recall ALL units there instead!
+      if (hasSymbolSolari) {
+        for (const d of [...remDef]) recallUnit(state, d, 'Symbol of the Solari');
+      }
     }
   }
 

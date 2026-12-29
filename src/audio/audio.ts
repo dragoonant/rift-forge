@@ -27,28 +27,71 @@ export interface AudioManifest {
 
 // Populated by tools/audio/gen-elevenlabs.mjs with content-hashed ?v= URLs
 export const AUDIO_MANIFEST: AudioManifest = {
-  sfx: {
-    'card-play': [],
-    'card-draw': [],
-    'rune-channel': [],
-    'rune-recycle': [],
-    'unit-move': [],
-    'showdown-clash': [],
-    'combat-hit': [],
-    'unit-kill': [],
-    'spell-cast': [],
-    'buff-surge': [],
-    'stun-lock': [],
-    'conquer-fanfare': [],
-    'turn-chime': [],
+  "sfx": {
+    "card-play": [
+      "./audio/sfx/card-play-1.mp3?v=85fbcb61",
+      "./audio/sfx/card-play-2.mp3?v=16adbe4f",
+      "./audio/sfx/card-play-3.mp3?v=2dce7407"
+    ],
+    "card-draw": [
+      "./audio/sfx/card-draw-1.mp3?v=4cbf2595",
+      "./audio/sfx/card-draw-2.mp3?v=7c185cc9",
+      "./audio/sfx/card-draw-3.mp3?v=38e07a20"
+    ],
+    "rune-channel": [
+      "./audio/sfx/rune-channel-1.mp3?v=6122f68c",
+      "./audio/sfx/rune-channel-2.mp3?v=f9512a28"
+    ],
+    "rune-recycle": [
+      "./audio/sfx/rune-recycle-1.mp3?v=9daf2371",
+      "./audio/sfx/rune-recycle-2.mp3?v=51a4c234"
+    ],
+    "unit-move": [
+      "./audio/sfx/unit-move-1.mp3?v=367a1af5",
+      "./audio/sfx/unit-move-2.mp3?v=389b61a7"
+    ],
+    "showdown-clash": [
+      "./audio/sfx/showdown-clash-1.mp3?v=92a7b372",
+      "./audio/sfx/showdown-clash-2.mp3?v=f44ff3fe"
+    ],
+    "combat-hit": [
+      "./audio/sfx/combat-hit-1.mp3?v=b6d44209",
+      "./audio/sfx/combat-hit-2.mp3?v=176d8a5b",
+      "./audio/sfx/combat-hit-3.mp3?v=210aae05"
+    ],
+    "unit-kill": [
+      "./audio/sfx/unit-kill-1.mp3?v=8429f52e",
+      "./audio/sfx/unit-kill-2.mp3?v=f6c386ad"
+    ],
+    "spell-cast": [
+      "./audio/sfx/spell-cast-1.mp3?v=4be8ada1",
+      "./audio/sfx/spell-cast-2.mp3?v=e5802ee7",
+      "./audio/sfx/spell-cast-3.mp3?v=ddbd75f0"
+    ],
+    "buff-surge": [
+      "./audio/sfx/buff-surge-1.mp3?v=062bffcc",
+      "./audio/sfx/buff-surge-2.mp3?v=0350c5f6"
+    ],
+    "stun-lock": [
+      "./audio/sfx/stun-lock-1.mp3?v=8a64d364",
+      "./audio/sfx/stun-lock-2.mp3?v=b8995cd6"
+    ],
+    "conquer-fanfare": [
+      "./audio/sfx/conquer-fanfare-1.mp3?v=166facd9",
+      "./audio/sfx/conquer-fanfare-2.mp3?v=8360aea6"
+    ],
+    "turn-chime": [
+      "./audio/sfx/turn-chime-1.mp3?v=0a932f32",
+      "./audio/sfx/turn-chime-2.mp3?v=58612de1"
+    ]
   },
-  music: {
-    title: '',
-    battle: '',
-    tense: '',
-    victory: '',
-    defeat: '',
-  },
+  "music": {
+    "title": "./audio/music/title.mp3?v=64765c22",
+    "battle": "./audio/music/battle.mp3?v=211f41bc",
+    "victory": "./audio/music/victory.mp3?v=644cdac9",
+    "tense": "./audio/music/tense.mp3?v=661ce6ca",
+    "defeat": "./audio/music/defeat.mp3?v=e768743e"
+  }
 };
 
 export function logEventToSfx(ev: LogEvent): SfxKind | null {

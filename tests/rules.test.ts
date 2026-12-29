@@ -8,10 +8,13 @@ import {
   createGame,
   deployUnitFromCard,
   drawCards,
+  filterTargetableUnits,
   isMighty,
   legalActions,
   makeTrace,
+  playToken,
   previewCombat,
+  queryDeflectValue,
   queryUnitKeywords,
   queryUnitMight,
   replayTrace,
@@ -279,5 +282,223 @@ describe('Riftbound Core Rules 1:1 Fidelity', () => {
     expect(replayed.units.length).toBe(cur.units.length);
     expect(activeSeat(replayed)).toBe(activeSeat(cur));
     expect(Object.keys(CARDS).length).toBeGreaterThan(200);
+  });
+
+  it('P0-1: Legion does NOT count the card itself as its own trigger (Core Rules 812.1.b.1)', () => {
+    const s0 = createGame({
+      seed: 1001,
+      p0DeckId: 'darius-noxian-legion',
+      p1DeckId: 'ahri-spirit-control',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    // Give plenty of energy + Fury power
+    s0.players[0].runePool.energy = 10;
+    s0.players[0].runePool.anyPower = 5;
+    s0.players[0].hand = [
+      { uid: 'dd-1', cardId: 'ogn-016-298', owner: 0, controller: 0 }, // Dangerous Duo (Legion: +2 Might)
+      { uid: 'dd-2', cardId: 'ogn-016-298', owner: 0, controller: 0 },
+    ];
+    // Playing Dangerous Duo as the FIRST card of the turn must NOT trigger Legion!
+    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'dd-1', location: 'base-0', accelerate: false });
+    expect(s1.pendingChoice).toBeNull();
+    // Playing the SECOND Dangerous Duo on the same turn MUST trigger Legion!
+    const s2 = apply(s1, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'dd-2', location: 'base-0', accelerate: false });
+    expect(s2.pendingChoice).not.toBeNull();
+    expect(s2.pendingChoice!.sourceCardId).toBe('ogn-016-298');
+  });
+
+  it('P0-2: Chain resumes cleanly after a Reaction spell resolves a pendingChoice (Core Rules 340.3–340.4)', () => {
+    const s0 = createGame({
+      seed: 1002,
+      p0DeckId: 'kaisa-void-arcana',
+      p1DeckId: 'ahri-spirit-control',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    s0.players[0].runePool.energy = 5;
+    s0.players[0].runePool.anyPower = 3;
+    s0.players[1].runePool.energy = 5;
+    s0.players[1].runePool.anyPower = 3;
+    // Place an enemy unit at bf-0 for Hextech Ray + Stupefy to target
+    const foe = deployUnitFromCard(s0, 1, { uid: 'foe-u', cardId: 'ogn-052-298', owner: 1, controller: 1 }, 'bf-0', false);
+    const ally = deployUnitFromCard(s0, 0, { uid: 'ally-u', cardId: 'ogn-010-298', owner: 0, controller: 0 }, 'base-0', false);
+    s0.players[0].hand = [{ uid: 'ray-1', cardId: 'ogn-009-298', owner: 0, controller: 0 }]; // Hextech Ray
+    s0.players[1].hand = [{ uid: 'st-1', cardId: 'ogn-095-298', owner: 1, controller: 1 }]; // Stupefy (Reaction!)
+
+    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'ray-1' });
+    expect(s1.chain.length).toBe(1);
+    expect(s1.chainPriority).toBe(1);
+
+    // P1 responds with Stupefy on top of Hextech Ray
+    const s2 = apply(s1, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'st-1' });
+    // P0 has no Reactions -> Stupefy pops & asks P1 to choose a unit
+    expect(s2.pendingChoice?.sourceCardId).toBe('ogn-095-298');
+    expect(s2.chain.length).toBe(1); // Hextech Ray is still waiting underneath!
+
+    // P1 finishes Stupefy's choice -> Hextech Ray MUST automatically resume instead of stalling!
+    const s3 = apply(s2, { type: 'CHOOSE', choiceId: s2.pendingChoice!.id, selectedIds: [ally.uid] });
+    expect(s3.chain.length).toBe(0);
+    expect(s3.pendingChoice?.sourceCardId).toBe('ogn-009-298');
+    const s4 = apply(s3, { type: 'CHOOSE', choiceId: s3.pendingChoice!.id, selectedIds: [foe.uid] });
+    expect(s4.pendingChoice).toBeNull();
+    expect(s4.chain.length).toBe(0);
+  });
+
+  it('P0-3: Temporary units killed in Beginning Phase lose Battlefield control BEFORE Hold Scoring (Core Rules 816.1.b + 323.5)', () => {
+    const s0 = createGame({
+      seed: 1003,
+      p0DeckId: 'kaisa-void-arcana',
+      p1DeckId: 'darius-noxian-legion',
+      firstPlayer: 1,
+      skipMulligan: true,
+    });
+    // Put a lone Temporary Sprite token controlled by P0 at bf-0, with P0 controlling bf-0
+    playToken(s0, 0, 'tok-sprite', 'bf-0', true);
+    s0.battlefields[0].controller = 0;
+    const ptsBefore = s0.players[0].points;
+
+    // P1 ends turn -> P0's Beginning Phase kills Sprite BEFORE Hold Scoring -> 0 Hold points!
+    const s1 = apply(s0, { type: 'END_TURN' });
+    expect(s1.players[0].points).toBe(ptsBefore);
+    expect(s1.battlefields[0].controller).toBeNull();
+    expect(s1.units.some((u) => u.cardId === 'tok-sprite')).toBe(false);
+  });
+
+  it('P0-4: Cleanup Step 2 syncs combatRole so Reaction defenders entering active Combat get Shield Might (Core Rules 323.2)', () => {
+    const s0 = createGame({
+      seed: 1004,
+      p0DeckId: 'darius-noxian-legion',
+      p1DeckId: 'leona-solari-dawn',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    const atk = deployUnitFromCard(s0, 0, { uid: 'a1', cardId: 'ogn-010-298', owner: 0, controller: 0 }, 'base-0', true);
+    deployUnitFromCard(s0, 1, { uid: 'd1', cardId: 'ogn-052-298', owner: 1, controller: 1 }, 'bf-0', false);
+    s0.battlefields[0].controller = 1;
+    s0.battlefields[0].contestedBy = null;
+    s0.battlefields[0].cardId = 'ogn-278-298'; // neutral battlefield (no Might aura)
+    s0.players[1].runePool.energy = 6;
+    s0.players[1].runePool.anyPower = 3;
+    s0.players[1].hand = [{ uid: 'shen-1', cardId: 'ogn-241-298', owner: 1, controller: 1 }]; // Shen, Kinkou (3M, Reaction, Shield 2)
+
+    const s1 = apply(s0, { type: 'MOVE_UNITS', unitUids: [atk.uid], destination: 'bf-0' });
+    expect(s1.showdown?.isCombat).toBe(true);
+    // Pass attacker focus to defender
+    const s2 = apply(s1, { type: 'PASS_PRIORITY' });
+    // Defender plays Shen into the active Combat Battlefield!
+    const s3 = apply(s2, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'shen-1', location: 'bf-0', accelerate: false });
+    const shen = s3.units.find((u) => u.cardId === 'ogn-241-298')!;
+    expect(shen.combatRole).toBe('defender');
+    expect(queryUnitMight(s3, shen)).toBe(5); // 3 base + Shield 2!
+  });
+
+  it('P0-5: Combat Cleanup drains Deathknells (e.g. KogMaw) BEFORE Establishing Control & Conquer (Core Rules 468.2–468.5)', () => {
+    const s0 = createGame({
+      seed: 1005,
+      p0DeckId: 'darius-noxian-legion',
+      p1DeckId: 'jinx-zaun-rush',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    // Attacker (2 Might Legion Rearguard) survives Kog'Maw's 1M combat damage, then dies to Kog'Maw's 4M Deathknell!
+    const atk = deployUnitFromCard(s0, 0, { uid: 'atk-2', cardId: 'ogn-010-298', owner: 0, controller: 0 }, 'base-0', true);
+    deployUnitFromCard(s0, 1, { uid: 'kog-1', cardId: 'ogn-190-298', owner: 1, controller: 1 }, 'bf-0', false);
+    s0.battlefields[0].controller = 1;
+    s0.battlefields[0].contestedBy = null;
+    s0.battlefields[0].cardId = 'ogn-278-298'; // neutral battlefield
+    s0.players[0].hand = [];
+    s0.players[1].hand = [];
+    const ptsBefore = s0.players[0].points;
+
+    let cur = apply(s0, { type: 'MOVE_UNITS', unitUids: [atk.uid], destination: 'bf-0' });
+    cur = apply(cur, { type: 'PASS_PRIORITY' });
+    cur = apply(cur, { type: 'PASS_PRIORITY' });
+    // Kog'Maw's Deathknell deals 4 to atk (3M), killing atk BEFORE Conquer -> 0 points and null controller!
+    expect(cur.units.some((u) => u.uid === atk.uid)).toBe(false);
+    expect(cur.battlefields[0].controller).toBeNull();
+    expect(cur.players[0].points).toBe(ptsBefore);
+  });
+
+  it('P0-6: Multi-domain Signature Spells accept their second Domain Power (Core Rules 135.2.e.6.c)', () => {
+    const s0 = createGame({
+      seed: 1006,
+      p0DeckId: 'kaisa-void-arcana',
+      p1DeckId: 'darius-noxian-legion',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    deployUnitFromCard(s0, 1, { uid: 'foe-t', cardId: 'ogn-010-298', owner: 1, controller: 1 }, 'bf-0', false);
+    // Give P0 ONLY Mind Runes (Icathian Rain is Fury/Mind, 7E + 3P)
+    s0.players[0].runePool.energy = 7;
+    s0.players[0].runes = [
+      { uid: 'mr-1', cardId: 'ogn-089a-298', domain: 'Mind', exhausted: false },
+      { uid: 'mr-2', cardId: 'ogn-089a-298', domain: 'Mind', exhausted: false },
+      { uid: 'mr-3', cardId: 'ogn-089a-298', domain: 'Mind', exhausted: false },
+    ];
+    s0.players[0].hand = [{ uid: 'ir-1', cardId: 'ogn-248-298', owner: 0, controller: 0 }];
+
+    const canCast = legalActions(s0).some((a) => a.type === 'PLAY_CARD' && a.cardUid === 'ir-1');
+    expect(canCast).toBe(true);
+  });
+
+  it('P1-7 & P1-9: Non-Combat Showdowns do NOT heal damaged units; Hidden targeting never leaks off-Battlefield', () => {
+    const s0 = createGame({
+      seed: 1007,
+      p0DeckId: 'kaisa-void-arcana',
+      p1DeckId: 'darius-noxian-legion',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    const injured = deployUnitFromCard(s0, 0, { uid: 'inj-1', cardId: 'ogn-039-298', owner: 0, controller: 0 }, 'base-0', false);
+    injured.damage = 2;
+    const mover = deployUnitFromCard(s0, 0, { uid: 'mv-1', cardId: 'ogn-010-298', owner: 0, controller: 0 }, 'base-0', true);
+    // Move mover into empty bf-0 -> Non-Combat Showdown
+    let cur = apply(s0, { type: 'MOVE_UNITS', unitUids: [mover.uid], destination: 'bf-0' });
+    expect(cur.showdown?.isCombat).toBe(false);
+    cur = apply(cur, { type: 'PASS_PRIORITY' });
+    cur = apply(cur, { type: 'PASS_PRIORITY' });
+    // Injured unit at Base MUST still have 2 damage!
+    expect(cur.units.find((u) => u.uid === injured.uid)!.damage).toBe(2);
+
+    // Hidden targeting from bf-1 (empty!) must return [] instead of leaking to bf-0/base-0
+    expect(filterTargetableUnits(cur, 0, cur.units, 1)).toEqual([]);
+  });
+
+  it('P2-16, P2-22 & P3-26: Jinx Rebel batches 2-card discard, Back to Back requires 2 allies, Spirits Refuge + Fiora = Deflect 1', () => {
+    const s0 = createGame({
+      seed: 1008,
+      p0DeckId: 'sett-arena-boss',
+      p1DeckId: 'jinx-zaun-rush',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    // P3-26: Buffed Mighty Fiora + Spirit's Refuge has Deflect 1 (not 2)
+    const fiora = deployUnitFromCard(s0, 0, { uid: 'f2', cardId: 'ogn-232-298', owner: 0, controller: 0 }, 'base-0', false);
+    s0.players[0].gear.push({ uid: 'sr-1', cardId: 'ogn-063-298', owner: 0, controller: 0, exhausted: false });
+    buffUnit(s0, fiora);
+    expect(queryDeflectValue(s0, fiora)).toBe(1);
+
+    // P2-22: Back to Back requires 2 friendly units
+    s0.players[0].runePool.energy = 5;
+    s0.players[0].hand = [{ uid: 'b2b', cardId: 'ogn-206-298', owner: 0, controller: 0 }];
+    expect(legalActions(s0).some((a) => a.type === 'PLAY_CARD' && a.cardUid === 'b2b')).toBe(false);
+    deployUnitFromCard(s0, 0, { uid: 'ally-2', cardId: 'ogn-010-298', owner: 0, controller: 0 }, 'base-0', false);
+    expect(legalActions(s0).some((a) => a.type === 'PLAY_CARD' && a.cardUid === 'b2b')).toBe(true);
+
+    // P2-16: Jinx, Rebel triggers ONCE on Jinx Demolitionist's 2-card simultaneous discard
+    const jRebel = deployUnitFromCard(s0, 0, { uid: 'jr-1', cardId: 'ogn-202a-298', owner: 0, controller: 0 }, 'base-0', false);
+    s0.players[0].hand = [
+      { uid: 'jdem', cardId: 'ogn-030-298', owner: 0, controller: 0 },
+      { uid: 'd1', cardId: 'ogn-010-298', owner: 0, controller: 0 },
+      { uid: 'd2', cardId: 'ogn-010-298', owner: 0, controller: 0 },
+    ];
+    s0.players[0].runePool.energy = 10;
+    s0.players[0].runePool.anyPower = 5;
+    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'jdem', location: 'base-0', accelerate: false });
+    expect(s1.pendingChoice?.sourceCardId).toBe('ogn-030-298');
+    const s2 = apply(s1, { type: 'CHOOSE', choiceId: s1.pendingChoice!.id, selectedIds: ['d1', 'd2'] });
+    const jrAfter = s2.units.find((u) => u.uid === jRebel.uid)!;
+    expect(jrAfter.tempMightTurn).toBe(1); // +1 once for simultaneous 2-card discard!
   });
 });

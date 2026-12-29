@@ -1,0 +1,5361 @@
+{
+  "style": "High-craft painterly fantasy illustration, rich brushwork, crisp silhouettes, vivid depth, completely wordless.",
+  "scenes": [
+    {
+      "id": "ogn-001-298",
+      "fullName": "Blazing Scorcher",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Colossal winged dragon Blazing Scorcher roaring skyward with elemental breath",
+      "setting": "steam-vented foundry catwalk, swirling petals",
+      "light": "amber hearthglow",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-003-298",
+      "fullName": "Chemtech Enforcer",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Chemtech Enforcer (Zaun warrior) bracing heroically",
+      "setting": "emerald underground glasshouse, cyan sparks",
+      "light": "misty dawnlight",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-004-298",
+      "fullName": "Cleave",
+      "cardType": "Spell",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Energy surges through Cleave between combatant champions",
+      "setting": "brass cavern lift, desert haze",
+      "light": "sapphire aurora",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-005-298",
+      "fullName": "Disintegrate",
+      "cardType": "Spell",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Defenders brace against Disintegrate between combatant champions",
+      "setting": "rain-slicked harbor footbridge, windblown sand",
+      "light": "molten sidelight",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-006-298",
+      "fullName": "Flame Chompers",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Flame Chompers (Zaun warrior) charging boldly",
+      "setting": "alchemical cistern archway, starlight motes",
+      "light": "bronze reflections",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-007-298",
+      "fullName": "Fury Rune",
+      "cardType": "Rune",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Floating faceted Fury crystal monolith above volcanic basalt",
+      "setting": "moss-draped aqueduct tunnel, chem-steam",
+      "light": "crimson backlight",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-008-298",
+      "fullName": "Get Excited!",
+      "cardType": "Spell",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Ambush strikes through Get Excited! between combatant champions",
+      "setting": "copper boiler overhang, freezing sleet",
+      "light": "cave bioluminescence",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-009-298",
+      "fullName": "Hextech Ray",
+      "cardType": "Spell",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Lightning illuminates Hextech Ray between combatant champions",
+      "setting": "ivory clocktower balcony, obsidian ash",
+      "light": "cloudbreak glow",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-010-298",
+      "fullName": "Legion Rearguard",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Legion Rearguard (Trifarian warrior) stalking silently",
+      "setting": "marble canal promenade, crimson mist",
+      "light": "pale starlight",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-012-298",
+      "fullName": "Noxus Hopeful",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Noxus Hopeful (Trifarian warrior) striking hard",
+      "setting": "vaulted brass atrium, silver frost",
+      "light": "teal lightning",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-013-298",
+      "fullName": "Pouty Poro",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Pouty Poro (Poro warrior) parrying sparks",
+      "setting": "gilded skyship pier, silver drizzle",
+      "light": "violet flare",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-014-298",
+      "fullName": "Sky Splitter",
+      "cardType": "Spell",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Arcane power unleashes Sky Splitter between combatant champions",
+      "setting": "stained-glass arcane lab, ocean spray",
+      "light": "rose twilight",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-015-298",
+      "fullName": "Captain Farron",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Squad of armored warriors (Captain Farron) commanding magic together",
+      "setting": "sandstone academy plaza, incense wisps",
+      "light": "cerulean bouncelight",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-016-298",
+      "fullName": "Dangerous Duo",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Squad of armored warriors (Dangerous Duo) lunging fiercely together",
+      "setting": "black-iron fortress battlements, prism shards",
+      "light": "turquoise glow",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-017-298",
+      "fullName": "Iron Ballista",
+      "cardType": "Gear",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Crafted fantasy relic Iron Ballista resting on carved stone",
+      "setting": "torchlit gladiatorial sandpit, storm clouds",
+      "light": "silver moonlight",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-019-298",
+      "fullName": "Raging Soul",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Raging Soul (Spirit warrior) poised dynamically",
+      "setting": "basalt forge bridge, firefly trails",
+      "light": "zenith sunshine",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-021-298",
+      "fullName": "Sun Disc",
+      "cardType": "Gear",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Crafted fantasy relic Sun Disc resting atop brass bench",
+      "setting": "obsidian hillside camp, violet sparks",
+      "light": "ochre haze",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-024-298",
+      "fullName": "Void Seeker",
+      "cardType": "Spell",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Rivals clash under Void Seeker between combatant champions",
+      "setting": "jagged canyon gateway, golden rain",
+      "light": "indigo eclipse",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-027-298",
+      "fullName": "Darius, Trifarian",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Darius, Trifarian (Trifarian warrior) unleashing power",
+      "setting": "ash-swept siege ramparts, emerald haze",
+      "light": "sunrise rimlight",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-028-298",
+      "fullName": "Draven, Showboat",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Draven, Showboat (Draven warrior) intercepting foes",
+      "setting": "red-stone colonnade, drifting embers",
+      "light": "canopy sunbeams",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-029-298",
+      "fullName": "Falling Star",
+      "cardType": "Spell",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Defenders brace against Falling Star between combatant champions",
+      "setting": "misty blossom pagoda, floating dust",
+      "light": "ember glare",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-030-298",
+      "fullName": "Jinx, Demolitionist",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Jinx, Demolitionist (Jinx warrior) crashing through",
+      "setting": "bamboo waterfall ravine, frost crystals",
+      "light": "copper lanternlight",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-032-298",
+      "fullName": "Ravenborn Tome",
+      "cardType": "Gear",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Crafted fantasy relic Ravenborn Arcane Grimoire Relic resting upon velvet plinth",
+      "setting": "mossy river stepping-stones, glowing spores",
+      "light": "golden hour",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-034-298",
+      "fullName": "Tryndamere, Barbarian",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Tryndamere, Barbarian (Tryndamere warrior) leaping forward",
+      "setting": "ancient willow clearing, valley fog",
+      "light": "amber hearthglow",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-035-298",
+      "fullName": "Vayne, Hunter",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Vayne, Hunter (Vayne warrior) bracing heroically",
+      "setting": "jade monastery terrace, autumn leaves",
+      "light": "misty dawnlight",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-036-298",
+      "fullName": "Vi, Destructive",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Vi, Destructive (Vi warrior) vaulting stonework",
+      "setting": "windswept tea ridge, sea mist",
+      "light": "sapphire aurora",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-037-298",
+      "fullName": "Immortal Phoenix",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Immortal Phoenix (Spirit warrior) channeling energy",
+      "setting": "mountain shrine steps, sunlit pollen",
+      "light": "molten sidelight",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-039-298",
+      "fullName": "Kai'Sa, Survivor",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Kai'Sa, Survivor (Kai'Sa warrior) charging boldly",
+      "setting": "blue-ice glacier crevasse, glacial wind",
+      "light": "bronze reflections",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-040-298",
+      "fullName": "Seal of Rage",
+      "cardType": "Gear",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Crafted fantasy relic Seal of Rage resting beside glowing crystals",
+      "setting": "snowy pine ridge, thunder sparks",
+      "light": "crimson backlight",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-041-298",
+      "fullName": "Volibear, Furious",
+      "cardType": "Unit",
+      "domains": [
+        "Fury"
+      ],
+      "subject": "Volibear, Furious (Volibear warrior) twisting mid-strike",
+      "setting": "frozen fjord longhouse, swirling petals",
+      "light": "cave bioluminescence",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-042-298",
+      "fullName": "Calm Rune",
+      "cardType": "Rune",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Floating faceted Calm crystal monolith over jade lotus water",
+      "setting": "aurora mountain peak, cyan sparks",
+      "light": "cloudbreak glow",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-043-298",
+      "fullName": "Charm",
+      "cardType": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Fierce sorcery triggers Charm between combatant champions",
+      "setting": "cracking winter ice-floe, desert haze",
+      "light": "pale starlight",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-044-298",
+      "fullName": "Clockwork Keeper",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Clockwork Keeper (Shurima warrior) striking hard",
+      "setting": "blizzard monolith pass, windblown sand",
+      "light": "teal lightning",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-045-298",
+      "fullName": "Defy",
+      "cardType": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Radiant fury fuels Defy between combatant champions",
+      "setting": "barnacle timber docks, starlight motes",
+      "light": "violet flare",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-046-298",
+      "fullName": "En Garde",
+      "cardType": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Rivals clash under En Garde between combatant champions",
+      "setting": "stormy galleon quarterdeck, chem-steam",
+      "light": "rose twilight",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-050-298",
+      "fullName": "Rune Prison",
+      "cardType": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Shockwaves erupt from Rune Prison between combatant champions",
+      "setting": "cliffside harbor porch, freezing sleet",
+      "light": "cerulean bouncelight",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-051-298",
+      "fullName": "Solari Shieldbearer",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Solari Shieldbearer (Mount Targon warrior) lunging fiercely",
+      "setting": "coral shipwreck cove, obsidian ash",
+      "light": "turquoise glow",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-052-298",
+      "fullName": "Stalwart Poro",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Stalwart Poro (Poro warrior) defending ground",
+      "setting": "seaside shanty pier, crimson mist",
+      "light": "silver moonlight",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-053-298",
+      "fullName": "Stand United",
+      "cardType": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Bolts rain during Stand United between combatant champions",
+      "setting": "sea-stack lighthouse cliff, silver frost",
+      "light": "zenith sunshine",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-054-298",
+      "fullName": "Sunlit Guardian",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Sunlit Guardian (Shurima warrior) surging ahead",
+      "setting": "white marble courtyard, silver drizzle",
+      "light": "ochre haze",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-055-298",
+      "fullName": "Wielder of Water",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Wielder of Water (Ionia warrior) wielding steel",
+      "setting": "golden wheatfield road, ocean spray",
+      "light": "indigo eclipse",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-057-298",
+      "fullName": "Block",
+      "cardType": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Lightning illuminates Block between combatant champions",
+      "setting": "alabaster cathedral nave, incense wisps",
+      "light": "sunrise rimlight",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-058-298",
+      "fullName": "Discipline",
+      "cardType": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Barriers flare during Discipline between combatant champions",
+      "setting": "highland watchtower parapet, prism shards",
+      "light": "canopy sunbeams",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-059-298",
+      "fullName": "Eclipse Herald",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Eclipse Herald (Bird warrior) advancing steadily",
+      "setting": "starlit summit ledge, storm clouds",
+      "light": "ember glare",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-061-298",
+      "fullName": "Poro Herder",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Poro Herder (Freljord warrior) crashing through",
+      "setting": "celestial temple steps, firefly trails",
+      "light": "copper lanternlight",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-063-298",
+      "fullName": "Spirit's Refuge",
+      "cardType": "Gear",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Crafted fantasy relic Spirit's Refuge resting over obsidian dais",
+      "setting": "bioluminescent mushroom grove, violet sparks",
+      "light": "golden hour",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-064-298",
+      "fullName": "Wind Wall",
+      "cardType": "Spell",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Spells collide amid Wind Wall between combatant champions",
+      "setting": "teal-misted coastal crypt, golden rain",
+      "light": "amber hearthglow",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-065-298",
+      "fullName": "Wizened Elder",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Wizened Elder (Ionia warrior) bracing heroically",
+      "setting": "withered abbey cemetery, emerald haze",
+      "light": "misty dawnlight",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-066a-298",
+      "fullName": "Ahri, Alluring",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Ahri, Alluring (Ahri warrior) vaulting stonework",
+      "setting": "sunken mausoleum pier, drifting embers",
+      "light": "sapphire aurora",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-072-298",
+      "fullName": "Solari Shrine",
+      "cardType": "Gear",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Crafted fantasy relic Solari Shrine resting on weathered timber",
+      "setting": "fog-choked spectral marsh, floating dust",
+      "light": "molten sidelight",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-073-298",
+      "fullName": "Sona, Harmonious",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Sona, Harmonious (Sona warrior) charging boldly",
+      "setting": "sun-bleached desert colonnade, frost crystals",
+      "light": "bronze reflections",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-074-298",
+      "fullName": "Taric, Protector",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Taric, Protector (Taric warrior) standing vigilant",
+      "setting": "golden dune oasis, glowing spores",
+      "light": "crimson backlight",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-076-298",
+      "fullName": "Yasuo, Remorseful",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Yasuo, Remorseful (Yasuo warrior) twisting mid-strike",
+      "setting": "crystal desert vault, valley fog",
+      "light": "cave bioluminescence",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-077-298",
+      "fullName": "Zhonya's Hourglass",
+      "cardType": "Gear",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Crafted fantasy relic Zhonya's Hourglass resting in marble alcove",
+      "setting": "gilded obelisk plaza, autumn leaves",
+      "light": "cloudbreak glow",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-078-298",
+      "fullName": "Lee Sin, Ascetic",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Lee Sin, Ascetic (Lee Sin warrior) stalking silently",
+      "setting": "purple crystalline chasm, sea mist",
+      "light": "pale starlight",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-079a-298",
+      "fullName": "Leona, Zealot",
+      "cardType": "Unit",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Leona, Zealot (Leona warrior) striking hard",
+      "setting": "chitinous subterranean cavern, sunlit pollen",
+      "light": "teal lightning",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-081-298",
+      "fullName": "Seal of Focus",
+      "cardType": "Gear",
+      "domains": [
+        "Calm"
+      ],
+      "subject": "Crafted fantasy relic Seal of Focus resting by arcane brazier",
+      "setting": "lavender rift ridge, glacial wind",
+      "light": "violet flare",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-083-298",
+      "fullName": "Consult the Past",
+      "cardType": "Spell",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Ambush strikes through Consult the Past between combatant champions",
+      "setting": "shattered desert sinkhole, thunder sparks",
+      "light": "rose twilight",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-084-298",
+      "fullName": "Eager Apprentice",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Eager Apprentice (Piltover warrior) commanding magic",
+      "setting": "rainforest waterfall pavilion, swirling petals",
+      "light": "cerulean bouncelight",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-085-298",
+      "fullName": "Falling Comet",
+      "cardType": "Spell",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Barriers flare during Falling Comet between combatant champions",
+      "setting": "jade jungle aqueduct, cyan sparks",
+      "light": "turquoise glow",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-087-298",
+      "fullName": "Lecturing Yordle",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Lecturing Yordle (Yordle warrior) defending ground",
+      "setting": "canopy stone terrace, desert haze",
+      "light": "silver moonlight",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-089a-298",
+      "fullName": "Mind Rune",
+      "cardType": "Rune",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Floating faceted Mind crystal monolith above cobalt clockwork",
+      "setting": "coastal basalt sea-cliffs, windblown sand",
+      "light": "zenith sunshine",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-090-298",
+      "fullName": "Orb of Regret",
+      "cardType": "Gear",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Crafted fantasy relic Orb of Regret resting on iron anvil",
+      "setting": "crystal subterranean grotto, starlight motes",
+      "light": "ochre haze",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-092-298",
+      "fullName": "Riptide Rex",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Riptide Rex (Pirate warrior) wielding steel",
+      "setting": "autumnal birch trail, chem-steam",
+      "light": "indigo eclipse",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-093-298",
+      "fullName": "Smoke Screen",
+      "cardType": "Spell",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Vortex spirals from Billowing Mist Shroud between combatant champions",
+      "setting": "sunken mosaic ruin, freezing sleet",
+      "light": "sunrise rimlight",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-094-298",
+      "fullName": "Sprite Call",
+      "cardType": "Spell",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Fierce sorcery triggers Sprite Call between combatant champions",
+      "setting": "volcanic magma ridge, obsidian ash",
+      "light": "canopy sunbeams",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-095-298",
+      "fullName": "Stupefy",
+      "cardType": "Spell",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Runes ignite during Stupefy between combatant champions",
+      "setting": "terraced highland vineyard, crimson mist",
+      "light": "ember glare",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-096-298",
+      "fullName": "Watchful Sentry",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Watchful Sentry (Freljord warrior) crashing through",
+      "setting": "moonlit river crossing, silver frost",
+      "light": "copper lanternlight",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-097-298",
+      "fullName": "Blastcone Fae",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Blastcone Fae (Fae warrior) pivoting sharply",
+      "setting": "limestone canyon amphitheater, silver drizzle",
+      "light": "golden hour",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-098-298",
+      "fullName": "Energy Conduit",
+      "cardType": "Gear",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Crafted fantasy relic Energy Conduit resting atop rune pedestal",
+      "setting": "iron suspension viaduct, ocean spray",
+      "light": "amber hearthglow",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-100-298",
+      "fullName": "Gemcraft Seer",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Gemcraft Seer (Mount Targon warrior) bracing heroically",
+      "setting": "botanical glass pavilion, incense wisps",
+      "light": "misty dawnlight",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-101-298",
+      "fullName": "Mushroom Pouch",
+      "cardType": "Gear",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Crafted fantasy relic Mushroom Pouch resting amid drifting sparks",
+      "setting": "snowy monastery arch, prism shards",
+      "light": "sapphire aurora",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-103-298",
+      "fullName": "Ravenbloom Student",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Ravenbloom Student (Noxus warrior) channeling energy",
+      "setting": "night market canal, storm clouds",
+      "light": "molten sidelight",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-104-298",
+      "fullName": "Retreat",
+      "cardType": "Spell",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Magic engulfs fighters via Retreat between combatant champions",
+      "setting": "mossy waterfall ledge, firefly trails",
+      "light": "bronze reflections",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-105-298",
+      "fullName": "Singularity",
+      "cardType": "Spell",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Ambush strikes through Singularity between combatant champions",
+      "setting": "crimson badlands arch, violet sparks",
+      "light": "crimson backlight",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-106-298",
+      "fullName": "Sprite Mother",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Sprite Mother (Fae warrior) twisting mid-strike",
+      "setting": "frosted lakeside watchpost, golden rain",
+      "light": "cave bioluminescence",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-110-298",
+      "fullName": "Ekko, Recurrent",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Ekko, Recurrent (Ekko warrior) rallying allies",
+      "setting": "salt-flat twilight horizon, emerald haze",
+      "light": "cloudbreak glow",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-112a-298",
+      "fullName": "Kai'Sa, Evolutionary",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Kai'Sa, Evolutionary (Kai'Sa warrior) stalking silently",
+      "setting": "crumbling sea-wall bastion, drifting embers",
+      "light": "pale starlight",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-114-298",
+      "fullName": "Progress Day",
+      "cardType": "Spell",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Currents converge in Progress Day between combatant champions",
+      "setting": "hanging cliff garden, floating dust",
+      "light": "teal lightning",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-116-298",
+      "fullName": "Thousand-Tailed Watcher",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Thousand-Tailed Watcher (Ionia warrior) parrying sparks",
+      "setting": "torchlit stone armory, frost crystals",
+      "light": "violet flare",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-117-298",
+      "fullName": "Viktor, Innovator",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Viktor, Innovator (Viktor warrior) gliding swiftly",
+      "setting": "sunken coral archway, glowing spores",
+      "light": "rose twilight",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-118-298",
+      "fullName": "Wraith of Echoes",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Wraith of Echoes (Spirit warrior) commanding magic",
+      "setting": "windy canyon lookout, valley fog",
+      "light": "cerulean bouncelight",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-119a-298",
+      "fullName": "Ahri, Inquisitive",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Ahri, Inquisitive (Ahri warrior) lunging fiercely",
+      "setting": "misty terraced orchard, autumn leaves",
+      "light": "turquoise glow",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-120-298",
+      "fullName": "Seal of Insight",
+      "cardType": "Gear",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Crafted fantasy relic Seal of Insight resting within sunlit shrine",
+      "setting": "steam-vented foundry catwalk, sea mist",
+      "light": "silver moonlight",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-121-298",
+      "fullName": "Teemo, Strategist",
+      "cardType": "Unit",
+      "domains": [
+        "Mind"
+      ],
+      "subject": "Teemo, Strategist (Yordle warrior) poised dynamically",
+      "setting": "emerald underground glasshouse, sunlit pollen",
+      "light": "zenith sunshine",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-124-298",
+      "fullName": "Arena Bar",
+      "cardType": "Gear",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Crafted fantasy relic Arena Bar resting on gilded lectern",
+      "setting": "brass cavern lift, glacial wind",
+      "light": "ochre haze",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-125-298",
+      "fullName": "Bilgewater Bully",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Bilgewater Bully (Bilgewater warrior) wielding steel",
+      "setting": "rain-slicked harbor footbridge, thunder sparks",
+      "light": "indigo eclipse",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-126-298",
+      "fullName": "Body Rune",
+      "cardType": "Rune",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Floating faceted Body crystal monolith over oak roots",
+      "setting": "alchemical cistern archway, swirling petals",
+      "light": "sunrise rimlight",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-127-298",
+      "fullName": "Cannon Barrage",
+      "cardType": "Spell",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Defenders brace against Cannon Barrage between combatant champions",
+      "setting": "moss-draped aqueduct tunnel, cyan sparks",
+      "light": "canopy sunbeams",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-128-298",
+      "fullName": "Challenge",
+      "cardType": "Spell",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Bolts rain during Challenge between combatant champions",
+      "setting": "copper boiler overhang, desert haze",
+      "light": "ember glare",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-129-298",
+      "fullName": "Confront",
+      "cardType": "Spell",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Magic engulfs fighters via Confront between combatant champions",
+      "setting": "ivory clocktower balcony, windblown sand",
+      "light": "copper lanternlight",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-130-298",
+      "fullName": "Crackshot Corsair",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Crackshot Corsair (Pirate warrior) pivoting sharply",
+      "setting": "marble canal promenade, starlight motes",
+      "light": "golden hour",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-131-298",
+      "fullName": "Dune Drake",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Colossal winged dragon Dune Drake roaring skyward with elemental breath",
+      "setting": "vaulted brass atrium, chem-steam",
+      "light": "amber hearthglow",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-132-298",
+      "fullName": "First Mate",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "First Mate (Pirate warrior) bracing heroically",
+      "setting": "gilded skyship pier, freezing sleet",
+      "light": "misty dawnlight",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-133-298",
+      "fullName": "Flurry of Blades",
+      "cardType": "Spell",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Blasts scatter debris from Flurry of Blades between combatant champions",
+      "setting": "stained-glass arcane lab, obsidian ash",
+      "light": "sapphire aurora",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-134-298",
+      "fullName": "Mobilize",
+      "cardType": "Spell",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Currents converge in Mobilize between combatant champions",
+      "setting": "sandstone academy plaza, crimson mist",
+      "light": "molten sidelight",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-135-298",
+      "fullName": "Pakaa Cub",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Pakaa Cub (Cat warrior) charging boldly",
+      "setting": "black-iron fortress battlements, silver frost",
+      "light": "bronze reflections",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-136-298",
+      "fullName": "Pit Rookie",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Pit Rookie (Bilgewater warrior) standing vigilant",
+      "setting": "torchlit gladiatorial sandpit, silver drizzle",
+      "light": "crimson backlight",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-137-298",
+      "fullName": "Stormclaw Ursine",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Stormclaw Ursine (Freljord warrior) twisting mid-strike",
+      "setting": "basalt forge bridge, ocean spray",
+      "light": "cave bioluminescence",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-138-298",
+      "fullName": "Catalyst of Aeons",
+      "cardType": "Spell",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Fierce sorcery triggers Catalyst of Aeons between combatant champions",
+      "setting": "obsidian hillside camp, incense wisps",
+      "light": "cloudbreak glow",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-139-298",
+      "fullName": "Cithria of Cloudfield",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Cithria of Cloudfield (Elite warrior) stalking silently",
+      "setting": "jagged canyon gateway, prism shards",
+      "light": "pale starlight",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-141-298",
+      "fullName": "Kinkou Monk",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Kinkou Monk (Ionia warrior) striking hard",
+      "setting": "ash-swept siege ramparts, storm clouds",
+      "light": "teal lightning",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-143-298",
+      "fullName": "Pirate's Haven",
+      "cardType": "Gear",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Crafted fantasy relic Pirate's Haven resting by stone pillar",
+      "setting": "red-stone colonnade, firefly trails",
+      "light": "violet flare",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-144-298",
+      "fullName": "Spoils of War",
+      "cardType": "Spell",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Shockwaves erupt from Spoils of War between combatant champions",
+      "setting": "misty blossom pagoda, violet sparks",
+      "light": "rose twilight",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-146-298",
+      "fullName": "Wallop",
+      "cardType": "Spell",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Energy surges through Wallop between combatant champions",
+      "setting": "bamboo waterfall ravine, golden rain",
+      "light": "cerulean bouncelight",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-147-298",
+      "fullName": "Wildclaw Shaman",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Wildclaw Shaman (Freljord warrior) lunging fiercely",
+      "setting": "mossy river stepping-stones, emerald haze",
+      "light": "turquoise glow",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-148-298",
+      "fullName": "Anivia, Primal",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Anivia, Primal (Bird warrior) defending ground",
+      "setting": "ancient willow clearing, drifting embers",
+      "light": "silver moonlight",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-149-298",
+      "fullName": "Carnivorous Snapvine",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Carnivorous Snapvine (Shadow Isles warrior) poised dynamically",
+      "setting": "jade monastery terrace, floating dust",
+      "light": "zenith sunshine",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-151-298",
+      "fullName": "Lee Sin, Centered",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Lee Sin, Centered (Lee Sin warrior) surging ahead",
+      "setting": "windswept tea ridge, frost crystals",
+      "light": "ochre haze",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-154-298",
+      "fullName": "Primal Strength",
+      "cardType": "Spell",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Lightning illuminates Primal Strength between combatant champions",
+      "setting": "mountain shrine steps, glowing spores",
+      "light": "indigo eclipse",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-155-298",
+      "fullName": "Qiyana, Victorious",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Qiyana, Victorious (Qiyana warrior) unleashing power",
+      "setting": "blue-ice glacier crevasse, valley fog",
+      "light": "sunrise rimlight",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-158a-298",
+      "fullName": "Volibear, Imposing",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Volibear, Imposing (Volibear warrior) intercepting foes",
+      "setting": "snowy pine ridge, autumn leaves",
+      "light": "canopy sunbeams",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-159-298",
+      "fullName": "Warwick, Hunter",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Warwick, Hunter (Dog warrior) advancing steadily",
+      "setting": "frozen fjord longhouse, sea mist",
+      "light": "ember glare",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-162a-298",
+      "fullName": "Miss Fortune, Captain",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Squad of armored warriors (Miss Fortune, Captain) crashing through together",
+      "setting": "aurora mountain peak, sunlit pollen",
+      "light": "copper lanternlight",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-163-298",
+      "fullName": "Seal of Strength",
+      "cardType": "Gear",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Crafted fantasy relic Seal of Strength resting over bronze grate",
+      "setting": "cracking winter ice-floe, glacial wind",
+      "light": "golden hour",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-164a-298",
+      "fullName": "Sett, Brawler",
+      "cardType": "Unit",
+      "domains": [
+        "Body"
+      ],
+      "subject": "Sett, Brawler (Sett warrior) leaping forward",
+      "setting": "blizzard monolith pass, thunder sparks",
+      "light": "amber hearthglow",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-166-298",
+      "fullName": "Chaos Rune",
+      "cardType": "Rune",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Floating faceted Chaos crystal monolith above violet riftstone",
+      "setting": "barnacle timber docks, swirling petals",
+      "light": "misty dawnlight",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-167-298",
+      "fullName": "Ember Monk",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Ember Monk (Bandle City warrior) vaulting stonework",
+      "setting": "stormy galleon quarterdeck, cyan sparks",
+      "light": "sapphire aurora",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-168-298",
+      "fullName": "Fight or Flight",
+      "cardType": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Radiant fury fuels Fight or Flight between combatant champions",
+      "setting": "cliffside harbor porch, desert haze",
+      "light": "molten sidelight",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-169-298",
+      "fullName": "Gust",
+      "cardType": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Rivals clash under Gust between combatant champions",
+      "setting": "coral shipwreck cove, windblown sand",
+      "light": "bronze reflections",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-171-298",
+      "fullName": "Mystic Poro",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Mystic Poro (Poro warrior) standing vigilant",
+      "setting": "seaside shanty pier, starlight motes",
+      "light": "crimson backlight",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-172-298",
+      "fullName": "Rebuke",
+      "cardType": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Energy surges through Rebuke between combatant champions",
+      "setting": "sea-stack lighthouse cliff, chem-steam",
+      "light": "cave bioluminescence",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-173-298",
+      "fullName": "Ride the Wind",
+      "cardType": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Defenders brace against Ride the Wind between combatant champions",
+      "setting": "white marble courtyard, freezing sleet",
+      "light": "cloudbreak glow",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-175-298",
+      "fullName": "Shipyard Skulker",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Shipyard Skulker (Pirate warrior) stalking silently",
+      "setting": "golden wheatfield road, obsidian ash",
+      "light": "pale starlight",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-176-298",
+      "fullName": "Sneaky Deckhand",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Sneaky Deckhand (Pirate warrior) striking hard",
+      "setting": "alabaster cathedral nave, crimson mist",
+      "light": "teal lightning",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-178-298",
+      "fullName": "Undercover Agent",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Undercover Agent (Chaos warrior) parrying sparks",
+      "setting": "highland watchtower parapet, silver frost",
+      "light": "violet flare",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-182-298",
+      "fullName": "Scrapheap",
+      "cardType": "Gear",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Crafted fantasy relic Scrapheap resting on mossy slab",
+      "setting": "starlit summit ledge, silver drizzle",
+      "light": "rose twilight",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-183-298",
+      "fullName": "Stacked Deck",
+      "cardType": "Spell",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Barriers flare during Stacked Deck between combatant champions",
+      "setting": "celestial temple steps, ocean spray",
+      "light": "cerulean bouncelight",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-184-298",
+      "fullName": "The Syren",
+      "cardType": "Gear",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Crafted fantasy relic The Syren resting beside lantern glow",
+      "setting": "bioluminescent mushroom grove, incense wisps",
+      "light": "turquoise glow",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-185-298",
+      "fullName": "Traveling Merchant",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Traveling Merchant (Bilgewater warrior) defending ground",
+      "setting": "teal-misted coastal crypt, prism shards",
+      "light": "silver moonlight",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-188-298",
+      "fullName": "Zaunite Bouncer",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Zaunite Bouncer (Zaun warrior) poised dynamically",
+      "setting": "withered abbey cemetery, storm clouds",
+      "light": "zenith sunshine",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-189-298",
+      "fullName": "Kayn, Unleashed",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Kayn, Unleashed (Kayn warrior) surging ahead",
+      "setting": "sunken mausoleum pier, firefly trails",
+      "light": "ochre haze",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-190-298",
+      "fullName": "Kog'Maw, Caustic",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Kog'Maw, Caustic (Kog'Maw warrior) wielding steel",
+      "setting": "fog-choked spectral marsh, violet sparks",
+      "light": "indigo eclipse",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-191-298",
+      "fullName": "Maddened Marauder",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Maddened Marauder (Pirate warrior) unleashing power",
+      "setting": "sun-bleached desert colonnade, golden rain",
+      "light": "sunrise rimlight",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-193-298",
+      "fullName": "Miss Fortune, Buccaneer",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Miss Fortune, Buccaneer (Pirate warrior) intercepting foes",
+      "setting": "golden dune oasis, emerald haze",
+      "light": "canopy sunbeams",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-197-298",
+      "fullName": "Teemo, Scout",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Teemo, Scout (Yordle warrior) advancing steadily",
+      "setting": "crystal desert vault, drifting embers",
+      "light": "ember glare",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-199-298",
+      "fullName": "Tideturner",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Tideturner (Bilgewater warrior) crashing through",
+      "setting": "gilded obelisk plaza, floating dust",
+      "light": "copper lanternlight",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-202a-298",
+      "fullName": "Jinx, Rebel",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Jinx, Rebel (Jinx warrior) pivoting sharply",
+      "setting": "purple crystalline chasm, frost crystals",
+      "light": "golden hour",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-204-298",
+      "fullName": "Seal of Discord",
+      "cardType": "Gear",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Crafted fantasy relic Seal of Discord resting on ancient masonry",
+      "setting": "chitinous subterranean cavern, glowing spores",
+      "light": "amber hearthglow",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-205-298",
+      "fullName": "Yasuo, Windrider",
+      "cardType": "Unit",
+      "domains": [
+        "Chaos"
+      ],
+      "subject": "Yasuo, Windrider (Yasuo warrior) bracing heroically",
+      "setting": "lavender rift ridge, valley fog",
+      "light": "misty dawnlight",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-206-298",
+      "fullName": "Back to Back",
+      "cardType": "Spell",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Bolts rain during Back to Back between combatant champions",
+      "setting": "shattered desert sinkhole, autumn leaves",
+      "light": "sapphire aurora",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-207-298",
+      "fullName": "Call to Glory",
+      "cardType": "Spell",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Magic engulfs fighters via Call to Glory between combatant champions",
+      "setting": "rainforest waterfall pavilion, sea mist",
+      "light": "molten sidelight",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-208-298",
+      "fullName": "Cruel Patron",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Cruel Patron (Noxus warrior) charging boldly",
+      "setting": "jade jungle aqueduct, sunlit pollen",
+      "light": "bronze reflections",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-209-298",
+      "fullName": "Cull the Weak",
+      "cardType": "Spell",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Lightning illuminates Cull the Weak between combatant champions",
+      "setting": "canopy stone terrace, glacial wind",
+      "light": "crimson backlight",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-210-298",
+      "fullName": "Daring Poro",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Daring Poro (Poro warrior) twisting mid-strike",
+      "setting": "coastal basalt sea-cliffs, thunder sparks",
+      "light": "cave bioluminescence",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-211-298",
+      "fullName": "Faithful Manufactor",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Faithful Manufactor (Piltover warrior) rallying allies",
+      "setting": "crystal subterranean grotto, swirling petals",
+      "light": "cloudbreak glow",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-212-298",
+      "fullName": "Forge of the Future",
+      "cardType": "Gear",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Crafted fantasy relic Forge of the Future resting over inlaid slate",
+      "setting": "autumnal birch trail, cyan sparks",
+      "light": "pale starlight",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-213-298",
+      "fullName": "Hidden Blade",
+      "cardType": "Spell",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Arcane power unleashes Hidden Blade between combatant champions",
+      "setting": "sunken mosaic ruin, desert haze",
+      "light": "teal lightning",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-214-298",
+      "fullName": "Order Rune",
+      "cardType": "Rune",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Floating faceted Order crystal monolith over gilded marble",
+      "setting": "volcanic magma ridge, windblown sand",
+      "light": "violet flare",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-216-298",
+      "fullName": "Soaring Scout",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Soaring Scout (Bird warrior) gliding swiftly",
+      "setting": "terraced highland vineyard, starlight motes",
+      "light": "rose twilight",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-217-298",
+      "fullName": "Trifarian Gloryseeker",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Trifarian Gloryseeker (Trifarian warrior) commanding magic",
+      "setting": "moonlit river crossing, chem-steam",
+      "light": "cerulean bouncelight",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-218-298",
+      "fullName": "Vanguard Captain",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Squad of armored warriors (Vanguard Captain) lunging fiercely together",
+      "setting": "limestone canyon amphitheater, freezing sleet",
+      "light": "turquoise glow",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-219-298",
+      "fullName": "Vanguard Sergeant",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Vanguard Sergeant (Elite warrior) defending ground",
+      "setting": "iron suspension viaduct, obsidian ash",
+      "light": "silver moonlight",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-220-298",
+      "fullName": "Facebreaker",
+      "cardType": "Spell",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Rivals clash under Facebreaker between combatant champions",
+      "setting": "botanical glass pavilion, crimson mist",
+      "light": "zenith sunshine",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-222-298",
+      "fullName": "Noxian Drummer",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Noxian Drummer (Trifarian warrior) surging ahead",
+      "setting": "snowy monastery arch, silver frost",
+      "light": "ochre haze",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-223-298",
+      "fullName": "Peak Guardian",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Peak Guardian (Mount Targon warrior) wielding steel",
+      "setting": "night market canal, silver drizzle",
+      "light": "indigo eclipse",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-225-298",
+      "fullName": "Solari Chief",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Solari Chief (Mount Targon warrior) unleashing power",
+      "setting": "mossy waterfall ledge, ocean spray",
+      "light": "sunrise rimlight",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-228-298",
+      "fullName": "Vanguard Helm",
+      "cardType": "Gear",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Crafted fantasy relic Vanguard Helm resting by vaulted arch",
+      "setting": "crimson badlands arch, incense wisps",
+      "light": "canopy sunbeams",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-229-298",
+      "fullName": "Vengeance",
+      "cardType": "Spell",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Magic engulfs fighters via Vengeance between combatant champions",
+      "setting": "frosted lakeside watchpost, prism shards",
+      "light": "ember glare",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-232-298",
+      "fullName": "Fiora, Victorious",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Fiora, Victorious (Fiora warrior) crashing through",
+      "setting": "salt-flat twilight horizon, storm clouds",
+      "light": "copper lanternlight",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-233-298",
+      "fullName": "Grand Strategem",
+      "cardType": "Spell",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Lightning illuminates Grand Strategem between combatant champions",
+      "setting": "crumbling sea-wall bastion, firefly trails",
+      "light": "golden hour",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-234-298",
+      "fullName": "Harnessed Dragon",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Colossal winged dragon Harnessed Dragon roaring skyward with elemental breath",
+      "setting": "hanging cliff garden, violet sparks",
+      "light": "amber hearthglow",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-236-298",
+      "fullName": "Karthus, Eternal",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Karthus, Eternal (Spirit warrior) bracing heroically",
+      "setting": "torchlit stone armory, golden rain",
+      "light": "misty dawnlight",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-238a-298",
+      "fullName": "Leona, Determined",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Leona, Determined (Leona warrior) vaulting stonework",
+      "setting": "sunken coral archway, emerald haze",
+      "light": "sapphire aurora",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-239-298",
+      "fullName": "Machine Evangel",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Machine Evangel (Piltover warrior) channeling energy",
+      "setting": "windy canyon lookout, drifting embers",
+      "light": "molten sidelight",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-240-298",
+      "fullName": "Sett, Kingpin",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Sett, Kingpin (Sett warrior) charging boldly",
+      "setting": "misty terraced orchard, floating dust",
+      "light": "bronze reflections",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-241-298",
+      "fullName": "Shen, Kinkou",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Shen, Kinkou (Shen warrior) standing vigilant",
+      "setting": "steam-vented foundry catwalk, frost crystals",
+      "light": "crimson backlight",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-243-298",
+      "fullName": "Darius, Executioner",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Darius, Executioner (Trifarian warrior) twisting mid-strike",
+      "setting": "emerald underground glasshouse, glowing spores",
+      "light": "cave bioluminescence",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-245-298",
+      "fullName": "Seal of Unity",
+      "cardType": "Gear",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Crafted fantasy relic Seal of Unity resting on polished granite",
+      "setting": "brass cavern lift, valley fog",
+      "light": "cloudbreak glow",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-246-298",
+      "fullName": "Viktor, Leader",
+      "cardType": "Unit",
+      "domains": [
+        "Order"
+      ],
+      "subject": "Viktor, Leader (Viktor warrior) stalking silently",
+      "setting": "rain-slicked harbor footbridge, autumn leaves",
+      "light": "pale starlight",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-247-298",
+      "fullName": "Daughter of the Void",
+      "cardType": "Legend",
+      "domains": [
+        "Fury",
+        "Mind"
+      ],
+      "subject": "Heroic champion Daughter of the Void striking hard with Fury/Mind magic",
+      "setting": "alchemical cistern archway, sea mist",
+      "light": "teal lightning",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-248-298",
+      "fullName": "Icathian Rain, Kai'Sa",
+      "cardType": "Spell",
+      "domains": [
+        "Fury",
+        "Mind"
+      ],
+      "subject": "Shockwaves erupt from Icathian Rain, Kai'Sa between combatant champions",
+      "setting": "moss-draped aqueduct tunnel, sunlit pollen",
+      "light": "violet flare",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-249-298",
+      "fullName": "Relentless Storm",
+      "cardType": "Legend",
+      "domains": [
+        "Fury",
+        "Body"
+      ],
+      "subject": "Heroic champion Relentless Storm gliding swiftly with Fury/Body magic",
+      "setting": "copper boiler overhang, glacial wind",
+      "light": "rose twilight",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-250-298",
+      "fullName": "Stormbringer, Volibear",
+      "cardType": "Spell",
+      "domains": [
+        "Fury",
+        "Body"
+      ],
+      "subject": "Defenders brace against Stormbringer, Volibear between combatant champions",
+      "setting": "ivory clocktower balcony, thunder sparks",
+      "light": "cerulean bouncelight",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-251-298",
+      "fullName": "Loose Cannon",
+      "cardType": "Legend",
+      "domains": [
+        "Fury",
+        "Chaos"
+      ],
+      "subject": "Heroic champion Loose Cannon lunging fiercely with Fury/Chaos magic",
+      "setting": "marble canal promenade, swirling petals",
+      "light": "turquoise glow",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-252-298",
+      "fullName": "Super Mega Death Rocket!, Jinx",
+      "cardType": "Spell",
+      "domains": [
+        "Fury",
+        "Chaos"
+      ],
+      "subject": "Magic engulfs fighters via Super Mega Death Rocket!, Jinx between combatant champions",
+      "setting": "vaulted brass atrium, cyan sparks",
+      "light": "silver moonlight",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-253-298",
+      "fullName": "Hand of Noxus",
+      "cardType": "Legend",
+      "domains": [
+        "Fury",
+        "Order"
+      ],
+      "subject": "Heroic champion Hand of Noxus poised dynamically with Fury/Order magic",
+      "setting": "gilded skyship pier, desert haze",
+      "light": "zenith sunshine",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-254-298",
+      "fullName": "Noxian Guillotine, Darius",
+      "cardType": "Spell",
+      "domains": [
+        "Fury",
+        "Order"
+      ],
+      "subject": "Lightning illuminates Noxian Guillotine, Darius between combatant champions",
+      "setting": "stained-glass arcane lab, windblown sand",
+      "light": "ochre haze",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-255-298",
+      "fullName": "Nine-Tailed Fox",
+      "cardType": "Legend",
+      "domains": [
+        "Calm",
+        "Mind"
+      ],
+      "subject": "Heroic champion Nine-Tailed Fox wielding steel with Calm/Mind magic",
+      "setting": "sandstone academy plaza, starlight motes",
+      "light": "indigo eclipse",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-256-298",
+      "fullName": "Fox-Fire, Ahri",
+      "cardType": "Spell",
+      "domains": [
+        "Calm",
+        "Mind"
+      ],
+      "subject": "Blasts scatter debris from Fox-Fire, Ahri between combatant champions",
+      "setting": "black-iron fortress battlements, chem-steam",
+      "light": "sunrise rimlight",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-257-298",
+      "fullName": "Blind Monk",
+      "cardType": "Legend",
+      "domains": [
+        "Calm",
+        "Body"
+      ],
+      "subject": "Heroic champion Blind Monk intercepting foes with Calm/Body magic",
+      "setting": "torchlit gladiatorial sandpit, freezing sleet",
+      "light": "canopy sunbeams",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-258-298",
+      "fullName": "Dragon's Rage, Lee Sin",
+      "cardType": "Spell",
+      "domains": [
+        "Calm",
+        "Body"
+      ],
+      "subject": "Arcane power unleashes Dragon's Rage, Lee Sin between combatant champions",
+      "setting": "basalt forge bridge, obsidian ash",
+      "light": "ember glare",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-259-298",
+      "fullName": "Unforgiven",
+      "cardType": "Legend",
+      "domains": [
+        "Calm",
+        "Chaos"
+      ],
+      "subject": "Heroic champion Unforgiven crashing through with Calm/Chaos magic",
+      "setting": "obsidian hillside camp, crimson mist",
+      "light": "copper lanternlight",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-260-298",
+      "fullName": "Last Breath, Yasuo",
+      "cardType": "Spell",
+      "domains": [
+        "Calm",
+        "Chaos"
+      ],
+      "subject": "Vortex spirals from Last Breath, Yasuo between combatant champions",
+      "setting": "jagged canyon gateway, silver frost",
+      "light": "golden hour",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-261-298",
+      "fullName": "Radiant Dawn",
+      "cardType": "Legend",
+      "domains": [
+        "Calm",
+        "Order"
+      ],
+      "subject": "Heroic champion Radiant Dawn leaping forward with Calm/Order magic",
+      "setting": "ash-swept siege ramparts, silver drizzle",
+      "light": "amber hearthglow",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-262-298",
+      "fullName": "Zenith Blade, Leona",
+      "cardType": "Spell",
+      "domains": [
+        "Calm",
+        "Order"
+      ],
+      "subject": "Runes ignite during Zenith Blade, Leona between combatant champions",
+      "setting": "red-stone colonnade, ocean spray",
+      "light": "misty dawnlight",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-263-298",
+      "fullName": "Swift Scout",
+      "cardType": "Legend",
+      "domains": [
+        "Mind",
+        "Chaos"
+      ],
+      "subject": "Heroic champion Swift Scout vaulting stonework with Mind/Chaos magic",
+      "setting": "misty blossom pagoda, incense wisps",
+      "light": "sapphire aurora",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-264-298",
+      "fullName": "Guerilla Warfare, Teemo",
+      "cardType": "Spell",
+      "domains": [
+        "Mind",
+        "Chaos"
+      ],
+      "subject": "Rivals clash under Guerilla Warfare, Teemo between combatant champions",
+      "setting": "bamboo waterfall ravine, prism shards",
+      "light": "molten sidelight",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-265-298",
+      "fullName": "Herald of the Arcane",
+      "cardType": "Legend",
+      "domains": [
+        "Mind",
+        "Order"
+      ],
+      "subject": "Heroic champion Herald of the Arcane charging boldly with Mind/Order magic",
+      "setting": "mossy river stepping-stones, storm clouds",
+      "light": "bronze reflections",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-266-298",
+      "fullName": "Siphon Power, Viktor",
+      "cardType": "Spell",
+      "domains": [
+        "Mind",
+        "Order"
+      ],
+      "subject": "Energy surges through Siphon Power, Viktor between combatant champions",
+      "setting": "ancient willow clearing, firefly trails",
+      "light": "crimson backlight",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-267-298",
+      "fullName": "Bounty Hunter",
+      "cardType": "Legend",
+      "domains": [
+        "Body",
+        "Chaos"
+      ],
+      "subject": "Heroic champion Bounty Hunter twisting mid-strike with Body/Chaos magic",
+      "setting": "jade monastery terrace, violet sparks",
+      "light": "cave bioluminescence",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-268-298",
+      "fullName": "Bullet Time, Miss Fortune",
+      "cardType": "Spell",
+      "domains": [
+        "Body",
+        "Chaos"
+      ],
+      "subject": "Bolts rain during Bullet Time, Miss Fortune between combatant champions",
+      "setting": "windswept tea ridge, golden rain",
+      "light": "cloudbreak glow",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-269-298",
+      "fullName": "The Boss",
+      "cardType": "Legend",
+      "domains": [
+        "Body",
+        "Order"
+      ],
+      "subject": "Heroic champion The Boss stalking silently with Body/Order magic",
+      "setting": "mountain shrine steps, emerald haze",
+      "light": "pale starlight",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-270-298",
+      "fullName": "Showstopper, Sett",
+      "cardType": "Spell",
+      "domains": [
+        "Body",
+        "Order"
+      ],
+      "subject": "Ambush strikes through Showstopper, Sett between combatant champions",
+      "setting": "blue-ice glacier crevasse, drifting embers",
+      "light": "teal lightning",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-275-298",
+      "fullName": "Altar to Unity",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Altar to Unity, ancient battleground landmark",
+      "setting": "snowy pine ridge, floating dust",
+      "light": "violet flare",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-276-298",
+      "fullName": "Aspirant's Climb",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Aspirant's Climb, ancient battleground landmark",
+      "setting": "frozen fjord longhouse, frost crystals",
+      "light": "rose twilight",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-277-298",
+      "fullName": "Back-Alley Bar",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Back-Alley Bar, ancient battleground landmark",
+      "setting": "aurora mountain peak, glowing spores",
+      "light": "cerulean bouncelight",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-278-298",
+      "fullName": "Bandle Tree",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Bandle Tree, ancient battleground landmark",
+      "setting": "cracking winter ice-floe, valley fog",
+      "light": "turquoise glow",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "ogn-279-298",
+      "fullName": "Fortified Position",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Fortified Position, ancient battleground landmark",
+      "setting": "blizzard monolith pass, autumn leaves",
+      "light": "silver moonlight",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "ogn-280-298",
+      "fullName": "Grove of the God-Willow",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Grove of the God-Willow, ancient battleground landmark",
+      "setting": "barnacle timber docks, sea mist",
+      "light": "zenith sunshine",
+      "camera": "wide depth-shot"
+    },
+    {
+      "id": "ogn-281-298",
+      "fullName": "Hallowed Tomb",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Hallowed Tomb, ancient battleground landmark",
+      "setting": "stormy galleon quarterdeck, sunlit pollen",
+      "light": "ochre haze",
+      "camera": "spiral perspective"
+    },
+    {
+      "id": "ogn-282-298",
+      "fullName": "Monastery of Hirana",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Monastery of Hirana, ancient battleground landmark",
+      "setting": "cliffside harbor porch, glacial wind",
+      "light": "indigo eclipse",
+      "camera": "duel framing"
+    },
+    {
+      "id": "ogn-283-298",
+      "fullName": "Navori Fighting Pit",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Navori Fighting Pit, ancient battleground landmark",
+      "setting": "coral shipwreck cove, thunder sparks",
+      "light": "sunrise rimlight",
+      "camera": "silhouette framing"
+    },
+    {
+      "id": "ogn-284-298",
+      "fullName": "Obelisk of Power",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Obelisk of Power, ancient battleground landmark",
+      "setting": "seaside shanty pier, swirling petals",
+      "light": "canopy sunbeams",
+      "camera": "centered tableau"
+    },
+    {
+      "id": "ogn-285-298",
+      "fullName": "Reaver's Row",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Reaver's Row, ancient battleground landmark",
+      "setting": "sea-stack lighthouse cliff, cyan sparks",
+      "light": "ember glare",
+      "camera": "diagonal composition"
+    },
+    {
+      "id": "ogn-286-298",
+      "fullName": "Reckoner's Arena",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Reckoner's Arena, ancient battleground landmark",
+      "setting": "white marble courtyard, desert haze",
+      "light": "copper lanternlight",
+      "camera": "cliff-edge view"
+    },
+    {
+      "id": "ogn-288-298",
+      "fullName": "Startipped Peak",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Startipped Peak, ancient battleground landmark",
+      "setting": "golden wheatfield road, windblown sand",
+      "light": "golden hour",
+      "camera": "panoramic vista"
+    },
+    {
+      "id": "ogn-289-298",
+      "fullName": "Targon's Peak",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Targon's Peak, ancient battleground landmark",
+      "setting": "alabaster cathedral nave, starlight motes",
+      "light": "amber hearthglow",
+      "camera": "medium framing"
+    },
+    {
+      "id": "ogn-290-298",
+      "fullName": "The Arena's Greatest",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of The Arena's Greatest, ancient battleground landmark",
+      "setting": "highland watchtower parapet, chem-steam",
+      "light": "misty dawnlight",
+      "camera": "horizon framing"
+    },
+    {
+      "id": "ogn-291-298",
+      "fullName": "The Candlelit Sanctum",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of The Candlelit Sanctum, ancient battleground landmark",
+      "setting": "starlit summit ledge, freezing sleet",
+      "light": "sapphire aurora",
+      "camera": "aerial vantage"
+    },
+    {
+      "id": "ogn-292-298",
+      "fullName": "The Dreaming Tree",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of The Dreaming Tree, ancient battleground landmark",
+      "setting": "celestial temple steps, obsidian ash",
+      "light": "molten sidelight",
+      "camera": "charging foreshortening"
+    },
+    {
+      "id": "ogn-293-298",
+      "fullName": "The Grand Plaza",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of The Grand Plaza, ancient battleground landmark",
+      "setting": "bioluminescent mushroom grove, crimson mist",
+      "light": "bronze reflections",
+      "camera": "dramatic profile"
+    },
+    {
+      "id": "ogn-294-298",
+      "fullName": "Trifarian War Camp",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Trifarian War Camp, ancient battleground landmark",
+      "setting": "teal-misted coastal crypt, silver frost",
+      "light": "crimson backlight",
+      "camera": "upward shot"
+    },
+    {
+      "id": "ogn-295-298",
+      "fullName": "Vilemaw's Lair",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Vilemaw's Lair, ancient battleground landmark",
+      "setting": "withered abbey cemetery, silver drizzle",
+      "light": "cave bioluminescence",
+      "camera": "rooftop vantage"
+    },
+    {
+      "id": "ogn-296-298",
+      "fullName": "Void Gate",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Void Gate, ancient battleground landmark",
+      "setting": "sunken mausoleum pier, ocean spray",
+      "light": "cloudbreak glow",
+      "camera": "low-angle perspective"
+    },
+    {
+      "id": "ogn-297-298",
+      "fullName": "Windswept Hillock",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Windswept Hillock, ancient battleground landmark",
+      "setting": "fog-choked spectral marsh, incense wisps",
+      "light": "pale starlight",
+      "camera": "monumental symmetry"
+    },
+    {
+      "id": "ogn-298-298",
+      "fullName": "Zaun Warrens",
+      "cardType": "Battlefield",
+      "domains": [],
+      "subject": "Grand uninhabited landscape of Zaun Warrens, ancient battleground landmark",
+      "setting": "sun-bleached desert colonnade, prism shards",
+      "light": "teal lightning",
+      "camera": "action three-quarter"
+    },
+    {
+      "id": "tok-recruit",
+      "fullName": "Recruit",
+      "cardType": "Unit",
+      "domains": [],
+      "subject": "Squad of armored warriors (Recruit) parrying sparks together",
+      "setting": "golden dune oasis, storm clouds",
+      "light": "violet flare",
+      "camera": "tilted closeup"
+    },
+    {
+      "id": "tok-sprite",
+      "fullName": "Sprite",
+      "cardType": "Unit",
+      "domains": [],
+      "subject": "Sprite (Fae warrior) gliding swiftly",
+      "setting": "crystal desert vault, firefly trails",
+      "light": "rose twilight",
+      "camera": "wide depth-shot"
+    }
+  ],
+  "sheets": [
+    {
+      "id": "sheet-01",
+      "file": "art/audition/gemini/sheet-01.png",
+      "cards": [
+        {
+          "id": "ogn-001-298",
+          "fullName": "Blazing Scorcher",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Colossal winged dragon Blazing Scorcher roaring skyward with elemental breath",
+          "setting": "steam-vented foundry catwalk, swirling petals",
+          "light": "amber hearthglow",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-003-298",
+          "fullName": "Chemtech Enforcer",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Chemtech Enforcer (Zaun warrior) bracing heroically",
+          "setting": "emerald underground glasshouse, cyan sparks",
+          "light": "misty dawnlight",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-004-298",
+          "fullName": "Cleave",
+          "cardType": "Spell",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Energy surges through Cleave between combatant champions",
+          "setting": "brass cavern lift, desert haze",
+          "light": "sapphire aurora",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-005-298",
+          "fullName": "Disintegrate",
+          "cardType": "Spell",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Defenders brace against Disintegrate between combatant champions",
+          "setting": "rain-slicked harbor footbridge, windblown sand",
+          "light": "molten sidelight",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-006-298",
+          "fullName": "Flame Chompers",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Flame Chompers (Zaun warrior) charging boldly",
+          "setting": "alchemical cistern archway, starlight motes",
+          "light": "bronze reflections",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-007-298",
+          "fullName": "Fury Rune",
+          "cardType": "Rune",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Floating faceted Fury crystal monolith above volcanic basalt",
+          "setting": "moss-draped aqueduct tunnel, chem-steam",
+          "light": "crimson backlight",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-008-298",
+          "fullName": "Get Excited!",
+          "cardType": "Spell",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Ambush strikes through Get Excited! between combatant champions",
+          "setting": "copper boiler overhang, freezing sleet",
+          "light": "cave bioluminescence",
+          "camera": "monumental symmetry"
+        },
+        {
+          "id": "ogn-009-298",
+          "fullName": "Hextech Ray",
+          "cardType": "Spell",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Lightning illuminates Hextech Ray between combatant champions",
+          "setting": "ivory clocktower balcony, obsidian ash",
+          "light": "cloudbreak glow",
+          "camera": "action three-quarter"
+        },
+        {
+          "id": "ogn-010-298",
+          "fullName": "Legion Rearguard",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Legion Rearguard (Trifarian warrior) stalking silently",
+          "setting": "marble canal promenade, crimson mist",
+          "light": "pale starlight",
+          "camera": "tilted closeup"
+        }
+      ]
+    },
+    {
+      "id": "sheet-02",
+      "file": "art/audition/gemini/sheet-02.png",
+      "cards": [
+        {
+          "id": "ogn-012-298",
+          "fullName": "Noxus Hopeful",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Noxus Hopeful (Trifarian warrior) striking hard",
+          "setting": "vaulted brass atrium, silver frost",
+          "light": "teal lightning",
+          "camera": "wide depth-shot"
+        },
+        {
+          "id": "ogn-013-298",
+          "fullName": "Pouty Poro",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Pouty Poro (Poro warrior) parrying sparks",
+          "setting": "gilded skyship pier, silver drizzle",
+          "light": "violet flare",
+          "camera": "spiral perspective"
+        },
+        {
+          "id": "ogn-014-298",
+          "fullName": "Sky Splitter",
+          "cardType": "Spell",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Arcane power unleashes Sky Splitter between combatant champions",
+          "setting": "stained-glass arcane lab, ocean spray",
+          "light": "rose twilight",
+          "camera": "duel framing"
+        },
+        {
+          "id": "ogn-015-298",
+          "fullName": "Captain Farron",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Squad of armored warriors (Captain Farron) commanding magic together",
+          "setting": "sandstone academy plaza, incense wisps",
+          "light": "cerulean bouncelight",
+          "camera": "silhouette framing"
+        },
+        {
+          "id": "ogn-016-298",
+          "fullName": "Dangerous Duo",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Squad of armored warriors (Dangerous Duo) lunging fiercely together",
+          "setting": "black-iron fortress battlements, prism shards",
+          "light": "turquoise glow",
+          "camera": "centered tableau"
+        },
+        {
+          "id": "ogn-017-298",
+          "fullName": "Iron Ballista",
+          "cardType": "Gear",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Crafted fantasy relic Iron Ballista resting on carved stone",
+          "setting": "torchlit gladiatorial sandpit, storm clouds",
+          "light": "silver moonlight",
+          "camera": "diagonal composition"
+        },
+        {
+          "id": "ogn-019-298",
+          "fullName": "Raging Soul",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Raging Soul (Spirit warrior) poised dynamically",
+          "setting": "basalt forge bridge, firefly trails",
+          "light": "zenith sunshine",
+          "camera": "cliff-edge view"
+        },
+        {
+          "id": "ogn-021-298",
+          "fullName": "Sun Disc",
+          "cardType": "Gear",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Crafted fantasy relic Sun Disc resting atop brass bench",
+          "setting": "obsidian hillside camp, violet sparks",
+          "light": "ochre haze",
+          "camera": "panoramic vista"
+        },
+        {
+          "id": "ogn-024-298",
+          "fullName": "Void Seeker",
+          "cardType": "Spell",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Rivals clash under Void Seeker between combatant champions",
+          "setting": "jagged canyon gateway, golden rain",
+          "light": "indigo eclipse",
+          "camera": "medium framing"
+        }
+      ]
+    },
+    {
+      "id": "sheet-03",
+      "file": "art/audition/gemini/sheet-03.png",
+      "cards": [
+        {
+          "id": "ogn-027-298",
+          "fullName": "Darius, Trifarian",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Darius, Trifarian (Trifarian warrior) unleashing power",
+          "setting": "ash-swept siege ramparts, emerald haze",
+          "light": "sunrise rimlight",
+          "camera": "horizon framing"
+        },
+        {
+          "id": "ogn-028-298",
+          "fullName": "Draven, Showboat",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Draven, Showboat (Draven warrior) intercepting foes",
+          "setting": "red-stone colonnade, drifting embers",
+          "light": "canopy sunbeams",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-029-298",
+          "fullName": "Falling Star",
+          "cardType": "Spell",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Defenders brace against Falling Star between combatant champions",
+          "setting": "misty blossom pagoda, floating dust",
+          "light": "ember glare",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-030-298",
+          "fullName": "Jinx, Demolitionist",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Jinx, Demolitionist (Jinx warrior) crashing through",
+          "setting": "bamboo waterfall ravine, frost crystals",
+          "light": "copper lanternlight",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-032-298",
+          "fullName": "Ravenborn Tome",
+          "cardType": "Gear",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Crafted fantasy relic Ravenborn Arcane Grimoire Relic resting upon velvet plinth",
+          "setting": "mossy river stepping-stones, glowing spores",
+          "light": "golden hour",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-034-298",
+          "fullName": "Tryndamere, Barbarian",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Tryndamere, Barbarian (Tryndamere warrior) leaping forward",
+          "setting": "ancient willow clearing, valley fog",
+          "light": "amber hearthglow",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-035-298",
+          "fullName": "Vayne, Hunter",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Vayne, Hunter (Vayne warrior) bracing heroically",
+          "setting": "jade monastery terrace, autumn leaves",
+          "light": "misty dawnlight",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-036-298",
+          "fullName": "Vi, Destructive",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Vi, Destructive (Vi warrior) vaulting stonework",
+          "setting": "windswept tea ridge, sea mist",
+          "light": "sapphire aurora",
+          "camera": "monumental symmetry"
+        },
+        {
+          "id": "ogn-037-298",
+          "fullName": "Immortal Phoenix",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Immortal Phoenix (Spirit warrior) channeling energy",
+          "setting": "mountain shrine steps, sunlit pollen",
+          "light": "molten sidelight",
+          "camera": "action three-quarter"
+        }
+      ]
+    },
+    {
+      "id": "sheet-04",
+      "file": "art/audition/gemini/sheet-04.png",
+      "cards": [
+        {
+          "id": "ogn-039-298",
+          "fullName": "Kai'Sa, Survivor",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Kai'Sa, Survivor (Kai'Sa warrior) charging boldly",
+          "setting": "blue-ice glacier crevasse, glacial wind",
+          "light": "bronze reflections",
+          "camera": "tilted closeup"
+        },
+        {
+          "id": "ogn-040-298",
+          "fullName": "Seal of Rage",
+          "cardType": "Gear",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Crafted fantasy relic Seal of Rage resting beside glowing crystals",
+          "setting": "snowy pine ridge, thunder sparks",
+          "light": "crimson backlight",
+          "camera": "wide depth-shot"
+        },
+        {
+          "id": "ogn-041-298",
+          "fullName": "Volibear, Furious",
+          "cardType": "Unit",
+          "domains": [
+            "Fury"
+          ],
+          "subject": "Volibear, Furious (Volibear warrior) twisting mid-strike",
+          "setting": "frozen fjord longhouse, swirling petals",
+          "light": "cave bioluminescence",
+          "camera": "spiral perspective"
+        },
+        {
+          "id": "ogn-042-298",
+          "fullName": "Calm Rune",
+          "cardType": "Rune",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Floating faceted Calm crystal monolith over jade lotus water",
+          "setting": "aurora mountain peak, cyan sparks",
+          "light": "cloudbreak glow",
+          "camera": "duel framing"
+        },
+        {
+          "id": "ogn-043-298",
+          "fullName": "Charm",
+          "cardType": "Spell",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Fierce sorcery triggers Charm between combatant champions",
+          "setting": "cracking winter ice-floe, desert haze",
+          "light": "pale starlight",
+          "camera": "silhouette framing"
+        },
+        {
+          "id": "ogn-044-298",
+          "fullName": "Clockwork Keeper",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Clockwork Keeper (Shurima warrior) striking hard",
+          "setting": "blizzard monolith pass, windblown sand",
+          "light": "teal lightning",
+          "camera": "centered tableau"
+        },
+        {
+          "id": "ogn-045-298",
+          "fullName": "Defy",
+          "cardType": "Spell",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Radiant fury fuels Defy between combatant champions",
+          "setting": "barnacle timber docks, starlight motes",
+          "light": "violet flare",
+          "camera": "diagonal composition"
+        },
+        {
+          "id": "ogn-046-298",
+          "fullName": "En Garde",
+          "cardType": "Spell",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Rivals clash under En Garde between combatant champions",
+          "setting": "stormy galleon quarterdeck, chem-steam",
+          "light": "rose twilight",
+          "camera": "cliff-edge view"
+        },
+        {
+          "id": "ogn-050-298",
+          "fullName": "Rune Prison",
+          "cardType": "Spell",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Shockwaves erupt from Rune Prison between combatant champions",
+          "setting": "cliffside harbor porch, freezing sleet",
+          "light": "cerulean bouncelight",
+          "camera": "panoramic vista"
+        }
+      ]
+    },
+    {
+      "id": "sheet-05",
+      "file": "art/audition/gemini/sheet-05.png",
+      "cards": [
+        {
+          "id": "ogn-051-298",
+          "fullName": "Solari Shieldbearer",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Solari Shieldbearer (Mount Targon warrior) lunging fiercely",
+          "setting": "coral shipwreck cove, obsidian ash",
+          "light": "turquoise glow",
+          "camera": "medium framing"
+        },
+        {
+          "id": "ogn-052-298",
+          "fullName": "Stalwart Poro",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Stalwart Poro (Poro warrior) defending ground",
+          "setting": "seaside shanty pier, crimson mist",
+          "light": "silver moonlight",
+          "camera": "horizon framing"
+        },
+        {
+          "id": "ogn-053-298",
+          "fullName": "Stand United",
+          "cardType": "Spell",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Bolts rain during Stand United between combatant champions",
+          "setting": "sea-stack lighthouse cliff, silver frost",
+          "light": "zenith sunshine",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-054-298",
+          "fullName": "Sunlit Guardian",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Sunlit Guardian (Shurima warrior) surging ahead",
+          "setting": "white marble courtyard, silver drizzle",
+          "light": "ochre haze",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-055-298",
+          "fullName": "Wielder of Water",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Wielder of Water (Ionia warrior) wielding steel",
+          "setting": "golden wheatfield road, ocean spray",
+          "light": "indigo eclipse",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-057-298",
+          "fullName": "Block",
+          "cardType": "Spell",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Lightning illuminates Block between combatant champions",
+          "setting": "alabaster cathedral nave, incense wisps",
+          "light": "sunrise rimlight",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-058-298",
+          "fullName": "Discipline",
+          "cardType": "Spell",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Barriers flare during Discipline between combatant champions",
+          "setting": "highland watchtower parapet, prism shards",
+          "light": "canopy sunbeams",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-059-298",
+          "fullName": "Eclipse Herald",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Eclipse Herald (Bird warrior) advancing steadily",
+          "setting": "starlit summit ledge, storm clouds",
+          "light": "ember glare",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-061-298",
+          "fullName": "Poro Herder",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Poro Herder (Freljord warrior) crashing through",
+          "setting": "celestial temple steps, firefly trails",
+          "light": "copper lanternlight",
+          "camera": "monumental symmetry"
+        }
+      ]
+    },
+    {
+      "id": "sheet-06",
+      "file": "art/audition/gemini/sheet-06.png",
+      "cards": [
+        {
+          "id": "ogn-063-298",
+          "fullName": "Spirit's Refuge",
+          "cardType": "Gear",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Crafted fantasy relic Spirit's Refuge resting over obsidian dais",
+          "setting": "bioluminescent mushroom grove, violet sparks",
+          "light": "golden hour",
+          "camera": "action three-quarter"
+        },
+        {
+          "id": "ogn-064-298",
+          "fullName": "Wind Wall",
+          "cardType": "Spell",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Spells collide amid Wind Wall between combatant champions",
+          "setting": "teal-misted coastal crypt, golden rain",
+          "light": "amber hearthglow",
+          "camera": "tilted closeup"
+        },
+        {
+          "id": "ogn-065-298",
+          "fullName": "Wizened Elder",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Wizened Elder (Ionia warrior) bracing heroically",
+          "setting": "withered abbey cemetery, emerald haze",
+          "light": "misty dawnlight",
+          "camera": "wide depth-shot"
+        },
+        {
+          "id": "ogn-066a-298",
+          "fullName": "Ahri, Alluring",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Ahri, Alluring (Ahri warrior) vaulting stonework",
+          "setting": "sunken mausoleum pier, drifting embers",
+          "light": "sapphire aurora",
+          "camera": "spiral perspective"
+        },
+        {
+          "id": "ogn-072-298",
+          "fullName": "Solari Shrine",
+          "cardType": "Gear",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Crafted fantasy relic Solari Shrine resting on weathered timber",
+          "setting": "fog-choked spectral marsh, floating dust",
+          "light": "molten sidelight",
+          "camera": "duel framing"
+        },
+        {
+          "id": "ogn-073-298",
+          "fullName": "Sona, Harmonious",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Sona, Harmonious (Sona warrior) charging boldly",
+          "setting": "sun-bleached desert colonnade, frost crystals",
+          "light": "bronze reflections",
+          "camera": "silhouette framing"
+        },
+        {
+          "id": "ogn-074-298",
+          "fullName": "Taric, Protector",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Taric, Protector (Taric warrior) standing vigilant",
+          "setting": "golden dune oasis, glowing spores",
+          "light": "crimson backlight",
+          "camera": "centered tableau"
+        },
+        {
+          "id": "ogn-076-298",
+          "fullName": "Yasuo, Remorseful",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Yasuo, Remorseful (Yasuo warrior) twisting mid-strike",
+          "setting": "crystal desert vault, valley fog",
+          "light": "cave bioluminescence",
+          "camera": "diagonal composition"
+        },
+        {
+          "id": "ogn-077-298",
+          "fullName": "Zhonya's Hourglass",
+          "cardType": "Gear",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Crafted fantasy relic Zhonya's Hourglass resting in marble alcove",
+          "setting": "gilded obelisk plaza, autumn leaves",
+          "light": "cloudbreak glow",
+          "camera": "cliff-edge view"
+        }
+      ]
+    },
+    {
+      "id": "sheet-07",
+      "file": "art/audition/gemini/sheet-07.png",
+      "cards": [
+        {
+          "id": "ogn-078-298",
+          "fullName": "Lee Sin, Ascetic",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Lee Sin, Ascetic (Lee Sin warrior) stalking silently",
+          "setting": "purple crystalline chasm, sea mist",
+          "light": "pale starlight",
+          "camera": "panoramic vista"
+        },
+        {
+          "id": "ogn-079a-298",
+          "fullName": "Leona, Zealot",
+          "cardType": "Unit",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Leona, Zealot (Leona warrior) striking hard",
+          "setting": "chitinous subterranean cavern, sunlit pollen",
+          "light": "teal lightning",
+          "camera": "medium framing"
+        },
+        {
+          "id": "ogn-081-298",
+          "fullName": "Seal of Focus",
+          "cardType": "Gear",
+          "domains": [
+            "Calm"
+          ],
+          "subject": "Crafted fantasy relic Seal of Focus resting by arcane brazier",
+          "setting": "lavender rift ridge, glacial wind",
+          "light": "violet flare",
+          "camera": "horizon framing"
+        },
+        {
+          "id": "ogn-083-298",
+          "fullName": "Consult the Past",
+          "cardType": "Spell",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Ambush strikes through Consult the Past between combatant champions",
+          "setting": "shattered desert sinkhole, thunder sparks",
+          "light": "rose twilight",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-084-298",
+          "fullName": "Eager Apprentice",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Eager Apprentice (Piltover warrior) commanding magic",
+          "setting": "rainforest waterfall pavilion, swirling petals",
+          "light": "cerulean bouncelight",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-085-298",
+          "fullName": "Falling Comet",
+          "cardType": "Spell",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Barriers flare during Falling Comet between combatant champions",
+          "setting": "jade jungle aqueduct, cyan sparks",
+          "light": "turquoise glow",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-087-298",
+          "fullName": "Lecturing Yordle",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Lecturing Yordle (Yordle warrior) defending ground",
+          "setting": "canopy stone terrace, desert haze",
+          "light": "silver moonlight",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-089a-298",
+          "fullName": "Mind Rune",
+          "cardType": "Rune",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Floating faceted Mind crystal monolith above cobalt clockwork",
+          "setting": "coastal basalt sea-cliffs, windblown sand",
+          "light": "zenith sunshine",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-090-298",
+          "fullName": "Orb of Regret",
+          "cardType": "Gear",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Crafted fantasy relic Orb of Regret resting on iron anvil",
+          "setting": "crystal subterranean grotto, starlight motes",
+          "light": "ochre haze",
+          "camera": "low-angle perspective"
+        }
+      ]
+    },
+    {
+      "id": "sheet-08",
+      "file": "art/audition/gemini/sheet-08.png",
+      "cards": [
+        {
+          "id": "ogn-092-298",
+          "fullName": "Riptide Rex",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Riptide Rex (Pirate warrior) wielding steel",
+          "setting": "autumnal birch trail, chem-steam",
+          "light": "indigo eclipse",
+          "camera": "monumental symmetry"
+        },
+        {
+          "id": "ogn-093-298",
+          "fullName": "Smoke Screen",
+          "cardType": "Spell",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Vortex spirals from Billowing Mist Shroud between combatant champions",
+          "setting": "sunken mosaic ruin, freezing sleet",
+          "light": "sunrise rimlight",
+          "camera": "action three-quarter"
+        },
+        {
+          "id": "ogn-094-298",
+          "fullName": "Sprite Call",
+          "cardType": "Spell",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Fierce sorcery triggers Sprite Call between combatant champions",
+          "setting": "volcanic magma ridge, obsidian ash",
+          "light": "canopy sunbeams",
+          "camera": "tilted closeup"
+        },
+        {
+          "id": "ogn-095-298",
+          "fullName": "Stupefy",
+          "cardType": "Spell",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Runes ignite during Stupefy between combatant champions",
+          "setting": "terraced highland vineyard, crimson mist",
+          "light": "ember glare",
+          "camera": "wide depth-shot"
+        },
+        {
+          "id": "ogn-096-298",
+          "fullName": "Watchful Sentry",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Watchful Sentry (Freljord warrior) crashing through",
+          "setting": "moonlit river crossing, silver frost",
+          "light": "copper lanternlight",
+          "camera": "spiral perspective"
+        },
+        {
+          "id": "ogn-097-298",
+          "fullName": "Blastcone Fae",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Blastcone Fae (Fae warrior) pivoting sharply",
+          "setting": "limestone canyon amphitheater, silver drizzle",
+          "light": "golden hour",
+          "camera": "duel framing"
+        },
+        {
+          "id": "ogn-098-298",
+          "fullName": "Energy Conduit",
+          "cardType": "Gear",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Crafted fantasy relic Energy Conduit resting atop rune pedestal",
+          "setting": "iron suspension viaduct, ocean spray",
+          "light": "amber hearthglow",
+          "camera": "silhouette framing"
+        },
+        {
+          "id": "ogn-100-298",
+          "fullName": "Gemcraft Seer",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Gemcraft Seer (Mount Targon warrior) bracing heroically",
+          "setting": "botanical glass pavilion, incense wisps",
+          "light": "misty dawnlight",
+          "camera": "centered tableau"
+        },
+        {
+          "id": "ogn-101-298",
+          "fullName": "Mushroom Pouch",
+          "cardType": "Gear",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Crafted fantasy relic Mushroom Pouch resting amid drifting sparks",
+          "setting": "snowy monastery arch, prism shards",
+          "light": "sapphire aurora",
+          "camera": "diagonal composition"
+        }
+      ]
+    },
+    {
+      "id": "sheet-09",
+      "file": "art/audition/gemini/sheet-09.png",
+      "cards": [
+        {
+          "id": "ogn-103-298",
+          "fullName": "Ravenbloom Student",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Ravenbloom Student (Noxus warrior) channeling energy",
+          "setting": "night market canal, storm clouds",
+          "light": "molten sidelight",
+          "camera": "cliff-edge view"
+        },
+        {
+          "id": "ogn-104-298",
+          "fullName": "Retreat",
+          "cardType": "Spell",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Magic engulfs fighters via Retreat between combatant champions",
+          "setting": "mossy waterfall ledge, firefly trails",
+          "light": "bronze reflections",
+          "camera": "panoramic vista"
+        },
+        {
+          "id": "ogn-105-298",
+          "fullName": "Singularity",
+          "cardType": "Spell",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Ambush strikes through Singularity between combatant champions",
+          "setting": "crimson badlands arch, violet sparks",
+          "light": "crimson backlight",
+          "camera": "medium framing"
+        },
+        {
+          "id": "ogn-106-298",
+          "fullName": "Sprite Mother",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Sprite Mother (Fae warrior) twisting mid-strike",
+          "setting": "frosted lakeside watchpost, golden rain",
+          "light": "cave bioluminescence",
+          "camera": "horizon framing"
+        },
+        {
+          "id": "ogn-110-298",
+          "fullName": "Ekko, Recurrent",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Ekko, Recurrent (Ekko warrior) rallying allies",
+          "setting": "salt-flat twilight horizon, emerald haze",
+          "light": "cloudbreak glow",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-112a-298",
+          "fullName": "Kai'Sa, Evolutionary",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Kai'Sa, Evolutionary (Kai'Sa warrior) stalking silently",
+          "setting": "crumbling sea-wall bastion, drifting embers",
+          "light": "pale starlight",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-114-298",
+          "fullName": "Progress Day",
+          "cardType": "Spell",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Currents converge in Progress Day between combatant champions",
+          "setting": "hanging cliff garden, floating dust",
+          "light": "teal lightning",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-116-298",
+          "fullName": "Thousand-Tailed Watcher",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Thousand-Tailed Watcher (Ionia warrior) parrying sparks",
+          "setting": "torchlit stone armory, frost crystals",
+          "light": "violet flare",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-117-298",
+          "fullName": "Viktor, Innovator",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Viktor, Innovator (Viktor warrior) gliding swiftly",
+          "setting": "sunken coral archway, glowing spores",
+          "light": "rose twilight",
+          "camera": "rooftop vantage"
+        }
+      ]
+    },
+    {
+      "id": "sheet-10",
+      "file": "art/audition/gemini/sheet-10.png",
+      "cards": [
+        {
+          "id": "ogn-118-298",
+          "fullName": "Wraith of Echoes",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Wraith of Echoes (Spirit warrior) commanding magic",
+          "setting": "windy canyon lookout, valley fog",
+          "light": "cerulean bouncelight",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-119a-298",
+          "fullName": "Ahri, Inquisitive",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Ahri, Inquisitive (Ahri warrior) lunging fiercely",
+          "setting": "misty terraced orchard, autumn leaves",
+          "light": "turquoise glow",
+          "camera": "monumental symmetry"
+        },
+        {
+          "id": "ogn-120-298",
+          "fullName": "Seal of Insight",
+          "cardType": "Gear",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Crafted fantasy relic Seal of Insight resting within sunlit shrine",
+          "setting": "steam-vented foundry catwalk, sea mist",
+          "light": "silver moonlight",
+          "camera": "action three-quarter"
+        },
+        {
+          "id": "ogn-121-298",
+          "fullName": "Teemo, Strategist",
+          "cardType": "Unit",
+          "domains": [
+            "Mind"
+          ],
+          "subject": "Teemo, Strategist (Yordle warrior) poised dynamically",
+          "setting": "emerald underground glasshouse, sunlit pollen",
+          "light": "zenith sunshine",
+          "camera": "tilted closeup"
+        },
+        {
+          "id": "ogn-124-298",
+          "fullName": "Arena Bar",
+          "cardType": "Gear",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Crafted fantasy relic Arena Bar resting on gilded lectern",
+          "setting": "brass cavern lift, glacial wind",
+          "light": "ochre haze",
+          "camera": "wide depth-shot"
+        },
+        {
+          "id": "ogn-125-298",
+          "fullName": "Bilgewater Bully",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Bilgewater Bully (Bilgewater warrior) wielding steel",
+          "setting": "rain-slicked harbor footbridge, thunder sparks",
+          "light": "indigo eclipse",
+          "camera": "spiral perspective"
+        },
+        {
+          "id": "ogn-126-298",
+          "fullName": "Body Rune",
+          "cardType": "Rune",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Floating faceted Body crystal monolith over oak roots",
+          "setting": "alchemical cistern archway, swirling petals",
+          "light": "sunrise rimlight",
+          "camera": "duel framing"
+        },
+        {
+          "id": "ogn-127-298",
+          "fullName": "Cannon Barrage",
+          "cardType": "Spell",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Defenders brace against Cannon Barrage between combatant champions",
+          "setting": "moss-draped aqueduct tunnel, cyan sparks",
+          "light": "canopy sunbeams",
+          "camera": "silhouette framing"
+        },
+        {
+          "id": "ogn-128-298",
+          "fullName": "Challenge",
+          "cardType": "Spell",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Bolts rain during Challenge between combatant champions",
+          "setting": "copper boiler overhang, desert haze",
+          "light": "ember glare",
+          "camera": "centered tableau"
+        }
+      ]
+    },
+    {
+      "id": "sheet-11",
+      "file": "art/audition/gemini/sheet-11.png",
+      "cards": [
+        {
+          "id": "ogn-129-298",
+          "fullName": "Confront",
+          "cardType": "Spell",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Magic engulfs fighters via Confront between combatant champions",
+          "setting": "ivory clocktower balcony, windblown sand",
+          "light": "copper lanternlight",
+          "camera": "diagonal composition"
+        },
+        {
+          "id": "ogn-130-298",
+          "fullName": "Crackshot Corsair",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Crackshot Corsair (Pirate warrior) pivoting sharply",
+          "setting": "marble canal promenade, starlight motes",
+          "light": "golden hour",
+          "camera": "cliff-edge view"
+        },
+        {
+          "id": "ogn-131-298",
+          "fullName": "Dune Drake",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Colossal winged dragon Dune Drake roaring skyward with elemental breath",
+          "setting": "vaulted brass atrium, chem-steam",
+          "light": "amber hearthglow",
+          "camera": "panoramic vista"
+        },
+        {
+          "id": "ogn-132-298",
+          "fullName": "First Mate",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "First Mate (Pirate warrior) bracing heroically",
+          "setting": "gilded skyship pier, freezing sleet",
+          "light": "misty dawnlight",
+          "camera": "medium framing"
+        },
+        {
+          "id": "ogn-133-298",
+          "fullName": "Flurry of Blades",
+          "cardType": "Spell",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Blasts scatter debris from Flurry of Blades between combatant champions",
+          "setting": "stained-glass arcane lab, obsidian ash",
+          "light": "sapphire aurora",
+          "camera": "horizon framing"
+        },
+        {
+          "id": "ogn-134-298",
+          "fullName": "Mobilize",
+          "cardType": "Spell",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Currents converge in Mobilize between combatant champions",
+          "setting": "sandstone academy plaza, crimson mist",
+          "light": "molten sidelight",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-135-298",
+          "fullName": "Pakaa Cub",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Pakaa Cub (Cat warrior) charging boldly",
+          "setting": "black-iron fortress battlements, silver frost",
+          "light": "bronze reflections",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-136-298",
+          "fullName": "Pit Rookie",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Pit Rookie (Bilgewater warrior) standing vigilant",
+          "setting": "torchlit gladiatorial sandpit, silver drizzle",
+          "light": "crimson backlight",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-137-298",
+          "fullName": "Stormclaw Ursine",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Stormclaw Ursine (Freljord warrior) twisting mid-strike",
+          "setting": "basalt forge bridge, ocean spray",
+          "light": "cave bioluminescence",
+          "camera": "upward shot"
+        }
+      ]
+    },
+    {
+      "id": "sheet-12",
+      "file": "art/audition/gemini/sheet-12.png",
+      "cards": [
+        {
+          "id": "ogn-138-298",
+          "fullName": "Catalyst of Aeons",
+          "cardType": "Spell",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Fierce sorcery triggers Catalyst of Aeons between combatant champions",
+          "setting": "obsidian hillside camp, incense wisps",
+          "light": "cloudbreak glow",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-139-298",
+          "fullName": "Cithria of Cloudfield",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Cithria of Cloudfield (Elite warrior) stalking silently",
+          "setting": "jagged canyon gateway, prism shards",
+          "light": "pale starlight",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-141-298",
+          "fullName": "Kinkou Monk",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Kinkou Monk (Ionia warrior) striking hard",
+          "setting": "ash-swept siege ramparts, storm clouds",
+          "light": "teal lightning",
+          "camera": "monumental symmetry"
+        },
+        {
+          "id": "ogn-143-298",
+          "fullName": "Pirate's Haven",
+          "cardType": "Gear",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Crafted fantasy relic Pirate's Haven resting by stone pillar",
+          "setting": "red-stone colonnade, firefly trails",
+          "light": "violet flare",
+          "camera": "action three-quarter"
+        },
+        {
+          "id": "ogn-144-298",
+          "fullName": "Spoils of War",
+          "cardType": "Spell",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Shockwaves erupt from Spoils of War between combatant champions",
+          "setting": "misty blossom pagoda, violet sparks",
+          "light": "rose twilight",
+          "camera": "tilted closeup"
+        },
+        {
+          "id": "ogn-146-298",
+          "fullName": "Wallop",
+          "cardType": "Spell",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Energy surges through Wallop between combatant champions",
+          "setting": "bamboo waterfall ravine, golden rain",
+          "light": "cerulean bouncelight",
+          "camera": "wide depth-shot"
+        },
+        {
+          "id": "ogn-147-298",
+          "fullName": "Wildclaw Shaman",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Wildclaw Shaman (Freljord warrior) lunging fiercely",
+          "setting": "mossy river stepping-stones, emerald haze",
+          "light": "turquoise glow",
+          "camera": "spiral perspective"
+        },
+        {
+          "id": "ogn-148-298",
+          "fullName": "Anivia, Primal",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Anivia, Primal (Bird warrior) defending ground",
+          "setting": "ancient willow clearing, drifting embers",
+          "light": "silver moonlight",
+          "camera": "duel framing"
+        },
+        {
+          "id": "ogn-149-298",
+          "fullName": "Carnivorous Snapvine",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Carnivorous Snapvine (Shadow Isles warrior) poised dynamically",
+          "setting": "jade monastery terrace, floating dust",
+          "light": "zenith sunshine",
+          "camera": "silhouette framing"
+        }
+      ]
+    },
+    {
+      "id": "sheet-13",
+      "file": "art/audition/gemini/sheet-13.png",
+      "cards": [
+        {
+          "id": "ogn-151-298",
+          "fullName": "Lee Sin, Centered",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Lee Sin, Centered (Lee Sin warrior) surging ahead",
+          "setting": "windswept tea ridge, frost crystals",
+          "light": "ochre haze",
+          "camera": "centered tableau"
+        },
+        {
+          "id": "ogn-154-298",
+          "fullName": "Primal Strength",
+          "cardType": "Spell",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Lightning illuminates Primal Strength between combatant champions",
+          "setting": "mountain shrine steps, glowing spores",
+          "light": "indigo eclipse",
+          "camera": "diagonal composition"
+        },
+        {
+          "id": "ogn-155-298",
+          "fullName": "Qiyana, Victorious",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Qiyana, Victorious (Qiyana warrior) unleashing power",
+          "setting": "blue-ice glacier crevasse, valley fog",
+          "light": "sunrise rimlight",
+          "camera": "cliff-edge view"
+        },
+        {
+          "id": "ogn-158a-298",
+          "fullName": "Volibear, Imposing",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Volibear, Imposing (Volibear warrior) intercepting foes",
+          "setting": "snowy pine ridge, autumn leaves",
+          "light": "canopy sunbeams",
+          "camera": "panoramic vista"
+        },
+        {
+          "id": "ogn-159-298",
+          "fullName": "Warwick, Hunter",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Warwick, Hunter (Dog warrior) advancing steadily",
+          "setting": "frozen fjord longhouse, sea mist",
+          "light": "ember glare",
+          "camera": "medium framing"
+        },
+        {
+          "id": "ogn-162a-298",
+          "fullName": "Miss Fortune, Captain",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Squad of armored warriors (Miss Fortune, Captain) crashing through together",
+          "setting": "aurora mountain peak, sunlit pollen",
+          "light": "copper lanternlight",
+          "camera": "horizon framing"
+        },
+        {
+          "id": "ogn-163-298",
+          "fullName": "Seal of Strength",
+          "cardType": "Gear",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Crafted fantasy relic Seal of Strength resting over bronze grate",
+          "setting": "cracking winter ice-floe, glacial wind",
+          "light": "golden hour",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-164a-298",
+          "fullName": "Sett, Brawler",
+          "cardType": "Unit",
+          "domains": [
+            "Body"
+          ],
+          "subject": "Sett, Brawler (Sett warrior) leaping forward",
+          "setting": "blizzard monolith pass, thunder sparks",
+          "light": "amber hearthglow",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-166-298",
+          "fullName": "Chaos Rune",
+          "cardType": "Rune",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Floating faceted Chaos crystal monolith above violet riftstone",
+          "setting": "barnacle timber docks, swirling petals",
+          "light": "misty dawnlight",
+          "camera": "dramatic profile"
+        }
+      ]
+    },
+    {
+      "id": "sheet-14",
+      "file": "art/audition/gemini/sheet-14.png",
+      "cards": [
+        {
+          "id": "ogn-167-298",
+          "fullName": "Ember Monk",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Ember Monk (Bandle City warrior) vaulting stonework",
+          "setting": "stormy galleon quarterdeck, cyan sparks",
+          "light": "sapphire aurora",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-168-298",
+          "fullName": "Fight or Flight",
+          "cardType": "Spell",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Radiant fury fuels Fight or Flight between combatant champions",
+          "setting": "cliffside harbor porch, desert haze",
+          "light": "molten sidelight",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-169-298",
+          "fullName": "Gust",
+          "cardType": "Spell",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Rivals clash under Gust between combatant champions",
+          "setting": "coral shipwreck cove, windblown sand",
+          "light": "bronze reflections",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-171-298",
+          "fullName": "Mystic Poro",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Mystic Poro (Poro warrior) standing vigilant",
+          "setting": "seaside shanty pier, starlight motes",
+          "light": "crimson backlight",
+          "camera": "monumental symmetry"
+        },
+        {
+          "id": "ogn-172-298",
+          "fullName": "Rebuke",
+          "cardType": "Spell",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Energy surges through Rebuke between combatant champions",
+          "setting": "sea-stack lighthouse cliff, chem-steam",
+          "light": "cave bioluminescence",
+          "camera": "action three-quarter"
+        },
+        {
+          "id": "ogn-173-298",
+          "fullName": "Ride the Wind",
+          "cardType": "Spell",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Defenders brace against Ride the Wind between combatant champions",
+          "setting": "white marble courtyard, freezing sleet",
+          "light": "cloudbreak glow",
+          "camera": "tilted closeup"
+        },
+        {
+          "id": "ogn-175-298",
+          "fullName": "Shipyard Skulker",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Shipyard Skulker (Pirate warrior) stalking silently",
+          "setting": "golden wheatfield road, obsidian ash",
+          "light": "pale starlight",
+          "camera": "wide depth-shot"
+        },
+        {
+          "id": "ogn-176-298",
+          "fullName": "Sneaky Deckhand",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Sneaky Deckhand (Pirate warrior) striking hard",
+          "setting": "alabaster cathedral nave, crimson mist",
+          "light": "teal lightning",
+          "camera": "spiral perspective"
+        },
+        {
+          "id": "ogn-178-298",
+          "fullName": "Undercover Agent",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Undercover Agent (Chaos warrior) parrying sparks",
+          "setting": "highland watchtower parapet, silver frost",
+          "light": "violet flare",
+          "camera": "duel framing"
+        }
+      ]
+    },
+    {
+      "id": "sheet-15",
+      "file": "art/audition/gemini/sheet-15.png",
+      "cards": [
+        {
+          "id": "ogn-182-298",
+          "fullName": "Scrapheap",
+          "cardType": "Gear",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Crafted fantasy relic Scrapheap resting on mossy slab",
+          "setting": "starlit summit ledge, silver drizzle",
+          "light": "rose twilight",
+          "camera": "silhouette framing"
+        },
+        {
+          "id": "ogn-183-298",
+          "fullName": "Stacked Deck",
+          "cardType": "Spell",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Barriers flare during Stacked Deck between combatant champions",
+          "setting": "celestial temple steps, ocean spray",
+          "light": "cerulean bouncelight",
+          "camera": "centered tableau"
+        },
+        {
+          "id": "ogn-184-298",
+          "fullName": "The Syren",
+          "cardType": "Gear",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Crafted fantasy relic The Syren resting beside lantern glow",
+          "setting": "bioluminescent mushroom grove, incense wisps",
+          "light": "turquoise glow",
+          "camera": "diagonal composition"
+        },
+        {
+          "id": "ogn-185-298",
+          "fullName": "Traveling Merchant",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Traveling Merchant (Bilgewater warrior) defending ground",
+          "setting": "teal-misted coastal crypt, prism shards",
+          "light": "silver moonlight",
+          "camera": "cliff-edge view"
+        },
+        {
+          "id": "ogn-188-298",
+          "fullName": "Zaunite Bouncer",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Zaunite Bouncer (Zaun warrior) poised dynamically",
+          "setting": "withered abbey cemetery, storm clouds",
+          "light": "zenith sunshine",
+          "camera": "panoramic vista"
+        },
+        {
+          "id": "ogn-189-298",
+          "fullName": "Kayn, Unleashed",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Kayn, Unleashed (Kayn warrior) surging ahead",
+          "setting": "sunken mausoleum pier, firefly trails",
+          "light": "ochre haze",
+          "camera": "medium framing"
+        },
+        {
+          "id": "ogn-190-298",
+          "fullName": "Kog'Maw, Caustic",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Kog'Maw, Caustic (Kog'Maw warrior) wielding steel",
+          "setting": "fog-choked spectral marsh, violet sparks",
+          "light": "indigo eclipse",
+          "camera": "horizon framing"
+        },
+        {
+          "id": "ogn-191-298",
+          "fullName": "Maddened Marauder",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Maddened Marauder (Pirate warrior) unleashing power",
+          "setting": "sun-bleached desert colonnade, golden rain",
+          "light": "sunrise rimlight",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-193-298",
+          "fullName": "Miss Fortune, Buccaneer",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Miss Fortune, Buccaneer (Pirate warrior) intercepting foes",
+          "setting": "golden dune oasis, emerald haze",
+          "light": "canopy sunbeams",
+          "camera": "charging foreshortening"
+        }
+      ]
+    },
+    {
+      "id": "sheet-16",
+      "file": "art/audition/gemini/sheet-16.png",
+      "cards": [
+        {
+          "id": "ogn-197-298",
+          "fullName": "Teemo, Scout",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Teemo, Scout (Yordle warrior) advancing steadily",
+          "setting": "crystal desert vault, drifting embers",
+          "light": "ember glare",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-199-298",
+          "fullName": "Tideturner",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Tideturner (Bilgewater warrior) crashing through",
+          "setting": "gilded obelisk plaza, floating dust",
+          "light": "copper lanternlight",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-202a-298",
+          "fullName": "Jinx, Rebel",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Jinx, Rebel (Jinx warrior) pivoting sharply",
+          "setting": "purple crystalline chasm, frost crystals",
+          "light": "golden hour",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-204-298",
+          "fullName": "Seal of Discord",
+          "cardType": "Gear",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Crafted fantasy relic Seal of Discord resting on ancient masonry",
+          "setting": "chitinous subterranean cavern, glowing spores",
+          "light": "amber hearthglow",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-205-298",
+          "fullName": "Yasuo, Windrider",
+          "cardType": "Unit",
+          "domains": [
+            "Chaos"
+          ],
+          "subject": "Yasuo, Windrider (Yasuo warrior) bracing heroically",
+          "setting": "lavender rift ridge, valley fog",
+          "light": "misty dawnlight",
+          "camera": "monumental symmetry"
+        },
+        {
+          "id": "ogn-206-298",
+          "fullName": "Back to Back",
+          "cardType": "Spell",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Bolts rain during Back to Back between combatant champions",
+          "setting": "shattered desert sinkhole, autumn leaves",
+          "light": "sapphire aurora",
+          "camera": "action three-quarter"
+        },
+        {
+          "id": "ogn-207-298",
+          "fullName": "Call to Glory",
+          "cardType": "Spell",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Magic engulfs fighters via Call to Glory between combatant champions",
+          "setting": "rainforest waterfall pavilion, sea mist",
+          "light": "molten sidelight",
+          "camera": "tilted closeup"
+        },
+        {
+          "id": "ogn-208-298",
+          "fullName": "Cruel Patron",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Cruel Patron (Noxus warrior) charging boldly",
+          "setting": "jade jungle aqueduct, sunlit pollen",
+          "light": "bronze reflections",
+          "camera": "wide depth-shot"
+        },
+        {
+          "id": "ogn-209-298",
+          "fullName": "Cull the Weak",
+          "cardType": "Spell",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Lightning illuminates Cull the Weak between combatant champions",
+          "setting": "canopy stone terrace, glacial wind",
+          "light": "crimson backlight",
+          "camera": "spiral perspective"
+        }
+      ]
+    },
+    {
+      "id": "sheet-17",
+      "file": "art/audition/gemini/sheet-17.png",
+      "cards": [
+        {
+          "id": "ogn-210-298",
+          "fullName": "Daring Poro",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Daring Poro (Poro warrior) twisting mid-strike",
+          "setting": "coastal basalt sea-cliffs, thunder sparks",
+          "light": "cave bioluminescence",
+          "camera": "duel framing"
+        },
+        {
+          "id": "ogn-211-298",
+          "fullName": "Faithful Manufactor",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Faithful Manufactor (Piltover warrior) rallying allies",
+          "setting": "crystal subterranean grotto, swirling petals",
+          "light": "cloudbreak glow",
+          "camera": "silhouette framing"
+        },
+        {
+          "id": "ogn-212-298",
+          "fullName": "Forge of the Future",
+          "cardType": "Gear",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Crafted fantasy relic Forge of the Future resting over inlaid slate",
+          "setting": "autumnal birch trail, cyan sparks",
+          "light": "pale starlight",
+          "camera": "centered tableau"
+        },
+        {
+          "id": "ogn-213-298",
+          "fullName": "Hidden Blade",
+          "cardType": "Spell",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Arcane power unleashes Hidden Blade between combatant champions",
+          "setting": "sunken mosaic ruin, desert haze",
+          "light": "teal lightning",
+          "camera": "diagonal composition"
+        },
+        {
+          "id": "ogn-214-298",
+          "fullName": "Order Rune",
+          "cardType": "Rune",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Floating faceted Order crystal monolith over gilded marble",
+          "setting": "volcanic magma ridge, windblown sand",
+          "light": "violet flare",
+          "camera": "cliff-edge view"
+        },
+        {
+          "id": "ogn-216-298",
+          "fullName": "Soaring Scout",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Soaring Scout (Bird warrior) gliding swiftly",
+          "setting": "terraced highland vineyard, starlight motes",
+          "light": "rose twilight",
+          "camera": "panoramic vista"
+        },
+        {
+          "id": "ogn-217-298",
+          "fullName": "Trifarian Gloryseeker",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Trifarian Gloryseeker (Trifarian warrior) commanding magic",
+          "setting": "moonlit river crossing, chem-steam",
+          "light": "cerulean bouncelight",
+          "camera": "medium framing"
+        },
+        {
+          "id": "ogn-218-298",
+          "fullName": "Vanguard Captain",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Squad of armored warriors (Vanguard Captain) lunging fiercely together",
+          "setting": "limestone canyon amphitheater, freezing sleet",
+          "light": "turquoise glow",
+          "camera": "horizon framing"
+        },
+        {
+          "id": "ogn-219-298",
+          "fullName": "Vanguard Sergeant",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Vanguard Sergeant (Elite warrior) defending ground",
+          "setting": "iron suspension viaduct, obsidian ash",
+          "light": "silver moonlight",
+          "camera": "aerial vantage"
+        }
+      ]
+    },
+    {
+      "id": "sheet-18",
+      "file": "art/audition/gemini/sheet-18.png",
+      "cards": [
+        {
+          "id": "ogn-220-298",
+          "fullName": "Facebreaker",
+          "cardType": "Spell",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Rivals clash under Facebreaker between combatant champions",
+          "setting": "botanical glass pavilion, crimson mist",
+          "light": "zenith sunshine",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-222-298",
+          "fullName": "Noxian Drummer",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Noxian Drummer (Trifarian warrior) surging ahead",
+          "setting": "snowy monastery arch, silver frost",
+          "light": "ochre haze",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-223-298",
+          "fullName": "Peak Guardian",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Peak Guardian (Mount Targon warrior) wielding steel",
+          "setting": "night market canal, silver drizzle",
+          "light": "indigo eclipse",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-225-298",
+          "fullName": "Solari Chief",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Solari Chief (Mount Targon warrior) unleashing power",
+          "setting": "mossy waterfall ledge, ocean spray",
+          "light": "sunrise rimlight",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-228-298",
+          "fullName": "Vanguard Helm",
+          "cardType": "Gear",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Crafted fantasy relic Vanguard Helm resting by vaulted arch",
+          "setting": "crimson badlands arch, incense wisps",
+          "light": "canopy sunbeams",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-229-298",
+          "fullName": "Vengeance",
+          "cardType": "Spell",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Magic engulfs fighters via Vengeance between combatant champions",
+          "setting": "frosted lakeside watchpost, prism shards",
+          "light": "ember glare",
+          "camera": "monumental symmetry"
+        },
+        {
+          "id": "ogn-232-298",
+          "fullName": "Fiora, Victorious",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Fiora, Victorious (Fiora warrior) crashing through",
+          "setting": "salt-flat twilight horizon, storm clouds",
+          "light": "copper lanternlight",
+          "camera": "action three-quarter"
+        },
+        {
+          "id": "ogn-233-298",
+          "fullName": "Grand Strategem",
+          "cardType": "Spell",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Lightning illuminates Grand Strategem between combatant champions",
+          "setting": "crumbling sea-wall bastion, firefly trails",
+          "light": "golden hour",
+          "camera": "tilted closeup"
+        },
+        {
+          "id": "ogn-234-298",
+          "fullName": "Harnessed Dragon",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Colossal winged dragon Harnessed Dragon roaring skyward with elemental breath",
+          "setting": "hanging cliff garden, violet sparks",
+          "light": "amber hearthglow",
+          "camera": "wide depth-shot"
+        }
+      ]
+    },
+    {
+      "id": "sheet-19",
+      "file": "art/audition/gemini/sheet-19.png",
+      "cards": [
+        {
+          "id": "ogn-236-298",
+          "fullName": "Karthus, Eternal",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Karthus, Eternal (Spirit warrior) bracing heroically",
+          "setting": "torchlit stone armory, golden rain",
+          "light": "misty dawnlight",
+          "camera": "spiral perspective"
+        },
+        {
+          "id": "ogn-238a-298",
+          "fullName": "Leona, Determined",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Leona, Determined (Leona warrior) vaulting stonework",
+          "setting": "sunken coral archway, emerald haze",
+          "light": "sapphire aurora",
+          "camera": "duel framing"
+        },
+        {
+          "id": "ogn-239-298",
+          "fullName": "Machine Evangel",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Machine Evangel (Piltover warrior) channeling energy",
+          "setting": "windy canyon lookout, drifting embers",
+          "light": "molten sidelight",
+          "camera": "silhouette framing"
+        },
+        {
+          "id": "ogn-240-298",
+          "fullName": "Sett, Kingpin",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Sett, Kingpin (Sett warrior) charging boldly",
+          "setting": "misty terraced orchard, floating dust",
+          "light": "bronze reflections",
+          "camera": "centered tableau"
+        },
+        {
+          "id": "ogn-241-298",
+          "fullName": "Shen, Kinkou",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Shen, Kinkou (Shen warrior) standing vigilant",
+          "setting": "steam-vented foundry catwalk, frost crystals",
+          "light": "crimson backlight",
+          "camera": "diagonal composition"
+        },
+        {
+          "id": "ogn-243-298",
+          "fullName": "Darius, Executioner",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Darius, Executioner (Trifarian warrior) twisting mid-strike",
+          "setting": "emerald underground glasshouse, glowing spores",
+          "light": "cave bioluminescence",
+          "camera": "cliff-edge view"
+        },
+        {
+          "id": "ogn-245-298",
+          "fullName": "Seal of Unity",
+          "cardType": "Gear",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Crafted fantasy relic Seal of Unity resting on polished granite",
+          "setting": "brass cavern lift, valley fog",
+          "light": "cloudbreak glow",
+          "camera": "panoramic vista"
+        },
+        {
+          "id": "ogn-246-298",
+          "fullName": "Viktor, Leader",
+          "cardType": "Unit",
+          "domains": [
+            "Order"
+          ],
+          "subject": "Viktor, Leader (Viktor warrior) stalking silently",
+          "setting": "rain-slicked harbor footbridge, autumn leaves",
+          "light": "pale starlight",
+          "camera": "medium framing"
+        },
+        {
+          "id": "ogn-247-298",
+          "fullName": "Daughter of the Void",
+          "cardType": "Legend",
+          "domains": [
+            "Fury",
+            "Mind"
+          ],
+          "subject": "Heroic champion Daughter of the Void striking hard with Fury/Mind magic",
+          "setting": "alchemical cistern archway, sea mist",
+          "light": "teal lightning",
+          "camera": "horizon framing"
+        }
+      ]
+    },
+    {
+      "id": "sheet-20",
+      "file": "art/audition/gemini/sheet-20.png",
+      "cards": [
+        {
+          "id": "ogn-248-298",
+          "fullName": "Icathian Rain, Kai'Sa",
+          "cardType": "Spell",
+          "domains": [
+            "Fury",
+            "Mind"
+          ],
+          "subject": "Shockwaves erupt from Icathian Rain, Kai'Sa between combatant champions",
+          "setting": "moss-draped aqueduct tunnel, sunlit pollen",
+          "light": "violet flare",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-249-298",
+          "fullName": "Relentless Storm",
+          "cardType": "Legend",
+          "domains": [
+            "Fury",
+            "Body"
+          ],
+          "subject": "Heroic champion Relentless Storm gliding swiftly with Fury/Body magic",
+          "setting": "copper boiler overhang, glacial wind",
+          "light": "rose twilight",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-250-298",
+          "fullName": "Stormbringer, Volibear",
+          "cardType": "Spell",
+          "domains": [
+            "Fury",
+            "Body"
+          ],
+          "subject": "Defenders brace against Stormbringer, Volibear between combatant champions",
+          "setting": "ivory clocktower balcony, thunder sparks",
+          "light": "cerulean bouncelight",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-251-298",
+          "fullName": "Loose Cannon",
+          "cardType": "Legend",
+          "domains": [
+            "Fury",
+            "Chaos"
+          ],
+          "subject": "Heroic champion Loose Cannon lunging fiercely with Fury/Chaos magic",
+          "setting": "marble canal promenade, swirling petals",
+          "light": "turquoise glow",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-252-298",
+          "fullName": "Super Mega Death Rocket!, Jinx",
+          "cardType": "Spell",
+          "domains": [
+            "Fury",
+            "Chaos"
+          ],
+          "subject": "Magic engulfs fighters via Super Mega Death Rocket!, Jinx between combatant champions",
+          "setting": "vaulted brass atrium, cyan sparks",
+          "light": "silver moonlight",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-253-298",
+          "fullName": "Hand of Noxus",
+          "cardType": "Legend",
+          "domains": [
+            "Fury",
+            "Order"
+          ],
+          "subject": "Heroic champion Hand of Noxus poised dynamically with Fury/Order magic",
+          "setting": "gilded skyship pier, desert haze",
+          "light": "zenith sunshine",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-254-298",
+          "fullName": "Noxian Guillotine, Darius",
+          "cardType": "Spell",
+          "domains": [
+            "Fury",
+            "Order"
+          ],
+          "subject": "Lightning illuminates Noxian Guillotine, Darius between combatant champions",
+          "setting": "stained-glass arcane lab, windblown sand",
+          "light": "ochre haze",
+          "camera": "monumental symmetry"
+        },
+        {
+          "id": "ogn-255-298",
+          "fullName": "Nine-Tailed Fox",
+          "cardType": "Legend",
+          "domains": [
+            "Calm",
+            "Mind"
+          ],
+          "subject": "Heroic champion Nine-Tailed Fox wielding steel with Calm/Mind magic",
+          "setting": "sandstone academy plaza, starlight motes",
+          "light": "indigo eclipse",
+          "camera": "action three-quarter"
+        },
+        {
+          "id": "ogn-256-298",
+          "fullName": "Fox-Fire, Ahri",
+          "cardType": "Spell",
+          "domains": [
+            "Calm",
+            "Mind"
+          ],
+          "subject": "Blasts scatter debris from Fox-Fire, Ahri between combatant champions",
+          "setting": "black-iron fortress battlements, chem-steam",
+          "light": "sunrise rimlight",
+          "camera": "tilted closeup"
+        }
+      ]
+    },
+    {
+      "id": "sheet-21",
+      "file": "art/audition/gemini/sheet-21.png",
+      "cards": [
+        {
+          "id": "ogn-257-298",
+          "fullName": "Blind Monk",
+          "cardType": "Legend",
+          "domains": [
+            "Calm",
+            "Body"
+          ],
+          "subject": "Heroic champion Blind Monk intercepting foes with Calm/Body magic",
+          "setting": "torchlit gladiatorial sandpit, freezing sleet",
+          "light": "canopy sunbeams",
+          "camera": "wide depth-shot"
+        },
+        {
+          "id": "ogn-258-298",
+          "fullName": "Dragon's Rage, Lee Sin",
+          "cardType": "Spell",
+          "domains": [
+            "Calm",
+            "Body"
+          ],
+          "subject": "Arcane power unleashes Dragon's Rage, Lee Sin between combatant champions",
+          "setting": "basalt forge bridge, obsidian ash",
+          "light": "ember glare",
+          "camera": "spiral perspective"
+        },
+        {
+          "id": "ogn-259-298",
+          "fullName": "Unforgiven",
+          "cardType": "Legend",
+          "domains": [
+            "Calm",
+            "Chaos"
+          ],
+          "subject": "Heroic champion Unforgiven crashing through with Calm/Chaos magic",
+          "setting": "obsidian hillside camp, crimson mist",
+          "light": "copper lanternlight",
+          "camera": "duel framing"
+        },
+        {
+          "id": "ogn-260-298",
+          "fullName": "Last Breath, Yasuo",
+          "cardType": "Spell",
+          "domains": [
+            "Calm",
+            "Chaos"
+          ],
+          "subject": "Vortex spirals from Last Breath, Yasuo between combatant champions",
+          "setting": "jagged canyon gateway, silver frost",
+          "light": "golden hour",
+          "camera": "silhouette framing"
+        },
+        {
+          "id": "ogn-261-298",
+          "fullName": "Radiant Dawn",
+          "cardType": "Legend",
+          "domains": [
+            "Calm",
+            "Order"
+          ],
+          "subject": "Heroic champion Radiant Dawn leaping forward with Calm/Order magic",
+          "setting": "ash-swept siege ramparts, silver drizzle",
+          "light": "amber hearthglow",
+          "camera": "centered tableau"
+        },
+        {
+          "id": "ogn-262-298",
+          "fullName": "Zenith Blade, Leona",
+          "cardType": "Spell",
+          "domains": [
+            "Calm",
+            "Order"
+          ],
+          "subject": "Runes ignite during Zenith Blade, Leona between combatant champions",
+          "setting": "red-stone colonnade, ocean spray",
+          "light": "misty dawnlight",
+          "camera": "diagonal composition"
+        },
+        {
+          "id": "ogn-263-298",
+          "fullName": "Swift Scout",
+          "cardType": "Legend",
+          "domains": [
+            "Mind",
+            "Chaos"
+          ],
+          "subject": "Heroic champion Swift Scout vaulting stonework with Mind/Chaos magic",
+          "setting": "misty blossom pagoda, incense wisps",
+          "light": "sapphire aurora",
+          "camera": "cliff-edge view"
+        },
+        {
+          "id": "ogn-264-298",
+          "fullName": "Guerilla Warfare, Teemo",
+          "cardType": "Spell",
+          "domains": [
+            "Mind",
+            "Chaos"
+          ],
+          "subject": "Rivals clash under Guerilla Warfare, Teemo between combatant champions",
+          "setting": "bamboo waterfall ravine, prism shards",
+          "light": "molten sidelight",
+          "camera": "panoramic vista"
+        },
+        {
+          "id": "ogn-265-298",
+          "fullName": "Herald of the Arcane",
+          "cardType": "Legend",
+          "domains": [
+            "Mind",
+            "Order"
+          ],
+          "subject": "Heroic champion Herald of the Arcane charging boldly with Mind/Order magic",
+          "setting": "mossy river stepping-stones, storm clouds",
+          "light": "bronze reflections",
+          "camera": "medium framing"
+        }
+      ]
+    },
+    {
+      "id": "sheet-22",
+      "file": "art/audition/gemini/sheet-22.png",
+      "cards": [
+        {
+          "id": "ogn-266-298",
+          "fullName": "Siphon Power, Viktor",
+          "cardType": "Spell",
+          "domains": [
+            "Mind",
+            "Order"
+          ],
+          "subject": "Energy surges through Siphon Power, Viktor between combatant champions",
+          "setting": "ancient willow clearing, firefly trails",
+          "light": "crimson backlight",
+          "camera": "horizon framing"
+        },
+        {
+          "id": "ogn-267-298",
+          "fullName": "Bounty Hunter",
+          "cardType": "Legend",
+          "domains": [
+            "Body",
+            "Chaos"
+          ],
+          "subject": "Heroic champion Bounty Hunter twisting mid-strike with Body/Chaos magic",
+          "setting": "jade monastery terrace, violet sparks",
+          "light": "cave bioluminescence",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-268-298",
+          "fullName": "Bullet Time, Miss Fortune",
+          "cardType": "Spell",
+          "domains": [
+            "Body",
+            "Chaos"
+          ],
+          "subject": "Bolts rain during Bullet Time, Miss Fortune between combatant champions",
+          "setting": "windswept tea ridge, golden rain",
+          "light": "cloudbreak glow",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-269-298",
+          "fullName": "The Boss",
+          "cardType": "Legend",
+          "domains": [
+            "Body",
+            "Order"
+          ],
+          "subject": "Heroic champion The Boss stalking silently with Body/Order magic",
+          "setting": "mountain shrine steps, emerald haze",
+          "light": "pale starlight",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-270-298",
+          "fullName": "Showstopper, Sett",
+          "cardType": "Spell",
+          "domains": [
+            "Body",
+            "Order"
+          ],
+          "subject": "Ambush strikes through Showstopper, Sett between combatant champions",
+          "setting": "blue-ice glacier crevasse, drifting embers",
+          "light": "teal lightning",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-275-298",
+          "fullName": "Altar to Unity",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Altar to Unity, ancient battleground landmark",
+          "setting": "snowy pine ridge, floating dust",
+          "light": "violet flare",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-276-298",
+          "fullName": "Aspirant's Climb",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Aspirant's Climb, ancient battleground landmark",
+          "setting": "frozen fjord longhouse, frost crystals",
+          "light": "rose twilight",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-277-298",
+          "fullName": "Back-Alley Bar",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Back-Alley Bar, ancient battleground landmark",
+          "setting": "aurora mountain peak, glowing spores",
+          "light": "cerulean bouncelight",
+          "camera": "monumental symmetry"
+        },
+        {
+          "id": "ogn-278-298",
+          "fullName": "Bandle Tree",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Bandle Tree, ancient battleground landmark",
+          "setting": "cracking winter ice-floe, valley fog",
+          "light": "turquoise glow",
+          "camera": "action three-quarter"
+        }
+      ]
+    },
+    {
+      "id": "sheet-23",
+      "file": "art/audition/gemini/sheet-23.png",
+      "cards": [
+        {
+          "id": "ogn-279-298",
+          "fullName": "Fortified Position",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Fortified Position, ancient battleground landmark",
+          "setting": "blizzard monolith pass, autumn leaves",
+          "light": "silver moonlight",
+          "camera": "tilted closeup"
+        },
+        {
+          "id": "ogn-280-298",
+          "fullName": "Grove of the God-Willow",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Grove of the God-Willow, ancient battleground landmark",
+          "setting": "barnacle timber docks, sea mist",
+          "light": "zenith sunshine",
+          "camera": "wide depth-shot"
+        },
+        {
+          "id": "ogn-281-298",
+          "fullName": "Hallowed Tomb",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Hallowed Tomb, ancient battleground landmark",
+          "setting": "stormy galleon quarterdeck, sunlit pollen",
+          "light": "ochre haze",
+          "camera": "spiral perspective"
+        },
+        {
+          "id": "ogn-282-298",
+          "fullName": "Monastery of Hirana",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Monastery of Hirana, ancient battleground landmark",
+          "setting": "cliffside harbor porch, glacial wind",
+          "light": "indigo eclipse",
+          "camera": "duel framing"
+        },
+        {
+          "id": "ogn-283-298",
+          "fullName": "Navori Fighting Pit",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Navori Fighting Pit, ancient battleground landmark",
+          "setting": "coral shipwreck cove, thunder sparks",
+          "light": "sunrise rimlight",
+          "camera": "silhouette framing"
+        },
+        {
+          "id": "ogn-284-298",
+          "fullName": "Obelisk of Power",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Obelisk of Power, ancient battleground landmark",
+          "setting": "seaside shanty pier, swirling petals",
+          "light": "canopy sunbeams",
+          "camera": "centered tableau"
+        },
+        {
+          "id": "ogn-285-298",
+          "fullName": "Reaver's Row",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Reaver's Row, ancient battleground landmark",
+          "setting": "sea-stack lighthouse cliff, cyan sparks",
+          "light": "ember glare",
+          "camera": "diagonal composition"
+        },
+        {
+          "id": "ogn-286-298",
+          "fullName": "Reckoner's Arena",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Reckoner's Arena, ancient battleground landmark",
+          "setting": "white marble courtyard, desert haze",
+          "light": "copper lanternlight",
+          "camera": "cliff-edge view"
+        },
+        {
+          "id": "ogn-288-298",
+          "fullName": "Startipped Peak",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Startipped Peak, ancient battleground landmark",
+          "setting": "golden wheatfield road, windblown sand",
+          "light": "golden hour",
+          "camera": "panoramic vista"
+        }
+      ]
+    },
+    {
+      "id": "sheet-24",
+      "file": "art/audition/gemini/sheet-24.png",
+      "cards": [
+        {
+          "id": "ogn-289-298",
+          "fullName": "Targon's Peak",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Targon's Peak, ancient battleground landmark",
+          "setting": "alabaster cathedral nave, starlight motes",
+          "light": "amber hearthglow",
+          "camera": "medium framing"
+        },
+        {
+          "id": "ogn-290-298",
+          "fullName": "The Arena's Greatest",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of The Arena's Greatest, ancient battleground landmark",
+          "setting": "highland watchtower parapet, chem-steam",
+          "light": "misty dawnlight",
+          "camera": "horizon framing"
+        },
+        {
+          "id": "ogn-291-298",
+          "fullName": "The Candlelit Sanctum",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of The Candlelit Sanctum, ancient battleground landmark",
+          "setting": "starlit summit ledge, freezing sleet",
+          "light": "sapphire aurora",
+          "camera": "aerial vantage"
+        },
+        {
+          "id": "ogn-292-298",
+          "fullName": "The Dreaming Tree",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of The Dreaming Tree, ancient battleground landmark",
+          "setting": "celestial temple steps, obsidian ash",
+          "light": "molten sidelight",
+          "camera": "charging foreshortening"
+        },
+        {
+          "id": "ogn-293-298",
+          "fullName": "The Grand Plaza",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of The Grand Plaza, ancient battleground landmark",
+          "setting": "bioluminescent mushroom grove, crimson mist",
+          "light": "bronze reflections",
+          "camera": "dramatic profile"
+        },
+        {
+          "id": "ogn-294-298",
+          "fullName": "Trifarian War Camp",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Trifarian War Camp, ancient battleground landmark",
+          "setting": "teal-misted coastal crypt, silver frost",
+          "light": "crimson backlight",
+          "camera": "upward shot"
+        },
+        {
+          "id": "ogn-295-298",
+          "fullName": "Vilemaw's Lair",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Vilemaw's Lair, ancient battleground landmark",
+          "setting": "withered abbey cemetery, silver drizzle",
+          "light": "cave bioluminescence",
+          "camera": "rooftop vantage"
+        },
+        {
+          "id": "ogn-296-298",
+          "fullName": "Void Gate",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Void Gate, ancient battleground landmark",
+          "setting": "sunken mausoleum pier, ocean spray",
+          "light": "cloudbreak glow",
+          "camera": "low-angle perspective"
+        },
+        {
+          "id": "ogn-297-298",
+          "fullName": "Windswept Hillock",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Windswept Hillock, ancient battleground landmark",
+          "setting": "fog-choked spectral marsh, incense wisps",
+          "light": "pale starlight",
+          "camera": "monumental symmetry"
+        }
+      ]
+    },
+    {
+      "id": "sheet-25",
+      "file": "art/audition/gemini/sheet-25.png",
+      "cards": [
+        {
+          "id": "ogn-298-298",
+          "fullName": "Zaun Warrens",
+          "cardType": "Battlefield",
+          "domains": [],
+          "subject": "Grand uninhabited landscape of Zaun Warrens, ancient battleground landmark",
+          "setting": "sun-bleached desert colonnade, prism shards",
+          "light": "teal lightning",
+          "camera": "action three-quarter"
+        },
+        {
+          "id": "tok-recruit",
+          "fullName": "Recruit",
+          "cardType": "Unit",
+          "domains": [],
+          "subject": "Squad of armored warriors (Recruit) parrying sparks together",
+          "setting": "golden dune oasis, storm clouds",
+          "light": "violet flare",
+          "camera": "tilted closeup"
+        },
+        {
+          "id": "tok-sprite",
+          "fullName": "Sprite",
+          "cardType": "Unit",
+          "domains": [],
+          "subject": "Sprite (Fae warrior) gliding swiftly",
+          "setting": "crystal desert vault, firefly trails",
+          "light": "rose twilight",
+          "camera": "wide depth-shot"
+        }
+      ]
+    }
+  ]
+}

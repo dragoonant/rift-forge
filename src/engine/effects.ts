@@ -15,6 +15,7 @@ import {
   queryUnitMight,
   unitImmuneToDamage,
   unitsAt,
+  validUnitDeployLocations,
 } from './query.ts';
 import { executePayment, solvePayment } from './resources.ts';
 import { allocUid, shuffleInPlace } from './rng.ts';
@@ -499,8 +500,8 @@ export function killUnit(
     });
   }
 
-  // Solari Shrine (`ogn-072-298`): When opponent kills a stunned enemy unit, exhaust to draw 1
-  if (wasStunned) {
+  // Solari Shrine (`ogn-072-298`): When opponent kills a stunned enemy unit, exhaust to draw 1 (Core Rules 412.1)
+  if (wasStunned && opts?.sourceSeat === oppSeat) {
     const opp = state.players[oppSeat];
     const shrine = opp.gear.find((g) => g.cardId === 'ogn-072-298' && !g.exhausted);
     if (shrine) {
@@ -568,11 +569,29 @@ export function bounceUnit(state: GameState, unit: BoardUnit, sourceSeat: Seat, 
   return true;
 }
 
+function triggerJinxRebelOnDiscard(state: GameState, seat: Seat): void {
+  // Jinx, Rebel (`ogn-202a-298`): When you discard one or more cards, ready me and give me +1 Might this turn
+  for (const u of state.units) {
+    if (u.controller === seat && u.cardId === 'ogn-202a-298') {
+      readyUnit(state, u, u.cardId);
+      u.tempMightTurn += 1;
+      logEvent(state, seat, 'STAT_MOD', `Jinx, Rebel readied and gained +1 Might this turn.`, {
+        sourceCardId: u.cardId,
+        targetCardId: u.cardId,
+        targetUid: u.uid,
+        targetLocation: u.location,
+        amount: 1,
+      });
+    }
+  }
+}
+
 export function discardCardFromHand(
   state: GameState,
   seat: Seat,
   cardUid: string,
-  sourceCardId?: string
+  sourceCardId?: string,
+  opts?: { suppressBatchTrigger?: boolean }
 ): CardInstance | null {
   const player = state.players[seat];
   const idx = player.hand.findIndex((c) => c.uid === cardUid);
@@ -590,19 +609,8 @@ export function discardCardFromHand(
   if (card.cardId === 'ogn-182-298') {
     drawCards(state, seat, 1, 'ogn-182-298');
   }
-  // Jinx, Rebel (`ogn-202a-298`): When you discard, ready me and give me +1 Might this turn
-  for (const u of state.units) {
-    if (u.controller === seat && u.cardId === 'ogn-202a-298') {
-      readyUnit(state, u, u.cardId);
-      u.tempMightTurn += 1;
-      logEvent(state, seat, 'STAT_MOD', `Jinx, Rebel readied and gained +1 Might this turn.`, {
-        sourceCardId: u.cardId,
-        targetCardId: u.cardId,
-        targetUid: u.uid,
-        targetLocation: u.location,
-        amount: 1,
-      });
-    }
+  if (!opts?.suppressBatchTrigger) {
+    triggerJinxRebelOnDiscard(state, seat);
   }
   // Flame Chompers (`ogn-006-298`): When you discard me, may pay [C] (1 Fury Power) to play me
   if (card.cardId === 'ogn-006-298') {
@@ -615,6 +623,15 @@ export function discardCardFromHand(
     });
   }
   return card;
+}
+
+function discardMultipleFromHand(state: GameState, seat: Seat, cardUids: string[], sourceCardId?: string): number {
+  let count = 0;
+  for (const uid of cardUids) {
+    if (discardCardFromHand(state, seat, uid, sourceCardId, { suppressBatchTrigger: true })) count++;
+  }
+  if (count > 0) triggerJinxRebelOnDiscard(state, seat);
+  return count;
 }
 
 export function playToken(
@@ -766,7 +783,8 @@ export function moveUnits(
 
   // Volibear, Imposing (`ogn-158a-298`): When an opponent moves to a battlefield other than mine, draw 1
   if (destBfIdx !== null) {
-    const opp = opponentOf(opts.movingSeat);
+    const movingController = units[0].controller;
+    const opp = opponentOf(movingController);
     for (const v of state.units) {
       if (v.controller === opp && v.cardId === 'ogn-158a-298' && v.location !== destination) {
         drawCards(state, opp, 1, v.cardId);
@@ -774,7 +792,6 @@ export function moveUnits(
     }
     // Contested status (Core Rules 452)
     const bf = state.battlefields[destBfIdx];
-    const movingController = units[0].controller;
     if (bf.controller !== movingController && bf.contestedBy === null) {
       bf.contestedBy = movingController;
     }
@@ -843,8 +860,7 @@ export function filterTargetableUnits(
   let pool = units;
   if (fromHiddenBf !== undefined) {
     const loc = bfLoc(fromHiddenBf);
-    const atBf = pool.filter((u) => u.location === loc);
-    if (atBf.length > 0) pool = atBf;
+    pool = pool.filter((u) => u.location === loc);
   }
   return pool.filter((u) => {
     if (u.controller === castingSeat) return true;
@@ -886,7 +902,7 @@ function checkDreamingTree(state: GameState, seat: Seat, targetUnit: BoardUnit):
 export function triggerOnPlayUnit(
   state: GameState,
   unit: BoardUnit,
-  opts: { extraPaid?: boolean; fromHiddenBf?: 0 | 1 }
+  opts: { extraPaid?: boolean; fromHiddenBf?: 0 | 1; wasLegionActive?: boolean }
 ): void {
   const seat = unit.controller;
   const player = state.players[seat];
@@ -918,7 +934,7 @@ export function triggerOnPlayUnit(
 
   // Card-specific "When you play me" triggers
   const id = unit.cardId;
-  const legion = isLegionActive(state, seat);
+  const legion = opts.wasLegionActive ?? isLegionActive(state, seat);
 
   switch (id) {
     case 'ogn-003-298': // Chemtech Enforcer: discard 1
@@ -1636,11 +1652,10 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: 'Stacked Deck — Choose 1 card to add to hand (rest recycled)', min: 1, max: 1, options: top.map((c) => ({ id: c.uid, label: CARDS[c.cardId]?.fullName ?? 'Card', cardId: c.cardId, uid: c.uid, zone: 'deck' })), resume: { op: 'stacked_deck', topUids: top.map((c) => c.uid), sourceCardId: item.sourceCardId } });
       return;
     }
-    case 'ogn-206-298': { // Back to Back: Give two friendly units +2 Might each this turn
+    case 'ogn-206-298': { // Back to Back: Give two friendly units +2 Might each this turn (strictly requires 2)
       const pool = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === seat), fromBf);
-      if (pool.length === 0) return;
-      const cnt = Math.min(2, pool.length);
-      requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: `Back to Back — Choose ${cnt} friendly unit${cnt > 1 ? 's' : ''} to gain +2 Might this turn`, min: cnt, max: cnt, options: unitOptions(state, pool), resume: { op: 'mod_might_multi', amount: 2, sourceCardId: item.sourceCardId, isSpell } });
+      if (pool.length < 2) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: 'Back to Back — Choose 2 friendly units to gain +2 Might this turn', min: 2, max: 2, options: unitOptions(state, pool), resume: { op: 'mod_might_multi', amount: 2, sourceCardId: item.sourceCardId, isSpell } });
       return;
     }
     case 'ogn-207-298': { // Call to Glory: Give a unit +3 Might this turn
@@ -1671,7 +1686,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       const validBfs = ([0, 1] as const).filter((idx) => {
         if (fromBf !== undefined && fromBf !== idx) return false;
         const loc = bfLoc(idx);
-        return unitsAt(state, loc, seat).length > 0 && unitsAt(state, loc, opp).length > 0;
+        return unitsAt(state, loc, seat).length > 0 && filterTargetableUnits(state, seat, unitsAt(state, loc, opp)).length > 0;
       });
       if (validBfs.length === 0) return;
       const myPool = validBfs.flatMap((idx) => unitsAt(state, bfLoc(idx), seat));
@@ -1714,15 +1729,22 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'ogn-254-298': { // Noxian Guillotine (Darius): Choose unit; Legion -> kill now, else kill next time damaged this turn
       const pool = filterTargetableUnits(state, seat, state.units, fromBf);
       if (pool.length === 0) return;
-      const legion = isLegionActive(state, seat);
+      const legion = item.wasLegionActive ?? isLegionActive(state, seat);
       requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: legion ? 'Noxian Guillotine (Legion!) — Choose a unit to kill immediately' : 'Noxian Guillotine — Choose a unit (dies next time it takes damage this turn)', min: 1, max: 1, options: unitOptions(state, pool), resume: { op: 'guillotine', legion, sourceCardId: item.sourceCardId } });
       return;
     }
-    case 'ogn-256-298': { // Fox-Fire (Ahri): Kill any number of units at a battlefield with total Might <= 4
-      const bfs = fromBf !== undefined ? [state.battlefields[fromBf]] : state.battlefields;
-      const eligible = bfs.flatMap((bf) => unitsAt(state, bfLoc(bf.index))).filter((u) => queryUnitMight(state, u) <= 4);
-      if (eligible.length === 0) return;
-      requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: 'Fox-Fire — Choose Battlefield unit(s) with total Might ≤ 4 to kill', min: 1, max: eligible.length, options: unitOptions(state, eligible), resume: { op: 'fox_fire', sourceCardId: item.sourceCardId } });
+    case 'ogn-256-298': { // Fox-Fire (Ahri): Kill any number of units at ONE battlefield with total Might <= 4
+      const bfsWithEligible = (fromBf !== undefined ? [state.battlefields[fromBf]] : state.battlefields).filter((bf) =>
+        filterTargetableUnits(state, seat, unitsAt(state, bfLoc(bf.index))).some((u) => queryUnitMight(state, u) <= 4)
+      );
+      if (bfsWithEligible.length === 0) return;
+      if (bfsWithEligible.length === 1) {
+        const bf = bfsWithEligible[0];
+        const eligible = filterTargetableUnits(state, seat, unitsAt(state, bfLoc(bf.index))).filter((u) => queryUnitMight(state, u) <= 4);
+        requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: `Fox-Fire — Choose unit(s) at ${CARDS[bf.cardId].fullName} with total Might ≤ 4 to kill`, min: 1, max: eligible.length, options: unitOptions(state, eligible), resume: { op: 'fox_fire', sourceCardId: item.sourceCardId } });
+        return;
+      }
+      requestChoice(state, { kind: 'choose_mode', seat, sourceCardId: item.sourceCardId, prompt: 'Fox-Fire (1/2) — Choose a Battlefield', min: 1, max: 1, options: bfsWithEligible.map((bf) => ({ id: `bf-${bf.index}`, label: `${CARDS[bf.cardId].fullName} (Battlefield ${bf.index === 0 ? 'I' : 'II'})`, cardId: bf.cardId, location: bfLoc(bf.index), zone: 'battlefield' })), resume: { op: 'fox_fire_bf', sourceCardId: item.sourceCardId } });
       return;
     }
     case 'ogn-258-298': { // Dragon's Rage (Lee Sin): Move an enemy unit; choose another enemy at destination to fight each other
@@ -1798,8 +1820,17 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'ogn-263-298', prompt: 'Swift Scout — Choose a Teemo unit to return to hand', min: 1, max: 1, options: opts, resume: { op: 'teemo_bounce', sourceCardId: 'ogn-263-298' } });
       return;
     }
-    case 'act-ogn-265-298': { // Herald of the Arcane (Viktor Legend): Play a 1M Recruit token
-      playToken(state, seat, 'tok-recruit', baseOf(seat), false, 'ogn-265-298');
+    case 'trig-viktor-innovator-recruit': { // Viktor, Innovator: strictly in your base
+      playToken(state, seat, 'tok-recruit', baseOf(seat), false, 'ogn-117-298');
+      return;
+    }
+    case 'act-ogn-265-298': { // Herald of the Arcane (Viktor Legend): Play a 1M Recruit token (any valid deploy loc!)
+      const locs = validUnitDeployLocations(state, seat, 'tok-recruit');
+      if (locs.length <= 1) {
+        playToken(state, seat, 'tok-recruit', locs[0] ?? baseOf(seat), false, 'ogn-265-298');
+        return;
+      }
+      requestChoice(state, { kind: 'choose_mode', seat, sourceCardId: 'ogn-265-298', prompt: 'Herald of the Arcane — Choose where to deploy 1 Might Recruit token', min: 1, max: 1, options: locs.map((l) => ({ id: l, label: locLabel(l), location: l, zone: 'battlefield' })), resume: { op: 'spawn_recruit', sourceCardId: 'ogn-265-298' } });
       return;
     }
     case 'act-ogn-267-298': { // Bounty Hunter (Miss Fortune Legend): Give a unit Ganking this turn
@@ -1843,12 +1874,15 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       return;
     }
     case 'act-ogn-212-298': { // Forge of the Future: Kill this -> Recycle up to 4 cards from trashes
-      const recycled = player.trash.splice(0, Math.min(4, player.trash.length));
-      if (recycled.length > 0) {
-        shuffleInPlace(state, recycled);
-        player.mainDeck.push(...recycled);
-        logEvent(state, seat, 'RECYCLE', `Forge of the Future recycled ${recycled.length} cards to Main Deck.`, { sourceCardId: 'ogn-212-298', amount: recycled.length });
+      const opts: ChoiceOption[] = [];
+      for (const c of player.trash) {
+        opts.push({ id: `0:${seat}:${c.uid}`, label: `${CARDS[c.cardId]?.fullName ?? 'Card'} (Your Trash)`, cardId: c.cardId, uid: c.uid, zone: 'trash', seat });
       }
+      for (const c of state.players[opp].trash) {
+        opts.push({ id: `1:${opp}:${c.uid}`, label: `${CARDS[c.cardId]?.fullName ?? 'Card'} (Opponent Trash)`, cardId: c.cardId, uid: c.uid, zone: 'trash', seat: opp });
+      }
+      if (opts.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'ogn-212-298', prompt: 'Forge of the Future — Choose up to 4 cards from Trashes to recycle', min: 0, max: Math.min(4, opts.length), options: opts, resume: { op: 'forge_recycle', sourceCardId: 'ogn-212-298' } });
       return;
     }
     case 'act-ogn-036-298': { // Vi, Destructive: Recycle 1 from trash -> +1 Might this turn
@@ -1975,7 +2009,17 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'play-tideturner': {
       const self = getUnit(state, item.sourceUid);
       if (!self) return;
-      const allies = state.units.filter((u) => u.controller === seat && u.location !== self.location);
+      const selfBfIdx = locToBfIndex(self.location);
+      const selfAtVilemaw = selfBfIdx !== null && state.battlefields[selfBfIdx].cardId === 'ogn-295-298';
+      const allies = state.units.filter((u) => {
+        if (u.controller !== seat || u.location === self.location) return false;
+        const allyBfIdx = locToBfIndex(u.location);
+        const allyAtVilemaw = allyBfIdx !== null && state.battlefields[allyBfIdx].cardId === 'ogn-295-298';
+        // Vilemaw's Lair prevents moving from here to base
+        if (selfAtVilemaw && u.location === baseOf(seat)) return false;
+        if (allyAtVilemaw && self.location === baseOf(seat)) return false;
+        return true;
+      });
       if (allies.length === 0) return;
       requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: 'Tideturner — Optionally swap locations with a friendly unit elsewhere', min: 0, max: 1, options: unitOptions(state, allies), resume: { op: 'tideturner_swap', selfUid: self.uid, sourceCardId: item.sourceCardId } });
       return;
@@ -2002,9 +2046,27 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       return;
     }
     case 'trig-mf-captain-ready': {
-      const exUnits = state.units.filter((u) => u.controller === seat && u.exhausted && u.uid !== item.sourceUid);
-      if (exUnits.length === 0) return;
-      requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: 'Miss Fortune, Captain — Optionally ready another exhausted friendly unit', min: 0, max: 1, options: unitOptions(state, exUnits), resume: { op: 'ready_unit', sourceCardId: item.sourceCardId } });
+      const opts: ChoiceOption[] = [];
+      for (const u of state.units) {
+        if (u.controller === seat && u.exhausted && u.uid !== item.sourceUid) {
+          opts.push({ id: `u:${u.uid}`, label: `${CARDS[u.cardId].fullName} (Unit • ${locLabel(u.location)})`, cardId: u.cardId, uid: u.uid, location: u.location, zone: 'board', seat });
+        }
+      }
+      for (const r of player.runes) {
+        if (r.exhausted) {
+          opts.push({ id: `r:${r.uid}`, label: `${CARDS[r.cardId].fullName} (Exhausted Rune)`, cardId: r.cardId, uid: r.uid, zone: 'rune', seat });
+        }
+      }
+      for (const g of player.gear) {
+        if (g.exhausted) {
+          opts.push({ id: `g:${g.uid}`, label: `${CARDS[g.cardId].fullName} (Exhausted Gear)`, cardId: g.cardId, uid: g.uid, zone: 'gear', seat });
+        }
+      }
+      if (player.legendExhausted) {
+        opts.push({ id: 'legend', label: `${CARDS[player.legendCardId].fullName} (Exhausted Legend)`, cardId: player.legendCardId, zone: 'board', seat });
+      }
+      if (opts.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: 'Miss Fortune, Captain — Optionally ready another exhausted card (Unit, Rune, Gear, or Legend)', min: 0, max: 1, options: opts, resume: { op: 'ready_anything', sourceCardId: item.sourceCardId } });
       return;
     }
     case 'trig-flame-chompers': {
@@ -2085,7 +2147,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'trig-kaisa-evo': {
       const spells = player.trash.filter((c) => {
         const d = CARDS[c.cardId];
-        return d.cardType === 'Spell' && d.energy < player.points && solvePayment(state, seat, 0, d.power, d.domains[0] ?? 'Any', { isSpell: true }) !== null;
+        return d.cardType === 'Spell' && d.energy < player.points && solvePayment(state, seat, 0, d.power, d.domains[0] ?? 'Any', { isSpell: true, powerDomainsAllowed: d.domains.length > 0 ? d.domains : undefined }) !== null;
       });
       if (spells.length === 0) return;
       requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'ogn-112a-298', prompt: "Kai'Sa, Evolutionary — Optionally play a Spell from Trash (ignoring Energy cost), then recycle it", min: 0, max: 1, options: spells.map((c) => ({ id: c.uid, label: CARDS[c.cardId].fullName, cardId: c.cardId, uid: c.uid, zone: 'trash' })), resume: { op: 'kaisa_evo_cast' } });
@@ -2095,10 +2157,16 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     // ==================== ATTACK / DEFEND TRIGGERS ====================
     case 'atk-volibear-5': {
       const loc = bfLoc(item.targetBattlefield ?? 0);
-      const foes = unitsAt(state, loc, opp);
+      const foes = filterTargetableUnits(state, seat, unitsAt(state, loc, opp));
       if (foes.length === 0) return;
-      // Distribute 5 damage smartly / let player pick target for 5 damage split
-      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'ogn-041-298', prompt: 'Volibear, Furious — Choose enemy unit(s) here to receive 5 lightning damage', min: 1, max: 1, options: unitOptions(state, foes), resume: { op: 'dmg_unit', amount: 5, bonusDmg: 0, sourceCardId: 'ogn-041-298' } });
+      if (foes.length === 1) {
+        const f = foes[0];
+        payDeflectIfNeeded(state, seat, f);
+        const res = dealDamageToUnit(state, f, 5, { sourceSeat: seat, sourceCardId: 'ogn-041-298' });
+        if (res.lethal) killUnit(state, f, { sourceSeat: seat, sourceCardId: 'ogn-041-298' });
+        return;
+      }
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'ogn-041-298', prompt: 'Volibear, Furious — Assign 1 of 5 split lightning damage to an enemy unit here', min: 1, max: 1, options: unitOptions(state, foes), resume: { op: 'split_dmg_bf', remaining: 5, loc, sourceCardId: 'ogn-041-298' } });
       return;
     }
     case 'atk-yasuo-strike': {
@@ -2381,6 +2449,7 @@ export function resumePendingChoice(
     case 'debuff_might': {
       const u = getUnit(state, selectedIds[0]);
       if (u) {
+        if (isSpell) checkDreamingTree(state, seat, u);
         payDeflectIfNeeded(state, seat, u);
         const cur = queryUnitMight(state, u);
         const drop = Math.max(0, Math.min(Number(r.amount || 0), cur - 1));
@@ -2394,9 +2463,14 @@ export function resumePendingChoice(
       playToken(state, seat, 'tok-sprite', selectedIds[0] as LocationId, true, srcId);
       return;
     }
+    case 'spawn_recruit': {
+      playToken(state, seat, 'tok-recruit', selectedIds[0] as LocationId, false, srcId);
+      return;
+    }
     case 'retreat_unit': {
       const u = getUnit(state, selectedIds[0]);
       if (u) {
+        checkDreamingTree(state, seat, u);
         const owner = u.owner;
         bounceUnit(state, u, seat, srcId);
         channelRunes(state, owner, 1, true, srcId);
@@ -2436,6 +2510,7 @@ export function resumePendingChoice(
     case 'move_to_base': {
       const u = getUnit(state, selectedIds[0]);
       if (u) {
+        if (CARDS[srcId]?.cardType === 'Spell') checkDreamingTree(state, seat, u);
         payDeflectIfNeeded(state, seat, u);
         moveUnits(state, [u], baseOf(u.controller), { exhaust: false, sourceCardId: srcId, movingSeat: seat });
       }
@@ -2444,6 +2519,7 @@ export function resumePendingChoice(
     case 'bounce_unit': {
       const u = getUnit(state, selectedIds[0]);
       if (u) {
+        if (CARDS[srcId]?.cardType === 'Spell') checkDreamingTree(state, seat, u);
         payDeflectIfNeeded(state, seat, u);
         bounceUnit(state, u, seat, srcId);
       }
@@ -2452,6 +2528,7 @@ export function resumePendingChoice(
     case 'move_pick_dest': {
       const u = getUnit(state, selectedIds[0]);
       if (!u) return;
+      if (CARDS[srcId]?.cardType === 'Spell') checkDreamingTree(state, seat, u);
       payDeflectIfNeeded(state, seat, u);
       const ownerBase = baseOf(u.controller);
       const locs: LocationId[] = (['bf-0', 'bf-1', ownerBase] as LocationId[]).filter((l) => {
@@ -2504,6 +2581,7 @@ export function resumePendingChoice(
     case 'kill_unit_final': {
       const u = getUnit(state, selectedIds[0]);
       if (u) {
+        if (r.bySpell) checkDreamingTree(state, seat, u);
         payDeflectIfNeeded(state, seat, u);
         killUnit(state, u, { sourceSeat: seat, sourceCardId: srcId, bySpell: Boolean(r.bySpell) });
       }
@@ -2512,6 +2590,7 @@ export function resumePendingChoice(
     case 'hidden_blade': {
       const u = getUnit(state, selectedIds[0]);
       if (u) {
+        checkDreamingTree(state, seat, u);
         const victimSeat = u.controller;
         payDeflectIfNeeded(state, seat, u);
         if (killUnit(state, u, { sourceSeat: seat, sourceCardId: srcId, bySpell: true })) {
@@ -2523,6 +2602,7 @@ export function resumePendingChoice(
     case 'facebreaker_foe': {
       const ally = getUnit(state, selectedIds[0]);
       if (!ally) return;
+      checkDreamingTree(state, seat, ally);
       stunUnit(state, ally, seat, srcId);
       const foes = filterTargetableUnits(state, seat, unitsAt(state, ally.location, opp));
       if (foes.length === 0) return;
@@ -2549,6 +2629,7 @@ export function resumePendingChoice(
     case 'guillotine': {
       const u = getUnit(state, selectedIds[0]);
       if (!u) return;
+      checkDreamingTree(state, seat, u);
       payDeflectIfNeeded(state, seat, u);
       if (r.legion) {
         killUnit(state, u, { sourceSeat: seat, sourceCardId: srcId, bySpell: true });
@@ -2556,6 +2637,13 @@ export function resumePendingChoice(
         u.killOnDamageThisTurn = true;
         logEvent(state, seat, 'TRIGGER_FIRE', `Noxian Guillotine marked ${CARDS[u.cardId].fullName} — dies if damaged this turn!`, { sourceCardId: srcId, targetCardId: u.cardId, targetUid: u.uid });
       }
+      return;
+    }
+    case 'fox_fire_bf': {
+      const loc = selectedIds[0] as LocationId;
+      const eligible = filterTargetableUnits(state, seat, unitsAt(state, loc)).filter((u) => queryUnitMight(state, u) <= 4);
+      if (eligible.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: srcId, prompt: `Fox-Fire (2/2) — Choose unit(s) at ${locLabel(loc)} with total Might ≤ 4 to kill`, min: 1, max: eligible.length, options: unitOptions(state, eligible), resume: { op: 'fox_fire', sourceCardId: srcId } });
       return;
     }
     case 'fox_fire': {
@@ -2571,6 +2659,7 @@ export function resumePendingChoice(
         }
       }
       for (const u of toKill) {
+        checkDreamingTree(state, seat, u);
         payDeflectIfNeeded(state, seat, u);
         killUnit(state, u, { sourceSeat: seat, sourceCardId: srcId, bySpell: true });
       }
@@ -2580,7 +2669,11 @@ export function resumePendingChoice(
       const foe = getUnit(state, selectedIds[0]);
       if (!foe) return;
       payDeflectIfNeeded(state, seat, foe);
-      const locs = (['bf-0', 'bf-1', baseOf(foe.controller)] as LocationId[]).filter((l) => l !== foe.location);
+      const foeBase = baseOf(foe.controller);
+      const foeBf = locToBfIndex(foe.location);
+      const atVilemaw = foeBf !== null && state.battlefields[foeBf].cardId === 'ogn-295-298';
+      const locs = (['bf-0', 'bf-1', foeBase] as LocationId[]).filter((l) => l !== foe.location && !(atVilemaw && l === foeBase));
+      if (locs.length === 0) return;
       requestChoice(state, { kind: 'choose_mode', seat, sourceCardId: srcId, prompt: `Dragon's Rage — Choose destination to kick ${CARDS[foe.cardId].fullName}`, min: 1, max: 1, options: locs.map((l) => ({ id: l, label: locLabel(l), location: l, zone: 'battlefield' })), resume: { op: 'dragons_rage_clash', foeUid: foe.uid, sourceCardId: srcId } });
       return;
     }
@@ -2589,7 +2682,7 @@ export function resumePendingChoice(
       if (!foe) return;
       const dest = selectedIds[0] as LocationId;
       moveUnits(state, [foe], dest, { exhaust: false, sourceCardId: srcId, movingSeat: seat });
-      const others = unitsAt(state, dest, opp).filter((u) => u.uid !== foe.uid);
+      const others = filterTargetableUnits(state, seat, unitsAt(state, dest, opp).filter((u) => u.uid !== foe.uid));
       if (others.length === 0) return;
       requestChoice(state, { kind: 'select_target', seat, sourceCardId: srcId, prompt: "Dragon's Rage — Choose another enemy unit there to collide with", min: 1, max: 1, options: unitOptions(state, others), resume: { op: 'fight_pair', allyUid: foe.uid, sourceCardId: srcId, isSpell: true } });
       return;
@@ -2597,6 +2690,7 @@ export function resumePendingChoice(
     case 'last_breath_foe': {
       const ally = getUnit(state, selectedIds[0]);
       if (!ally) return;
+      checkDreamingTree(state, seat, ally);
       readyUnit(state, ally, srcId);
       const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && isBattlefieldLoc(u.location)));
       if (foes.length === 0) return;
@@ -2669,6 +2763,8 @@ export function resumePendingChoice(
       if (!u) return;
       const myBase = baseOf(seat);
       if (u.location !== myBase) {
+        const curBf = locToBfIndex(u.location);
+        if (curBf !== null && state.battlefields[curBf].cardId === 'ogn-295-298') return;
         moveUnits(state, [u], myBase, { exhaust: false, sourceCardId: srcId, movingSeat: seat });
         return;
       }
@@ -2705,12 +2801,80 @@ export function resumePendingChoice(
       return;
     }
     case 'discard_cards': {
-      for (const uid of selectedIds) discardCardFromHand(state, seat, uid, srcId);
+      discardMultipleFromHand(state, seat, selectedIds, srcId);
       return;
     }
     case 'discard_then_draw': {
-      for (const uid of selectedIds) discardCardFromHand(state, seat, uid, srcId);
+      discardMultipleFromHand(state, seat, selectedIds, srcId);
       drawCards(state, seat, Number(r.drawCount || 1), srcId);
+      return;
+    }
+    case 'ready_anything': {
+      const pick = selectedIds[0];
+      if (!pick) return;
+      if (pick === 'legend') {
+        player.legendExhausted = false;
+        logEvent(state, seat, 'UNIT_READY', `${CARDS[player.legendCardId].fullName} was readied!`, { sourceCardId: srcId });
+      } else if (pick.startsWith('u:')) {
+        const u = getUnit(state, pick.slice(2));
+        if (u) readyUnit(state, u, srcId);
+      } else if (pick.startsWith('r:')) {
+        const rune = player.runes.find((x) => x.uid === pick.slice(2));
+        if (rune) {
+          rune.exhausted = false;
+          logEvent(state, seat, 'UNIT_READY', `${CARDS[rune.cardId].fullName} was readied!`, { sourceCardId: srcId });
+        }
+      } else if (pick.startsWith('g:')) {
+        const gear = player.gear.find((x) => x.uid === pick.slice(2));
+        if (gear) {
+          gear.exhausted = false;
+          logEvent(state, seat, 'UNIT_READY', `${CARDS[gear.cardId].fullName} was readied!`, { sourceCardId: srcId });
+        }
+      }
+      return;
+    }
+    case 'forge_recycle': {
+      const recBySeat: Record<Seat, CardInstance[]> = { 0: [], 1: [] };
+      for (const token of selectedIds) {
+        const parts = token.split(':');
+        const ownerSeat = Number(parts[1]) as Seat;
+        const uid = parts.slice(2).join(':');
+        const p = state.players[ownerSeat];
+        const idx = p.trash.findIndex((c) => c.uid === uid);
+        if (idx >= 0) recBySeat[ownerSeat].push(p.trash.splice(idx, 1)[0]);
+      }
+      let total = 0;
+      for (const s of [0, 1] as Seat[]) {
+        if (recBySeat[s].length > 0) {
+          shuffleInPlace(state, recBySeat[s]);
+          state.players[s].mainDeck.push(...recBySeat[s]);
+          total += recBySeat[s].length;
+        }
+      }
+      if (total > 0) {
+        logEvent(state, seat, 'RECYCLE', `Forge of the Future recycled ${total} card${total > 1 ? 's' : ''} from Trashes.`, { sourceCardId: srcId, amount: total });
+      }
+      return;
+    }
+    case 'split_dmg_bf': {
+      const u = getUnit(state, selectedIds[0]);
+      const loc = r.loc as LocationId;
+      const rem = Number(r.remaining || 1);
+      if (u) {
+        payDeflectIfNeeded(state, seat, u);
+        const res = dealDamageToUnit(state, u, 1, { sourceSeat: seat, sourceCardId: srcId });
+        if (res.lethal) killUnit(state, u, { sourceSeat: seat, sourceCardId: srcId });
+      }
+      if (rem > 1) {
+        const nextFoes = filterTargetableUnits(state, seat, unitsAt(state, loc, opp));
+        if (nextFoes.length === 1) {
+          const f = nextFoes[0];
+          const res = dealDamageToUnit(state, f, rem - 1, { sourceSeat: seat, sourceCardId: srcId });
+          if (res.lethal) killUnit(state, f, { sourceSeat: seat, sourceCardId: srcId });
+        } else if (nextFoes.length > 1) {
+          requestChoice(state, { kind: 'select_target', seat, sourceCardId: srcId, prompt: `Volibear, Furious — Assign 1 of ${rem - 1} remaining lightning damage`, min: 1, max: 1, options: unitOptions(state, nextFoes), resume: { op: 'split_dmg_bf', remaining: rem - 1, loc, sourceCardId: srcId } });
+        }
+      }
       return;
     }
     case 'wildclaw_spend': {
@@ -2728,11 +2892,8 @@ export function resumePendingChoice(
       if (ally && self) {
         const locA = self.location;
         const locB = ally.location;
-        self.location = locB;
-        ally.location = locA;
-        self.movedThisTurn += 1;
-        ally.movedThisTurn += 1;
-        logEvent(state, seat, 'UNIT_MOVE', `Tideturner swapped locations with ${CARDS[ally.cardId].fullName}!`, { sourceCardId: srcId, targetUid: ally.uid });
+        moveUnits(state, [self], locB, { exhaust: false, sourceCardId: srcId, movingSeat: seat });
+        moveUnits(state, [ally], locA, { exhaust: false, sourceCardId: srcId, movingSeat: seat });
       }
       return;
     }
@@ -2751,7 +2912,10 @@ export function resumePendingChoice(
       if (idx < 0 || !plan) return;
       executePayment(state, seat, plan, 'Fury');
       const [card] = player.trash.splice(idx, 1);
-      deployUnitFromCard(state, seat, card, baseOf(seat), false);
+      const wasLegionActive = player.cardsPlayedThisTurn > 0;
+      player.cardsPlayedThisTurn += 1;
+      const locs = validUnitDeployLocations(state, seat, card.cardId);
+      deployUnitFromCard(state, seat, card, locs[0] ?? baseOf(seat), false, { wasLegionActive });
       return;
     }
     case 'phoenix_play': {
@@ -2761,7 +2925,10 @@ export function resumePendingChoice(
       if (idx < 0 || !plan) return;
       executePayment(state, seat, plan, 'Fury');
       const [card] = player.trash.splice(idx, 1);
-      deployUnitFromCard(state, seat, card, baseOf(seat), false);
+      const wasLegionActive = player.cardsPlayedThisTurn > 0;
+      player.cardsPlayedThisTurn += 1;
+      const locs = validUnitDeployLocations(state, seat, card.cardId);
+      deployUnitFromCard(state, seat, card, locs[0] ?? baseOf(seat), false, { wasLegionActive });
       return;
     }
     case 'smdr_discard_return': {
@@ -2797,12 +2964,18 @@ export function resumePendingChoice(
       if (idx < 0) return;
       const [card] = player.trash.splice(idx, 1);
       const def = CARDS[card.cardId];
-      const plan = solvePayment(state, seat, 0, def.power, def.domains[0] ?? 'Any', { isSpell: true });
+      const allowedDomains = def.domains.length > 0 ? def.domains : undefined;
+      const plan = solvePayment(state, seat, 0, def.power, def.domains[0] ?? 'Any', { isSpell: true, powerDomainsAllowed: allowedDomains });
       if (!plan) {
         player.trash.push(card);
         return;
       }
-      executePayment(state, seat, plan, def.domains[0] ?? 'Any');
+      executePayment(state, seat, plan, def.domains[0] ?? 'Any', allowedDomains);
+      const wasLegionActive = player.cardsPlayedThisTurn > 0;
+      player.cardsPlayedThisTurn += 1;
+      for (const u of state.units) {
+        if (u.controller === seat && u.cardId === 'ogn-103-298') u.tempMightTurn += 1;
+      }
       player.mainDeck.push(card);
       resolveChainEffect(state, {
         uid: allocUid(state, 'ci'),
@@ -2813,6 +2986,7 @@ export function resumePendingChoice(
         label: def.fullName,
         effectId: def.effectId,
         targetUids: [],
+        wasLegionActive,
       });
       return;
     }
@@ -2854,7 +3028,7 @@ export function deployUnitFromCard(
   card: CardInstance,
   location: LocationId,
   paidAccelerate: boolean,
-  opts?: { extraPaid?: boolean; fromHiddenBf?: 0 | 1 }
+  opts?: { extraPaid?: boolean; fromHiddenBf?: 0 | 1; wasLegionActive?: boolean }
 ): BoardUnit {
   const player = state.players[seat];
   const opp = opponentOf(seat);
@@ -2895,7 +3069,7 @@ export function deployUnitFromCard(
     state.battlefields[bfIdx].contestedBy = seat;
   }
 
-  triggerOnPlayUnit(state, unit, { extraPaid: opts?.extraPaid, fromHiddenBf: opts?.fromHiddenBf });
+  triggerOnPlayUnit(state, unit, { extraPaid: opts?.extraPaid, fromHiddenBf: opts?.fromHiddenBf, wasLegionActive: opts?.wasLegionActive });
   return unit;
 }
 

@@ -3,9 +3,9 @@
 .rf-battle-root {
   --rf-rail-w: clamp(92px, min(11vw, 18dvh), 166px);
   --rf-unit-w: clamp(54px, min(6.6vw, 11.4dvh), 108px);
-  --rf-hand-w: clamp(66px, min(8.2vw, 14.5dvh), 124px);
   --rf-topbar-h: clamp(36px, 4.8dvh, 48px);
-  --rf-dock-h: clamp(96px, 16.5dvh, 168px);
+  --rf-dock-h: clamp(114px, 19.5dvh, 184px);
+  --rf-hand-w: clamp(64px, calc((var(--rf-dock-h) - 16px) * 5 / 7), 120px);
 
   width: 100dvw;
   height: 100dvh;
@@ -23,14 +23,14 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.72;
+  opacity: 0.9;
   pointer-events: none;
   z-index: 0;
 }
 .rf-playmat-overlay {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 46%, rgba(8, 17, 34, 0.28) 0%, rgba(5, 10, 20, 0.66) 100%);
+  background: radial-gradient(ellipse at 50% 46%, rgba(8, 17, 34, 0.14) 0%, rgba(5, 10, 20, 0.52) 100%);
   pointer-events: none;
   z-index: 0;
 }
@@ -324,19 +324,22 @@
 /* Twin Sculpted Battlefield Sanctums */
 .rf-battlefields-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
   min-height: 0;
+  min-width: 0;
 }
 .rf-bf-sanctum {
-  background: linear-gradient(180deg, rgba(13, 25, 47, 0.84), rgba(8, 16, 31, 0.9));
-  border: 2px solid rgba(212, 162, 76, 0.35);
+  background: linear-gradient(180deg, rgba(10, 20, 38, 0.56), rgba(7, 14, 28, 0.68));
+  border: 2px solid rgba(212, 162, 76, 0.48);
   border-radius: 12px;
   padding: 7px 10px;
   display: flex;
   flex-direction: column;
   gap: 4px;
   min-height: 0;
+  min-width: 0;
+  overflow: hidden;
   position: relative;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
@@ -721,14 +724,19 @@
 /* ==================== PHONE PORTRAIT & LANDSCAPE (RULES 28 & 36) ==================== */
 @media (max-width: 760px) {
   .rf-battle-root {
-    --rf-rail-w: 64px;
-    --rf-unit-w: 50px;
-    --rf-hand-w: 64px;
-    --rf-dock-h: 102px;
+    --rf-rail-w: 62px;
+    --rf-unit-w: 48px;
+    --rf-dock-h: 104px;
+    --rf-hand-w: 62px;
   }
-  .rf-foe-hand-label, .rf-speed-group, .rf-dock-hint, .rf-bf-rule-line {
+  .rf-hand-dock {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .rf-dock-right-info, .rf-foe-hand-label, .rf-speed-group, .rf-dock-hint, .rf-bf-rule-line {
     display: none;
   }
+  .rf-base-header { font-size: 9px; }
+  .rf-res-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rf-legend-pair {
     grid-template-columns: 1fr;
   }
@@ -746,8 +754,19 @@
     --rf-topbar-h: 32px;
     --rf-dock-h: 78px;
     --rf-unit-w: 44px;
-    --rf-hand-w: 54px;
-    --rf-rail-w: 84px;
+    --rf-hand-w: 50px;
+    --rf-rail-w: 112px;
+  }
+  .rf-rail-left {
+    overflow: hidden;
+  }
+  .rf-legend-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3px;
+  }
+  .rf-legend-pair .rf-card {
+    width: 100%;
+    min-width: 0;
   }
   .rf-bf-rule-line, .rf-bf-hidden-strip, .rf-spire-pips, .rf-dock-hint {
     display: none;
