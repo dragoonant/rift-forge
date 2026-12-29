@@ -1,0 +1,505 @@
+// ONE DOOR FOR STATS, LAYERS, KEYWORDS, COSTS & MOVEMENT LEGALITY (Core Rules 475, 144, 355)
+import { CARDS } from '../data/cards.ts';
+import type {
+  BoardUnit,
+  CardDef,
+  Domain,
+  GameState,
+  Keyword,
+  LocationId,
+  Seat,
+} from './types.ts';
+
+export function opponentOf(seat: Seat): Seat {
+  return seat === 0 ? 1 : 0;
+}
+
+export function baseOf(seat: Seat): LocationId {
+  return seat === 0 ? 'base-0' : 'base-1';
+}
+
+export function bfLoc(index: 0 | 1): LocationId {
+  return index === 0 ? 'bf-0' : 'bf-1';
+}
+
+export function isBattlefieldLoc(loc: LocationId): boolean {
+  return loc === 'bf-0' || loc === 'bf-1';
+}
+
+export function locToBfIndex(loc: LocationId): 0 | 1 | null {
+  if (loc === 'bf-0') return 0;
+  if (loc === 'bf-1') return 1;
+  return null;
+}
+
+export function unitsAt(state: GameState, loc: LocationId, controller?: Seat): BoardUnit[] {
+  return state.units.filter(
+    (u) => u.location === loc && (controller === undefined || u.controller === controller)
+  );
+}
+
+export function getUnit(state: GameState, uid: string): BoardUnit | undefined {
+  return state.units.find((u) => u.uid === uid);
+}
+
+export function hasTag(card: CardDef, tag: string): boolean {
+  return card.tags.includes(tag);
+}
+
+export function isLegionActive(state: GameState, seat: Seat): boolean {
+  return state.players[seat].cardsPlayedThisTurn > 0;
+}
+
+/**
+ * Evaluate Layer 3 (Ability-Altering) + Layer 4 (Arithmetic) with dependency recursion
+ * per Core Rules 478.4 (e.g. Fiora, Victorious gains Deflect/Ganking/Shield while Mighty).
+ */
+export function queryUnitKeywords(state: GameState, unit: BoardUnit): Keyword[] {
+  const def = CARDS[unit.cardId];
+  const kws = new Set<Keyword>([...def.keywords, ...unit.tempKeywordsTurn]);
+  const seat = unit.controller;
+  const opp = opponentOf(seat);
+  const bfIdx = locToBfIndex(unit.location);
+  const bf = bfIdx !== null ? state.battlefields[bfIdx] : null;
+  const player = state.players[seat];
+
+  // Battlefield static keyword grants
+  if (bf && bf.cardId === 'ogn-297-298') {
+    // Windswept Hillock: Units here have Ganking.
+    kws.add('Ganking');
+  }
+
+  // Gear passive keyword grants
+  if (unit.buffs > 0 && player.gear.some((g) => g.cardId === 'ogn-063-298')) {
+    // Spirit's Refuge: Friendly buffed units have Deflect.
+    kws.add('Deflect');
+  }
+
+  // Friendly unit aura keyword grants
+  for (const other of state.units) {
+    if (other.controller !== seat || other.uid === unit.uid) continue;
+    if (other.cardId === 'ogn-015-298' && other.location === unit.location) {
+      // Captain Farron: Other friendly units here have Assault.
+      kws.add('Assault');
+    }
+    if (other.cardId === 'ogn-074-298' && other.location === unit.location) {
+      // Taric, Protector: Other friendly units here have Shield.
+      kws.add('Shield');
+    }
+    if (other.cardId === 'ogn-100-298') {
+      // Gemcraft Seer: Other friendly units have Vision.
+      kws.add('Vision');
+    }
+  }
+
+  // Self conditional keyword grants
+  if (unit.cardId === 'ogn-019-298' && player.discardedThisTurn) {
+    // Raging Soul: If you've discarded a card this turn, Assault and Ganking.
+    kws.add('Assault');
+    kws.add('Ganking');
+  }
+  if (unit.cardId === 'ogn-125-298' && unit.buffs > 0) {
+    // Bilgewater Bully: While buffed, Ganking.
+    kws.add('Ganking');
+  }
+  if (unit.cardId === 'ogn-232-298') {
+    // Fiora, Victorious: While Mighty (5+ Might), Deflect, Ganking, Shield.
+    if (queryUnitBaseArithmeticMight(state, unit, false) >= 5) {
+      kws.add('Deflect');
+      kws.add('Ganking');
+      kws.add('Shield');
+    }
+  }
+
+  // Granted Assault / Shield values imply having the keyword
+  if (unit.tempAssaultTurn > 0) kws.add('Assault');
+  if (unit.tempShieldTurn > 0 || unit.tempShieldCombat > 0) kws.add('Shield');
+
+  // Unused opp ref check
+  void opp;
+  return [...kws];
+}
+
+export function queryAssaultValue(state: GameState, unit: BoardUnit): number {
+  const def = CARDS[unit.cardId];
+  let val = def.assaultValue ?? 0;
+  val += unit.tempAssaultTurn;
+  const seat = unit.controller;
+  if (unit.cardId === 'ogn-019-298' && state.players[seat].discardedThisTurn) {
+    val += 1;
+  }
+  for (const other of state.units) {
+    if (other.controller === seat && other.uid !== unit.uid && other.location === unit.location && other.cardId === 'ogn-015-298') {
+      val += 1;
+    }
+  }
+  return val;
+}
+
+export function queryShieldValue(state: GameState, unit: BoardUnit): number {
+  const def = CARDS[unit.cardId];
+  let val = def.shieldValue ?? 0;
+  val += unit.tempShieldTurn + unit.tempShieldCombat;
+  const seat = unit.controller;
+  for (const other of state.units) {
+    if (other.controller === seat && other.uid !== unit.uid && other.location === unit.location && other.cardId === 'ogn-074-298') {
+      val += 1;
+    }
+  }
+  if (unit.cardId === 'ogn-232-298' && queryUnitBaseArithmeticMight(state, unit, false) >= 5) {
+    val += 1;
+  }
+  return val;
+}
+
+export function queryDeflectValue(state: GameState, unit: BoardUnit): number {
+  const def = CARDS[unit.cardId];
+  let val = def.deflectValue ?? 0;
+  const player = state.players[unit.controller];
+  // Spirit's Refuge grants Deflect (1) if it didn't already have Deflect
+  if (val === 0 && unit.buffs > 0 && player.gear.some((g) => g.cardId === 'ogn-063-298')) {
+    val = 1;
+  }
+  if (unit.cardId === 'ogn-232-298' && queryUnitBaseArithmeticMight(state, unit, false) >= 5) {
+    val += 1;
+  }
+  return val;
+}
+
+function queryUnitBaseArithmeticMight(
+  state: GameState,
+  unit: BoardUnit,
+  includeCombatKeywords: boolean,
+  roleOverride?: 'attacker' | 'defender' | 'none'
+): number {
+  const def = CARDS[unit.cardId];
+  const seat = unit.controller;
+  const opp = opponentOf(seat);
+  const player = state.players[seat];
+  const bfIdx = locToBfIndex(unit.location);
+  const bf = bfIdx !== null ? state.battlefields[bfIdx] : null;
+  const role = roleOverride ?? unit.combatRole;
+
+  let might = def.might;
+
+  // Buffs (+1 each, plus Stand United extra +1 per buff this turn)
+  if (unit.buffs > 0) {
+    might += unit.buffs * (1 + player.buffBonusMightThisTurn);
+  }
+
+  // Self static arithmetic modifiers
+  if (unit.cardId === 'ogn-028-298') {
+    // Draven, Showboat: +points
+    might += player.points;
+  }
+  if (unit.cardId === 'ogn-065-298' && unit.buffs > 0) {
+    // Wizened Elder: While buffed, additional +1 Might
+    might += 1;
+  }
+  if (unit.cardId === 'ogn-055-298' && (role === 'attacker' || role === 'defender')) {
+    // Wielder of Water: While attacking or defending alone, +2 Might
+    if (unitsAt(state, unit.location, seat).length === 1) {
+      might += 2;
+    }
+  }
+  if (unit.cardId === 'ogn-240-298' && bfIdx !== null) {
+    // Sett, Kingpin: +1 for each buffed friendly unit at my battlefield
+    might += unitsAt(state, unit.location, seat).filter((u) => u.buffs > 0).length;
+  }
+  if (unit.cardId === 'ogn-109-298') {
+    // Dr. Mundo, Expert: +1 for each card in your trash
+    might += player.trash.length;
+  }
+
+  // Battlefield static Might aura
+  if (bf && bf.cardId === 'ogn-294-298') {
+    // Trifarian War Camp: Units here have +1 Might
+    might += 1;
+  }
+
+  // Friendly unit aura Might boosts
+  for (const other of state.units) {
+    if (other.controller !== seat || other.uid === unit.uid || other.location !== unit.location) continue;
+    if (other.cardId === 'ogn-243-298') {
+      // Darius, Executioner: Other friendly units here have +1 Might
+      might += 1;
+    }
+    if (other.cardId === 'ogn-151-298' && unit.buffs > 0 && bfIdx !== null) {
+      // Lee Sin, Centered: Other buffed friendly units at my battlefield have +2 Might
+      might += 2;
+    }
+  }
+
+  // Combat keywords (Assault while attacker, Shield while defender)
+  if (includeCombatKeywords) {
+    if (role === 'attacker') {
+      might += queryAssaultValue(state, unit);
+    } else if (role === 'defender') {
+      might += queryShieldValue(state, unit);
+    }
+  }
+
+  // Temporary increases first, then decreases (Core Rules 479.4.e)
+  might += unit.tempMightTurn + unit.tempMightCombat;
+
+  // Leona, Zealot: Stunned enemy units here have -8 Might, to a minimum of 1
+  if (unit.stunned && bfIdx !== null) {
+    const hasEnemyLeona = unitsAt(state, unit.location, opp).some((u) => u.cardId === 'ogn-079a-298');
+    if (hasEnemyLeona) {
+      might = Math.max(1, might - 8);
+    }
+  }
+
+  return Math.max(0, might);
+}
+
+/**
+ * Effective Might of a unit on the board (Core Rules 143.2.c: <0 treated as 0).
+ */
+export function queryUnitMight(
+  state: GameState,
+  unit: BoardUnit,
+  roleOverride?: 'attacker' | 'defender' | 'none'
+): number {
+  return queryUnitBaseArithmeticMight(state, unit, true, roleOverride);
+}
+
+/**
+ * Core Rules 706–711: A unit is Mighty while its Might is 5 or greater.
+ */
+export function isMighty(state: GameState, unit: BoardUnit): boolean {
+  return queryUnitMight(state, unit) >= 5;
+}
+
+/**
+ * Compute effective Energy & Power cost to play a card (including reductions, Accelerate, etc.).
+ */
+export function queryCardCost(
+  state: GameState,
+  seat: Seat,
+  cardId: string,
+  opts?: {
+    fromHidden?: boolean;
+    accelerate?: boolean;
+    extraCost?: boolean;
+    ignoreEnergy?: boolean;
+    ignoreAll?: boolean;
+  }
+): { energy: number; power: number; powerDomain: Domain | 'Any' } {
+  const def = CARDS[cardId];
+  const player = state.players[seat];
+  const opp = opponentOf(seat);
+  const primaryDomain: Domain | 'Any' = def.domains.length === 1 ? def.domains[0] : (def.domains[0] ?? 'Any');
+
+  if (opts?.ignoreAll || opts?.fromHidden) {
+    // Hidden cards played from facedown ignore base cost (Core Rules 811.1.b)
+    let e = 0;
+    let p = 0;
+    if (opts?.accelerate && def.keywords.includes('Accelerate')) {
+      e += 1;
+      p += 1;
+    }
+    return { energy: e, power: p, powerDomain: primaryDomain };
+  }
+
+  let energy = opts?.ignoreEnergy ? 0 : def.energy;
+  let power = def.power;
+
+  // Card-specific cost modifiers
+  if (!opts?.ignoreEnergy) {
+    if (cardId === 'ogn-012-298' && isLegionActive(state, seat)) {
+      // Noxus Hopeful: Legion — costs [2] less
+      energy = Math.max(0, energy - 2);
+    }
+    if (cardId === 'ogn-144-298' && player.enemyUnitDiedThisTurn) {
+      // Spoils of War: If an enemy unit died this turn, costs [2] less
+      energy = Math.max(0, energy - 2);
+    }
+    if (cardId === 'ogn-014-298') {
+      // Sky Splitter: Energy cost reduced by highest Might among friendly units
+      const maxMight = state.units
+        .filter((u) => u.controller === seat)
+        .reduce((mx, u) => Math.max(mx, queryUnitMight(state, u)), 0);
+      energy = Math.max(0, energy - maxMight);
+    }
+    if (cardId === 'ogn-047-298' && state.players[opp].points >= state.victoryScore - 3) {
+      // Find Your Center: costs [2] less if opp within 3 of Victory Score
+      energy = Math.max(0, energy - 2);
+    }
+    if (cardId === 'ogn-195-298') {
+      // Rhasa the Sunderer: costs [1] less for each card in your trash
+      energy = Math.max(0, energy - player.trash.length);
+    }
+
+    // Spell cost reductions
+    if (def.cardType === 'Spell') {
+      // Eager Apprentice: while at a battlefield, spells cost [1] less to a minimum of [1]
+      const apprentices = state.units.filter(
+        (u) => u.controller === seat && u.cardId === 'ogn-084-298' && isBattlefieldLoc(u.location)
+      ).length;
+      if (apprentices > 0 && energy > 1) {
+        energy = Math.max(1, energy - apprentices);
+      }
+      if (player.nextSpellCostReduction > 0) {
+        energy = Math.max(0, energy - player.nextSpellCostReduction);
+      }
+    }
+  }
+
+  // Optional additional costs
+  if (opts?.accelerate && def.keywords.includes('Accelerate')) {
+    energy += 1;
+    power += 1;
+  }
+  if (opts?.extraCost) {
+    if (cardId === 'ogn-044-298') {
+      // Clockwork Keeper: pay [C] additional to draw 1
+      power += 1;
+    }
+    if (cardId === 'ogn-146-298' || cardId === 'ogn-207-298') {
+      // Wallop / Call to Glory: spend a buff to ignore cost
+      energy = 0;
+      power = 0;
+    }
+  }
+
+  return { energy, power, powerDomain: primaryDomain };
+}
+
+/**
+ * Valid locations where a seat can deploy a Unit (Core Rules 355.2 + card exceptions).
+ */
+export function validUnitDeployLocations(state: GameState, seat: Seat, cardId: string): LocationId[] {
+  const locs: LocationId[] = [baseOf(seat)];
+  const opp = opponentOf(seat);
+
+  // Mageseeker Warden (opponent at battlefield): opponents can only play units to their base
+  const enemyWardenOnBf = state.units.some(
+    (u) => u.controller === opp && u.cardId === 'ogn-070-298' && isBattlefieldLoc(u.location)
+  );
+  if (enemyWardenOnBf) return locs;
+
+  const hasMissFortuneBuccaneer = state.units.some(
+    (u) => u.controller === seat && u.cardId === 'ogn-193-298'
+  );
+  const canPlayToOpenBf =
+    cardId === 'ogn-176-298' || // Sneaky Deckhand
+    cardId === 'ogn-193-298' || // Miss Fortune, Buccaneer
+    hasMissFortuneBuccaneer;
+
+  for (const bf of state.battlefields) {
+    const loc = bfLoc(bf.index);
+    if (bf.controller === seat) {
+      locs.push(loc);
+    } else if (canPlayToOpenBf && unitsAt(state, loc).length === 0) {
+      locs.push(loc);
+    }
+  }
+
+  return locs;
+}
+
+/**
+ * Valid Standard Move destinations for a ready friendly unit (Core Rules 144.4 + Vilemaw's Lair).
+ */
+export function validStandardMoveDestinations(state: GameState, unit: BoardUnit): LocationId[] {
+  if (unit.exhausted) return [];
+  const seat = unit.controller;
+  const myBase = baseOf(seat);
+  const kws = queryUnitKeywords(state, unit);
+  const dests: LocationId[] = [];
+
+  if (unit.location === myBase) {
+    dests.push('bf-0', 'bf-1');
+  } else {
+    const curBfIdx = locToBfIndex(unit.location);
+    if (curBfIdx !== null) {
+      // Vilemaw's Lair: Units can't move from here to base
+      const curBf = state.battlefields[curBfIdx];
+      if (curBf.cardId !== 'ogn-295-298') {
+        dests.push(myBase);
+      }
+      // Ganking: can move from battlefield to the other battlefield
+      if (kws.includes('Ganking')) {
+        dests.push(curBfIdx === 0 ? 'bf-1' : 'bf-0');
+      }
+    }
+  }
+  return dests;
+}
+
+/**
+ * Returns whether a unit's Controller currently controls the Battlefield where it stands.
+ */
+export function canHideAtBattlefield(state: GameState, seat: Seat, bfIdx: 0 | 1): boolean {
+  const bf = state.battlefields[bfIdx];
+  if (bf.controller !== seat) return false;
+  const maxOccupancy = bf.cardId === 'ogn-278-298' ? 2 : 1; // Bandle Tree allows +1 hidden card
+  return bf.hiddenCards.filter((h) => h.controller === seat).length < maxOccupancy;
+}
+
+/**
+ * Check if a unit can be dealt combat damage (Kayn, Unleashed moved twice is immune).
+ */
+export function unitImmuneToDamage(unit: BoardUnit): boolean {
+  return unit.cardId === 'ogn-189-298' && unit.movedThisTurn >= 2;
+}
+
+/**
+ * Check if spell/ability damage is prevented this turn.
+ */
+export function isSpellDamagePrevented(state: GameState): boolean {
+  return state.players[0].preventSpellDamageThisTurn || state.players[1].preventSpellDamageThisTurn;
+}
+
+/**
+ * Total Might contributed in Combat Damage step (Stunned units contribute 0 — Core Rules 424.1.b).
+ */
+export function sumCombatMight(
+  state: GameState,
+  units: BoardUnit[],
+  roleOverride?: 'attacker' | 'defender'
+): number {
+  let total = 0;
+  for (const u of units) {
+    if (u.stunned) continue;
+    total += queryUnitMight(state, u, roleOverride);
+  }
+  return total;
+}
+
+/**
+ * Remaining damage required to constitute lethal damage on a unit (Core Rules 467.2.c.4).
+ */
+export function lethalDamageNeeded(
+  state: GameState,
+  unit: BoardUnit,
+  roleOverride?: 'attacker' | 'defender'
+): number {
+  if (unitImmuneToDamage(unit)) return 0;
+  const m = queryUnitMight(state, unit, roleOverride);
+  return Math.max(0, m - unit.damage);
+}
+
+/**
+ * Partition opposing units by damage assignment priority tier (Tank first -> Normal -> Backline last).
+ */
+export function sortUnitsByDamageTier(state: GameState, units: BoardUnit[]): {
+  tanks: BoardUnit[];
+  normal: BoardUnit[];
+  backline: BoardUnit[];
+} {
+  const tanks: BoardUnit[] = [];
+  const normal: BoardUnit[] = [];
+  const backline: BoardUnit[] = [];
+  for (const u of units) {
+    if (unitImmuneToDamage(u)) continue;
+    const kws = queryUnitKeywords(state, u);
+    const isTank = kws.includes('Tank');
+    const isBack = kws.includes('Backline');
+    if (isTank) tanks.push(u);
+    else if (isBack) backline.push(u);
+    else normal.push(u);
+  }
+  return { tanks, normal, backline };
+}

@@ -1,0 +1,1456 @@
+// CORE RIFTBOUND 1:1 ENGINE — createGame, legalActions, apply, view, whyNot, trace/replay
+import { CARDS } from '../data/cards.ts';
+import { DECK_BY_ID } from '../data/decks.ts';
+import {
+  openShowdown,
+  resolveShowdownClose,
+  resumeCombatDamageOrder,
+  scoreBattlefield,
+} from './combat.ts';
+import {
+  deployUnitFromCard,
+  killGear,
+  killUnit,
+  locLabel,
+  logEvent,
+  moveUnits,
+  resolveChainEffect,
+  resumePendingChoice,
+  seatLabel,
+  triggerOnAttackDefend,
+  triggerOnEndTurn,
+  triggerOnPlayGear,
+  triggerOnStartBeginning,
+} from './effects.ts';
+import {
+  baseOf,
+  bfLoc,
+  canHideAtBattlefield,
+  isBattlefieldLoc,
+  isLegionActive,
+  locToBfIndex,
+  opponentOf,
+  queryCardCost,
+  queryUnitMight,
+  unitsAt,
+  validStandardMoveDestinations,
+  validUnitDeployLocations,
+} from './query.ts';
+import { clearRunePool, emptyRunePool, executePayment, solvePayment } from './resources.ts';
+import { allocUid, cloneState, randInt, shuffleInPlace } from './rng.ts';
+import type {
+  Action,
+  BoardGear,
+  BoardRune,
+  CardInstance,
+  DeckPreset,
+  Domain,
+  GameState,
+  LocationId,
+  MatchConfig,
+  PlayerState,
+  Seat,
+} from './types.ts';
+
+function buildPlayerState(state: GameState, seat: Seat, deck: DeckPreset): PlayerState {
+  const chosenCard: CardInstance = {
+    uid: allocUid(state, 'c'),
+    cardId: deck.chosenChampionId,
+    owner: seat,
+    controller: seat,
+  };
+  const mainDeck: CardInstance[] = [];
+  for (const [cardId, qty] of Object.entries(deck.cards)) {
+    for (let i = 0; i < qty; i++) {
+      mainDeck.push({
+        uid: allocUid(state, 'c'),
+        cardId,
+        owner: seat,
+        controller: seat,
+      });
+    }
+  }
+  shuffleInPlace(state, mainDeck);
+
+  const runeDeck: BoardRune[] = [];
+  for (const [runeId, qty] of Object.entries(deck.runes)) {
+    const def = CARDS[runeId];
+    const domain = (def.domains[0] ?? 'Fury') as Domain;
+    for (let i = 0; i < qty; i++) {
+      runeDeck.push({
+        uid: allocUid(state, 'r'),
+        cardId: runeId,
+        domain,
+        exhausted: false,
+      });
+    }
+  }
+  shuffleInPlace(state, runeDeck);
+
+  return {
+    seat,
+    deckId: deck.id,
+    deckName: deck.name,
+    legendCardId: deck.legendId,
+    legendExhausted: false,
+    chosenChampionCardId: deck.chosenChampionId,
+    championZone: chosenCard,
+    mainDeck,
+    runeDeck,
+    hand: [],
+    trash: [],
+    banishment: [],
+    runes: [],
+    gear: [],
+    runePool: emptyRunePool(),
+    points: 0,
+    cardsPlayedThisTurn: 0,
+    discardedThisTurn: false,
+    enemyUnitDiedThisTurn: false,
+    friendlyUnitDiedDrawUsed: false,
+    unitsEnterReadyThisTurn: false,
+    nextUnitEntersReady: false,
+    nextSpellBonusDamage: 0,
+    nextSpellCostReduction: 0,
+    buffBonusMightThisTurn: 0,
+    preventSpellDamageThisTurn: false,
+    opponentsLockedThisTurn: false,
+    freeHideThisTurn: false,
+    firstBeginningDone: false,
+    dreamingTreeDrawUsed: false,
+    delayedEndReadyRunes: 0,
+    extraTurnsQueued: 0,
+    mulliganDone: false,
+  };
+}
+
+export function createGame(config: MatchConfig): GameState {
+  const d0 = config.p0Custom ?? DECK_BY_ID[config.p0DeckId];
+  const d1 = config.p1Custom ?? DECK_BY_ID[config.p1DeckId];
+  if (!d0) throw new Error(`Unknown deck id: ${config.p0DeckId}`);
+  if (!d1) throw new Error(`Unknown deck id: ${config.p1DeckId}`);
+
+  const state: GameState = {
+    version: 1,
+    seed: config.seed >>> 0,
+    rngState: (config.seed || 1) >>> 0,
+    turn: 1,
+    turnPlayer: 0,
+    firstPlayer: 0,
+    phase: 'MULLIGAN',
+    victoryScore: 8,
+    imperialDecreeActive: false,
+    players: [null as unknown as PlayerState, null as unknown as PlayerState],
+    units: [],
+    battlefields: [
+      { index: 0, cardId: '', controller: null, contestedBy: null, scoredByThisTurn: [false, false], showdownStaged: false, combatStaged: false, hiddenCards: [] },
+      { index: 1, cardId: '', controller: null, contestedBy: null, scoredByThisTurn: [false, false], showdownStaged: false, combatStaged: false, hiddenCards: [] },
+    ],
+    chain: [],
+    chainPriority: null,
+    chainPasses: 0,
+    showdown: null,
+    pendingChoice: null,
+    pendingQueue: [],
+    winner: null,
+    winReason: null,
+    nextUid: 1,
+    log: [],
+    actionHistory: [],
+    meta: { ...config },
+  };
+
+  state.players[0] = buildPlayerState(state, 0, d0);
+  state.players[1] = buildPlayerState(state, 1, d1);
+
+  // Core Rules 487.5: Randomly select 1 of each player's 3 Battlefields (2 active Battlefields)
+  const bf0 = config.fixedBattlefields?.[0] ?? d0.battlefields[randInt(state, d0.battlefields.length)];
+  const bf1 = config.fixedBattlefields?.[1] ?? d1.battlefields[randInt(state, d1.battlefields.length)];
+  state.battlefields[0].cardId = bf0;
+  state.battlefields[1].cardId = bf1;
+
+  // Aspirant's Climb (`ogn-276-298`): Increase points needed to win by 1
+  for (const bf of state.battlefields) {
+    if (bf.cardId === 'ogn-276-298') state.victoryScore += 1;
+  }
+
+  // First player (Core Rules 115)
+  const first: Seat = config.firstPlayer !== undefined ? config.firstPlayer : (randInt(state, 2) as Seat);
+  state.firstPlayer = first;
+  state.turnPlayer = first;
+
+  // Core Rules 116: Each player draws 4 opening cards
+  for (const seat of [0, 1] as Seat[]) {
+    for (let i = 0; i < 4; i++) {
+      const c = state.players[seat].mainDeck.shift();
+      if (c) state.players[seat].hand.push(c);
+    }
+  }
+
+  logEvent(
+    state,
+    first,
+    'GAME_START',
+    `Match started: ${d0.name} vs ${d1.name} • Battlefields: ${CARDS[bf0].fullName} & ${CARDS[bf1].fullName} • First to ${state.victoryScore} pts • ${seatLabel(first)} goes first.`,
+    { amount: state.victoryScore }
+  );
+
+  if (config.skipMulligan) {
+    state.players[0].mulliganDone = true;
+    state.players[1].mulliganDone = true;
+    beginTurn(state, first);
+  } else {
+    promptNextMulligan(state);
+  }
+
+  return state;
+}
+
+function promptNextMulligan(state: GameState): void {
+  const order: Seat[] = [state.firstPlayer, opponentOf(state.firstPlayer)];
+  for (const s of order) {
+    if (!state.players[s].mulliganDone) {
+      const hand = state.players[s].hand;
+      state.pendingChoice = {
+        id: allocUid(state, 'ch'),
+        kind: 'mulligan',
+        seat: s,
+        sourceCardId: state.players[s].legendCardId,
+        prompt: 'Opening Mulligan — Select up to 2 cards to set aside, draw replacements, then recycle them',
+        detail: 'Confirm with 0 cards to keep your opening 4.',
+        min: 0,
+        max: Math.min(2, hand.length),
+        options: hand.map((c) => ({
+          id: c.uid,
+          label: CARDS[c.cardId].fullName,
+          cardId: c.cardId,
+          uid: c.uid,
+          zone: 'hand',
+          seat: s,
+        })),
+        resume: { op: 'mulligan' },
+      };
+      return;
+    }
+  }
+  state.pendingChoice = null;
+  beginTurn(state, state.firstPlayer);
+}
+
+/**
+ * Core Rules 315: Awaken -> Beginning (Temporary kills, Start triggers, Hold scoring) -> Channel (2 Runes; 3 on P2 T1) -> Draw (1 card) -> Main Phase (empty Rune Pools).
+ */
+function beginTurn(state: GameState, seat: Seat): void {
+  if (state.winner !== null) return;
+  state.turnPlayer = seat;
+  const player = state.players[seat];
+
+  // Reset per-turn flags for both seats
+  for (const p of state.players) {
+    p.cardsPlayedThisTurn = 0;
+    p.discardedThisTurn = false;
+    p.enemyUnitDiedThisTurn = false;
+    p.friendlyUnitDiedDrawUsed = false;
+    p.unitsEnterReadyThisTurn = false;
+    p.nextUnitEntersReady = false;
+    p.nextSpellBonusDamage = 0;
+    p.nextSpellCostReduction = 0;
+    p.buffBonusMightThisTurn = 0;
+    p.preventSpellDamageThisTurn = false;
+    p.opponentsLockedThisTurn = false;
+    p.freeHideThisTurn = false;
+    p.dreamingTreeDrawUsed = false;
+  }
+  state.imperialDecreeActive = false;
+  for (const bf of state.battlefields) {
+    bf.scoredByThisTurn = [false, false];
+  }
+  for (const u of state.units) {
+    u.movedThisTurn = 0;
+    u.firstMoveTriggerUsed = false;
+    u.usedModesThisTurn = [];
+  }
+
+  logEvent(state, seat, 'TURN_START', `Turn ${state.turn} — ${seatLabel(seat)}'s Turn.`);
+
+  // 1. AWAKEN PHASE (Core Rules 315.1)
+  state.phase = 'AWAKEN';
+  player.legendExhausted = false;
+  for (const r of player.runes) r.exhausted = false;
+  for (const g of player.gear) g.exhausted = false;
+  for (const u of state.units) {
+    if (u.controller === seat) u.exhausted = false;
+  }
+
+  // 2. BEGINNING PHASE (Core Rules 315.2)
+  state.phase = 'BEGINNING';
+  triggerOnStartBeginning(state, seat);
+  if (checkVictory(state)) return;
+
+  // Hold Scoring Step (Core Rules 315.2.b)
+  for (const bf of state.battlefields) {
+    if (bf.controller === seat) {
+      scoreBattlefield(state, seat, bf.index, 'hold');
+      if (checkVictory(state)) return;
+    }
+  }
+
+  // 3. CHANNEL PHASE (Core Rules 315.3 & 487.7: P2 channels 3 Runes on their first turn!)
+  state.phase = 'CHANNEL';
+  const isP2FirstTurn = seat !== state.firstPlayer && state.turn === 2;
+  const toChannel = isP2FirstTurn ? 3 : 2;
+  for (let i = 0; i < toChannel; i++) {
+    const rune = player.runeDeck.shift();
+    if (!rune) break;
+    rune.exhausted = false;
+    player.runes.push(rune);
+  }
+  logEvent(
+    state,
+    seat,
+    'RUNE_CHANNEL',
+    `${seatLabel(seat)} channeled ${toChannel} Rune${toChannel > 1 ? 's' : ''}${isP2FirstTurn ? ' (2nd-player Turn 1 bonus!)' : ''}.`,
+    { amount: toChannel }
+  );
+
+  // 4. DRAW PHASE (Core Rules 315.4)
+  state.phase = 'DRAW';
+  // Draw 1 (handles Burn Out automatically)
+  if (player.mainDeck.length === 0) {
+    const opp = opponentOf(seat);
+    if (player.trash.length > 0) {
+      player.mainDeck.push(...player.trash.splice(0, player.trash.length));
+      shuffleInPlace(state, player.mainDeck);
+    }
+    state.players[opp].points += 1;
+    logEvent(state, seat, 'BURN_OUT', `${seatLabel(seat)} burned out on draw! ${seatLabel(opp)} gains 1 point.`, { targetSeat: opp, amount: 1 });
+    if (checkVictory(state)) return;
+  }
+  const drawn = player.mainDeck.shift();
+  if (drawn) {
+    player.hand.push(drawn);
+    logEvent(state, seat, 'DRAW', `${seatLabel(seat)} drew 1 card.`, { amount: 1 });
+  }
+
+  // 5. MAIN PHASE (Core Rules 316)
+  state.phase = 'MAIN';
+  clearRunePool(state.players[0].runePool);
+  clearRunePool(state.players[1].runePool);
+  runCleanupAndDrain(state);
+}
+
+/**
+ * Core Rules 317: Ending Phase — end triggers, heal all units, expire turn effects & Stunned, empty Rune Pools.
+ */
+function endTurn(state: GameState): void {
+  const seat = state.turnPlayer;
+  state.phase = 'ENDING';
+  triggerOnEndTurn(state, seat);
+
+  // Ending Special Cleanup (Core Rules 317.2)
+  for (const u of state.units) {
+    u.damage = 0;
+    u.stunned = false;
+    u.tempMightTurn = 0;
+    u.tempMightCombat = 0;
+    u.tempKeywordsTurn = [];
+    u.tempAssaultTurn = 0;
+    u.tempShieldTurn = 0;
+    u.tempShieldCombat = 0;
+    u.killOnDamageThisTurn = false;
+    u.combatRole = 'none';
+  }
+  clearRunePool(state.players[0].runePool);
+  clearRunePool(state.players[1].runePool);
+
+  if (checkVictory(state)) return;
+
+  // Check queued Extra Turn (Time Warp)
+  if (state.players[seat].extraTurnsQueued > 0) {
+    state.players[seat].extraTurnsQueued -= 1;
+    state.turn += 1;
+    beginTurn(state, seat);
+  } else {
+    state.turn += 1;
+    beginTurn(state, opponentOf(seat));
+  }
+}
+
+export function checkVictory(state: GameState): boolean {
+  if (state.winner !== null) return true;
+  const p0 = state.players[0].points;
+  const p1 = state.players[1].points;
+  if (p0 >= state.victoryScore && p0 > p1) {
+    state.winner = 0;
+    state.winReason = `Reached ${p0}/${state.victoryScore} Victory Points`;
+    state.phase = 'GAME_OVER';
+    logEvent(state, 0, 'GAME_OVER', `Victory! You reached ${p0}/${state.victoryScore} points!`);
+    return true;
+  }
+  if (p1 >= state.victoryScore && p1 > p0) {
+    state.winner = 1;
+    state.winReason = `Opponent reached ${p1}/${state.victoryScore} Victory Points`;
+    state.phase = 'GAME_OVER';
+    logEvent(state, 1, 'GAME_OVER', `Defeat — Opponent reached ${p1}/${state.victoryScore} points.`);
+    return true;
+  }
+  return false;
+}
+
+/**
+ * Core Rules 318–323: Cleanup & Trigger Queue Drain Loop.
+ */
+export function runCleanupAndDrain(state: GameState): void {
+  let guard = 0;
+  while (guard++ < 40) {
+    if (checkVictory(state)) return;
+    if (state.pendingChoice) return;
+
+    let changed = false;
+
+    // 3a. Kill units with lethal damage marked on them (Core Rules 323.4)
+    const lethal = state.units.filter((u) => u.damage > 0 && u.damage >= queryUnitMight(state, u));
+    if (lethal.length > 0) {
+      for (const u of lethal) {
+        killUnit(state, u);
+      }
+      changed = true;
+      continue;
+    }
+
+    // 4. Lose control of uncontrolled Battlefields with no friendly units during Open State without Showdown
+    if (state.chain.length === 0) {
+      for (const bf of state.battlefields) {
+        const ongoingHere = state.showdown && state.showdown.battlefieldIndex === bf.index;
+        if (!ongoingHere && bf.controller !== null && unitsAt(state, bfLoc(bf.index), bf.controller).length === 0) {
+          bf.controller = null;
+          // Core Rules 323.6.a: Remove hidden cards whose controller doesn't control the battlefield
+          for (let i = bf.hiddenCards.length - 1; i >= 0; i--) {
+            const [rem] = bf.hiddenCards.splice(i, 1);
+            state.players[rem.owner].trash.push({
+              uid: allocUid(state, 'c'),
+              cardId: rem.cardId,
+              owner: rem.owner,
+              controller: rem.owner,
+            });
+          }
+          changed = true;
+        }
+      }
+    }
+
+    // Drain queued triggers onto the board/chain (when no choice pending)
+    if (state.pendingQueue.length > 0) {
+      const trig = state.pendingQueue.shift()!;
+      resolveChainEffect(state, {
+        uid: allocUid(state, 'tr'),
+        kind: 'trigger',
+        controller: trig.controller,
+        sourceUid: trig.sourceUid,
+        sourceCardId: trig.sourceCardId,
+        label: trig.label,
+        effectId: trig.effectId,
+        targetUids: [],
+        snapshotLocation: trig.snapshotLocation,
+        snapshotMight: trig.snapshotMight,
+        targetBattlefield: trig.targetBattlefield,
+      });
+      changed = true;
+      if (state.pendingChoice) return;
+      continue;
+    }
+
+    // 6-10. Stage & open Showdowns / Combats in Neutral Open State (Core Rules 323.7–323.13)
+    if (state.chain.length === 0 && !state.showdown && state.phase === 'MAIN') {
+      // Check if any battlefield has Contested status or opposing units
+      for (const bf of state.battlefields) {
+        const loc = bfLoc(bf.index);
+        const u0 = unitsAt(state, loc, 0);
+        const u1 = unitsAt(state, loc, 1);
+        if (u0.length > 0 && u1.length > 0) {
+          if (bf.contestedBy === null) bf.contestedBy = state.turnPlayer;
+          openShowdown(state, bf.index);
+          changed = true;
+          break;
+        }
+        if (bf.contestedBy !== null && unitsAt(state, loc, bf.contestedBy).length > 0) {
+          openShowdown(state, bf.index);
+          changed = true;
+          break;
+        }
+        // Clear stale contested flag
+        if (bf.contestedBy !== null && unitsAt(state, loc, bf.contestedBy).length === 0) {
+          bf.contestedBy = null;
+        }
+      }
+      if (changed) continue;
+    }
+
+    // Upgrade Non-Combat Showdown to Combat Showdown if opposing units appeared (Core Rules 323.13)
+    if (state.showdown && !state.showdown.isCombat) {
+      const bfIdx = state.showdown.battlefieldIndex;
+      const loc = bfLoc(bfIdx);
+      const u0 = unitsAt(state, loc, 0);
+      const u1 = unitsAt(state, loc, 1);
+      if (u0.length > 0 && u1.length > 0) {
+        state.showdown.isCombat = true;
+        for (const u of unitsAt(state, loc, state.showdown.attacker)) u.combatRole = 'attacker';
+        for (const u of unitsAt(state, loc, state.showdown.defender)) u.combatRole = 'defender';
+        logEvent(state, state.showdown.attacker, 'COMBAT_OPEN', `Showdown escalated into COMBAT at ${CARDS[state.battlefields[bfIdx].cardId].fullName}!`, { battlefieldIndex: bfIdx });
+        triggerOnAttackDefend(state, bfIdx, state.showdown.attacker, state.showdown.defender);
+        changed = true;
+        continue;
+      }
+    }
+
+    if (!changed) break;
+  }
+}
+
+/**
+ * Determine which seat currently has Priority to act.
+ */
+export function activeSeat(state: GameState): Seat {
+  if (state.pendingChoice) return state.pendingChoice.seat;
+  if (state.chain.length > 0 && state.chainPriority !== null) return state.chainPriority;
+  if (state.showdown) return state.showdown.priority;
+  return state.turnPlayer;
+}
+
+function canPlayCardNow(state: GameState, seat: Seat, cardId: string, fromHidden = false): boolean {
+  const def = CARDS[cardId];
+  const opp = opponentOf(seat);
+  if (state.players[opp].opponentsLockedThisTurn) return false;
+
+  const isClosed = state.chain.length > 0;
+  const isShowdown = state.showdown !== null;
+
+  if (fromHidden) {
+    // Hidden cards gain Reaction on the turn after they are hidden (Core Rules 811.6)
+    return true;
+  }
+
+  if (isClosed) {
+    return def.keywords.includes('Reaction');
+  }
+  if (isShowdown) {
+    return def.keywords.includes('Action') || def.keywords.includes('Reaction');
+  }
+  // Neutral Open: Turn Player only
+  return seat === state.turnPlayer && state.phase === 'MAIN';
+}
+
+function canSpellHaveTargets(state: GameState, seat: Seat, cardId: string, fromHiddenBf?: 0 | 1): boolean {
+  const opp = opponentOf(seat);
+  const bfUnits = state.units.filter((u) => isBattlefieldLoc(u.location) && (fromHiddenBf === undefined || u.location === bfLoc(fromHiddenBf)));
+  const allUnits = fromHiddenBf !== undefined ? bfUnits : state.units;
+
+  switch (cardId) {
+    case 'ogn-045-298': // Defy
+      return state.chain.some((ci) => ci.kind === 'spell' && !ci.countered && CARDS[ci.sourceCardId].energy <= 4 && CARDS[ci.sourceCardId].power <= 1);
+    case 'ogn-064-298': // Wind Wall
+      return state.chain.some((ci) => ci.kind === 'spell' && !ci.countered);
+    case 'ogn-005-298':
+    case 'ogn-009-298':
+    case 'ogn-014-298':
+    case 'ogn-024-298':
+    case 'ogn-085-298':
+    case 'ogn-172-298':
+    case 'ogn-213-298':
+      return bfUnits.length > 0;
+    case 'ogn-008-298': // Get Excited!
+      return bfUnits.length > 0 && state.players[seat].hand.length >= 2;
+    case 'ogn-169-298': // Gust
+      return bfUnits.some((u) => queryUnitMight(state, u) <= 3);
+    case 'ogn-168-298': // Fight or Flight
+      return bfUnits.some((u) => state.battlefields[locToBfIndex(u.location)!].cardId !== 'ogn-295-298');
+    case 'ogn-127-298': // Cannon Barrage
+      return Boolean(state.showdown?.isCombat && unitsAt(state, bfLoc(state.showdown.battlefieldIndex), opp).length > 0);
+    case 'ogn-128-298': // Challenge
+      return allUnits.some((u) => u.controller === seat) && allUnits.some((u) => u.controller === opp);
+    case 'ogn-043-298':
+    case 'ogn-258-298':
+      return allUnits.some((u) => u.controller === opp);
+    case 'ogn-046-298':
+    case 'ogn-053-298':
+    case 'ogn-104-298':
+    case 'ogn-173-298':
+    case 'ogn-206-298':
+    case 'ogn-260-298':
+      return allUnits.some((u) => u.controller === seat);
+    case 'ogn-004-298':
+    case 'ogn-029-298':
+    case 'ogn-050-298':
+    case 'ogn-057-298':
+    case 'ogn-058-298':
+    case 'ogn-093-298':
+    case 'ogn-095-298':
+    case 'ogn-105-298':
+    case 'ogn-146-298':
+    case 'ogn-154-298':
+    case 'ogn-207-298':
+    case 'ogn-229-298':
+    case 'ogn-248-298':
+    case 'ogn-252-298':
+    case 'ogn-254-298':
+      return allUnits.length > 0;
+    case 'ogn-220-298': // Facebreaker
+      return ([0, 1] as const).some((i) => (fromHiddenBf === undefined || fromHiddenBf === i) && unitsAt(state, bfLoc(i), seat).length > 0 && unitsAt(state, bfLoc(i), opp).length > 0);
+    case 'ogn-250-298': // Stormbringer
+    case 'ogn-270-298': // Showstopper
+      return state.units.some((u) => u.controller === seat && u.location === baseOf(seat));
+    case 'ogn-256-298': // Fox-Fire
+      return bfUnits.some((u) => queryUnitMight(state, u) <= 4);
+    case 'ogn-262-298': // Zenith Blade
+      return bfUnits.some((u) => u.controller === opp);
+    case 'ogn-268-298': // Bullet Time
+      return state.players[seat].runes.length > 0 && state.units.some((u) => u.controller === opp && isBattlefieldLoc(u.location));
+    default:
+      return true;
+  }
+}
+
+/**
+ * Enumerate ALL legal actions for the currently active seat.
+ * Every UI drag, click, button, and AI move derives 100% from this single function (Rule 8 & 31).
+ */
+export function legalActions(state: GameState): Action[] {
+  if (state.winner !== null || state.phase === 'GAME_OVER') return [];
+
+  // 1. Pending Choice (Mulligan / Target / Mode / Damage Order)
+  if (state.pendingChoice) {
+    const ch = state.pendingChoice;
+    if (ch.kind === 'mulligan') {
+      const actions: Action[] = [{ type: 'MULLIGAN_SUBMIT', cardUids: [] }];
+      for (let i = 0; i < ch.options.length; i++) {
+        actions.push({ type: 'MULLIGAN_SUBMIT', cardUids: [ch.options[i].id] });
+        for (let j = i + 1; j < ch.options.length; j++) {
+          actions.push({ type: 'MULLIGAN_SUBMIT', cardUids: [ch.options[i].id, ch.options[j].id] });
+        }
+      }
+      return actions;
+    }
+
+    const actions: Action[] = [];
+    if (ch.min === 0) {
+      actions.push({ type: 'CHOOSE', choiceId: ch.id, selectedIds: [] });
+    }
+    if (ch.max >= 1) {
+      for (const opt of ch.options) {
+        if (ch.min <= 1) actions.push({ type: 'CHOOSE', choiceId: ch.id, selectedIds: [opt.id] });
+      }
+    }
+    if (ch.max >= 2) {
+      for (let i = 0; i < ch.options.length; i++) {
+        for (let j = i + 1; j < ch.options.length; j++) {
+          actions.push({ type: 'CHOOSE', choiceId: ch.id, selectedIds: [ch.options[i].id, ch.options[j].id] });
+        }
+      }
+    }
+    if (actions.length === 0) {
+      actions.push({ type: 'CHOOSE', choiceId: ch.id, selectedIds: ch.options.slice(0, ch.min).map((o) => o.id) });
+    }
+    return actions;
+  }
+
+  const seat = activeSeat(state);
+  const player = state.players[seat];
+  const actions: Action[] = [];
+  const isClosed = state.chain.length > 0;
+  const isShowdown = state.showdown !== null;
+  const isNeutralOpen = !isClosed && !isShowdown && state.phase === 'MAIN' && seat === state.turnPlayer;
+
+  // 2. Play Cards from Hand & Champion Zone
+  const playSources: Array<{ zone: 'hand' | 'champion'; card: CardInstance }> = player.hand.map((c) => ({ zone: 'hand', card: c }));
+  if (player.championZone) {
+    playSources.push({ zone: 'champion', card: player.championZone });
+  }
+
+  for (const { zone, card } of playSources) {
+    const def = CARDS[card.cardId];
+    if (!canPlayCardNow(state, seat, card.cardId, false)) continue;
+
+    // Cruel Patron additional cost check: must control a friendly unit to sacrifice
+    if (card.cardId === 'ogn-208-298' && !state.units.some((u) => u.controller === seat)) continue;
+
+    if (def.cardType === 'Unit') {
+      const locs = validUnitDeployLocations(state, seat, card.cardId);
+      const baseCost = queryCardCost(state, seat, card.cardId);
+      if (solvePayment(state, seat, baseCost.energy, baseCost.power, baseCost.powerDomain)) {
+        for (const loc of locs) {
+          actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc, accelerate: false });
+        }
+      }
+      // Accelerate option
+      if (def.keywords.includes('Accelerate')) {
+        const accCost = queryCardCost(state, seat, card.cardId, { accelerate: true });
+        if (solvePayment(state, seat, accCost.energy, accCost.power, accCost.powerDomain)) {
+          for (const loc of locs) {
+            actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc, accelerate: true });
+          }
+        }
+      }
+      // Clockwork Keeper optional extra [C] draw
+      if (card.cardId === 'ogn-044-298') {
+        const exCost = queryCardCost(state, seat, card.cardId, { extraCost: true });
+        if (solvePayment(state, seat, exCost.energy, exCost.power, exCost.powerDomain)) {
+          for (const loc of locs) {
+            actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc, extraCost: true });
+          }
+        }
+      }
+    } else if (def.cardType === 'Gear') {
+      const baseCost = queryCardCost(state, seat, card.cardId);
+      if (solvePayment(state, seat, baseCost.energy, baseCost.power, baseCost.powerDomain)) {
+        actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid });
+      }
+    } else if (def.cardType === 'Spell') {
+      if (!canSpellHaveTargets(state, seat, card.cardId)) continue;
+      const baseCost = queryCardCost(state, seat, card.cardId);
+      if (solvePayment(state, seat, baseCost.energy, baseCost.power, baseCost.powerDomain, { isSpell: true })) {
+        actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid });
+      }
+      // Wallop / Call to Glory: spend a buff to play free
+      if ((card.cardId === 'ogn-146-298' || card.cardId === 'ogn-207-298') && state.units.some((u) => u.controller === seat && u.buffs > 0)) {
+        actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, extraCost: true });
+      }
+    }
+
+    // Hide a Hidden card during Neutral Open (Core Rules 811.1.b)
+    if (isNeutralOpen && def.keywords.includes('Hidden')) {
+      // Swift Scout (Teemo Legend): may pay [1] Energy instead of [A] Power; Guerilla Warfare: free!
+      const canPayHide =
+        player.freeHideThisTurn ||
+        solvePayment(state, seat, 0, 1, 'Any') !== null ||
+        (player.legendCardId === 'ogn-263-298' && solvePayment(state, seat, 1, 0, 'Any') !== null);
+      if (canPayHide) {
+        for (const bf of state.battlefields) {
+          if (canHideAtBattlefield(state, seat, bf.index)) {
+            actions.push({ type: 'HIDE_CARD', sourceZone: zone, cardUid: card.uid, battlefieldIndex: bf.index });
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Play Face-Down Hidden Cards (Beginning on the NEXT turn after hiding — gains Reaction, ignores base cost!)
+  for (const bf of state.battlefields) {
+    for (const h of bf.hiddenCards) {
+      if (h.controller !== seat) continue;
+      if (state.turn <= h.hiddenOnTurn) continue;
+      const def = CARDS[h.cardId];
+      if (def.cardType === 'Spell' && !canSpellHaveTargets(state, seat, h.cardId, bf.index)) continue;
+      actions.push({
+        type: 'PLAY_CARD',
+        sourceZone: 'hidden',
+        cardUid: h.uid,
+        battlefieldIndex: bf.index,
+        location: bfLoc(bf.index),
+      });
+    }
+  }
+
+  // 4. Activated Legend Ability
+  const legDef = CARDS[player.legendCardId];
+  if (legDef.hasActivated && !player.legendExhausted) {
+    const timingOk =
+      legDef.activatedTiming === 'reaction'
+        ? true
+        : legDef.activatedTiming === 'action'
+        ? !isClosed
+        : isNeutralOpen;
+    if (timingOk) {
+      const canAfford = solvePayment(state, seat, legDef.activatedCostEnergy ?? 0, legDef.activatedCostPower ?? 0, 'Any') !== null;
+      let validEffect = true;
+      if (player.legendCardId === 'ogn-253-298') validEffect = isLegionActive(state, seat);
+      if (player.legendCardId === 'ogn-257-298') validEffect = state.units.some((u) => u.controller === seat);
+      if (player.legendCardId === 'ogn-259-298') validEffect = state.units.some((u) => u.controller === seat);
+      if (player.legendCardId === 'ogn-263-298') {
+        validEffect =
+          Boolean(player.championZone && CARDS[player.championZone.cardId].tags.includes('Teemo')) ||
+          state.units.some((u) => u.owner === seat && CARDS[u.cardId].tags.includes('Teemo'));
+      }
+      if (player.legendCardId === 'ogn-267-298') validEffect = state.units.length > 0;
+      if (canAfford && validEffect) {
+        actions.push({ type: 'ACTIVATE_LEGEND' });
+      }
+    }
+  }
+
+  // 5. Activated Gear Abilities
+  for (const g of player.gear) {
+    const gDef = CARDS[g.cardId];
+    if (!gDef.hasActivated) continue;
+    if (gDef.activatedExhausts && g.exhausted) continue;
+    const timingOk =
+      gDef.activatedTiming === 'reaction' ? true : gDef.activatedTiming === 'action' ? !isClosed : isNeutralOpen;
+    if (!timingOk) continue;
+    if (!solvePayment(state, seat, gDef.activatedCostEnergy ?? 0, gDef.activatedCostPower ?? 0, 'Any')) continue;
+    let validEffect = true;
+    if (g.cardId === 'ogn-017-298') validEffect = state.units.some((u) => isBattlefieldLoc(u.location));
+    if (g.cardId === 'ogn-021-298') validEffect = isLegionActive(state, seat);
+    if (g.cardId === 'ogn-090-298') validEffect = state.units.length > 0;
+    if (g.cardId === 'ogn-124-298') validEffect = state.units.some((u) => u.controller === seat && u.exhausted);
+    if (g.cardId === 'ogn-184-298') validEffect = state.units.some((u) => u.controller === seat && isBattlefieldLoc(u.location));
+    if (g.cardId === 'ogn-212-298') validEffect = player.trash.length > 0;
+    if (validEffect) actions.push({ type: 'ACTIVATE_GEAR', gearUid: g.uid });
+  }
+
+  // 6. Activated Unit Abilities (Neutral Open)
+  if (isNeutralOpen) {
+    for (const u of state.units) {
+      if (u.controller !== seat) continue;
+      if (u.cardId === 'ogn-036-298' && player.trash.length > 0) {
+        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+      } else if (u.cardId === 'ogn-078-298' && !u.exhausted) {
+        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+      } else if (u.cardId === 'ogn-164a-298' && u.buffs > 0) {
+        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+      }
+    }
+  }
+
+  // 7. Standard Move (Neutral Open: single units AND simultaneous multi-unit groups to same destination! Core Rules 144.3)
+  if (isNeutralOpen) {
+    const readyUnits = state.units.filter((u) => u.controller === seat && !u.exhausted);
+    const byDest = new Map<LocationId, string[]>();
+    for (const u of readyUnits) {
+      const dests = validStandardMoveDestinations(state, u);
+      for (const dest of dests) {
+        actions.push({ type: 'MOVE_UNITS', unitUids: [u.uid], destination: dest });
+        const list = byDest.get(dest) ?? [];
+        list.push(u.uid);
+        byDest.set(dest, list);
+      }
+    }
+    // Add coordinated full-squad move action whenever 2+ ready units can move to the same Battlefield
+    for (const [dest, uids] of byDest.entries()) {
+      if (uids.length >= 2 && isBattlefieldLoc(dest)) {
+        actions.push({ type: 'MOVE_UNITS', unitUids: uids, destination: dest });
+      }
+    }
+  }
+
+  // 8. Manual Rune Tap / Recycle (optional tactical control — auto-pay also handles everything automatically)
+  for (const r of player.runes) {
+    if (!r.exhausted) {
+      actions.push({ type: 'TAP_RUNE', runeUid: r.uid });
+    }
+    actions.push({ type: 'RECYCLE_RUNE', runeUid: r.uid });
+  }
+
+  // 9. Pass Priority (Closed Chain or Showdown) or End Turn (Neutral Open)
+  if (isClosed || isShowdown) {
+    actions.push({ type: 'PASS_PRIORITY' });
+  } else if (isNeutralOpen) {
+    actions.push({ type: 'END_TURN' });
+  }
+
+  return actions;
+}
+
+/**
+ * Explain cleanly why a card or action cannot currently be taken (Rule 8: whyNot!).
+ */
+export function whyNotPlayCard(state: GameState, seat: Seat, cardId: string): string | null {
+  if (state.winner !== null) return 'Match is over.';
+  if (state.pendingChoice) return 'Resolve the active prompt first.';
+  if (activeSeat(state) !== seat) return 'Waiting for opponent priority.';
+  const def = CARDS[cardId];
+  if (!canPlayCardNow(state, seat, cardId, false)) {
+    if (state.chain.length > 0) return `${def.fullName} needs Reaction to play while a Chain is resolving.`;
+    if (state.showdown) return `${def.fullName} needs Action or Reaction to play during a Showdown.`;
+    return 'Can only play this during your Main Phase.';
+  }
+  const cost = queryCardCost(state, seat, cardId);
+  if (!solvePayment(state, seat, cost.energy, cost.power, cost.powerDomain, { isSpell: def.cardType === 'Spell' })) {
+    const parts = [];
+    if (cost.energy > 0) parts.push(`${cost.energy} Energy`);
+    if (cost.power > 0) parts.push(`${cost.power} ${cost.powerDomain} Power`);
+    return `Need ${parts.join(' + ')} (tap/recycle Runes).`;
+  }
+  if (def.cardType === 'Spell' && !canSpellHaveTargets(state, seat, cardId)) {
+    return `No legal targets currently on board for ${def.fullName}.`;
+  }
+  if (cardId === 'ogn-208-298' && !state.units.some((u) => u.controller === seat)) {
+    return 'Cruel Patron requires sacrificing a friendly unit.';
+  }
+  return null;
+}
+
+/**
+ * Pure deterministic reducer: apply an Action and return a brand-new GameState!
+ */
+export function apply(prev: GameState, action: Action): GameState {
+  const state = cloneState(prev);
+  state.actionHistory.push(action);
+
+  if (action.type === 'CONCEDE') {
+    const winner = opponentOf(action.seat);
+    state.winner = winner;
+    state.winReason = `${seatLabel(action.seat)} conceded`;
+    state.phase = 'GAME_OVER';
+    logEvent(state, action.seat, 'GAME_OVER', `${seatLabel(action.seat)} conceded.`);
+    return state;
+  }
+
+  if (state.winner !== null) return state;
+
+  // --- MULLIGAN ---
+  if (action.type === 'MULLIGAN_SUBMIT') {
+    const ch = state.pendingChoice;
+    if (!ch || ch.kind !== 'mulligan') return state;
+    const seat = ch.seat;
+    const player = state.players[seat];
+    const setAside: CardInstance[] = [];
+    for (const uid of action.cardUids.slice(0, 2)) {
+      const idx = player.hand.findIndex((c) => c.uid === uid);
+      if (idx >= 0) setAside.push(player.hand.splice(idx, 1)[0]);
+    }
+    // Core Rules 117.2: Draw as many as set aside
+    for (let i = 0; i < setAside.length; i++) {
+      const c = player.mainDeck.shift();
+      if (c) player.hand.push(c);
+    }
+    // Core Rules 117.3: Recycle set-aside cards to bottom of Main Deck (randomized if 2+)
+    if (setAside.length > 0) {
+      shuffleInPlace(state, setAside);
+      player.mainDeck.push(...setAside);
+    }
+    player.mulliganDone = true;
+    logEvent(
+      state,
+      seat,
+      'MULLIGAN',
+      `${seatLabel(seat)} ${setAside.length === 0 ? 'kept opening 4' : `mulliganed ${setAside.length} card${setAside.length > 1 ? 's' : ''}`}.`
+    );
+    promptNextMulligan(state);
+    return state;
+  }
+
+  // --- PENDING CHOICE ---
+  if (action.type === 'CHOOSE') {
+    const ch = state.pendingChoice;
+    if (!ch || ch.id !== action.choiceId) return state;
+    state.pendingChoice = null;
+    if (ch.kind === 'assign_damage_order') {
+      const side = ch.resume.op === 'combat_assign_attacker' ? 'attacker' : 'defender';
+      resumeCombatDamageOrder(state, side, action.selectedIds[0]);
+      runCleanupAndDrain(state);
+      return state;
+    }
+    resumePendingChoice(state, ch, action.selectedIds);
+    runCleanupAndDrain(state);
+    return state;
+  }
+
+  const seat = activeSeat(state);
+  const player = state.players[seat];
+
+  // --- MANUAL RUNE TAP / RECYCLE ---
+  if (action.type === 'TAP_RUNE') {
+    const r = player.runes.find((x) => x.uid === action.runeUid && !x.exhausted);
+    if (r) {
+      r.exhausted = true;
+      player.runePool.energy += 1;
+      logEvent(state, seat, 'RUNE_EXHAUST', `${seatLabel(seat)} exhausted ${CARDS[r.cardId].fullName} (+1 Energy).`, { sourceCardId: r.cardId });
+    }
+    return state;
+  }
+  if (action.type === 'RECYCLE_RUNE') {
+    const idx = player.runes.findIndex((x) => x.uid === action.runeUid);
+    if (idx >= 0) {
+      const [r] = player.runes.splice(idx, 1);
+      r.exhausted = false;
+      player.runeDeck.push(r);
+      player.runePool.power[r.domain] += 1;
+      logEvent(state, seat, 'RUNE_RECYCLE', `${seatLabel(seat)} recycled ${CARDS[r.cardId].fullName} (+1 ${r.domain} Power).`, { sourceCardId: r.cardId });
+    }
+    return state;
+  }
+
+  // --- HIDE A CARD FACEDOWN AT A CONTROLLED BATTLEFIELD ---
+  if (action.type === 'HIDE_CARD') {
+    if (!canHideAtBattlefield(state, seat, action.battlefieldIndex)) return state;
+    let card: CardInstance | null = null;
+    if (action.sourceZone === 'hand') {
+      const idx = player.hand.findIndex((c) => c.uid === action.cardUid);
+      if (idx >= 0) card = player.hand.splice(idx, 1)[0];
+    } else if (action.sourceZone === 'champion' && player.championZone?.uid === action.cardUid) {
+      card = player.championZone;
+      player.championZone = null;
+    }
+    if (!card) return state;
+
+    if (!player.freeHideThisTurn) {
+      // Teemo Legend prefers paying 1 Energy instead of recycling a Rune for Power!
+      const teemoPlan = player.legendCardId === 'ogn-263-298' ? solvePayment(state, seat, 1, 0, 'Any') : null;
+      if (teemoPlan) {
+        executePayment(state, seat, teemoPlan, 'Any');
+      } else {
+        const plan = solvePayment(state, seat, 0, 1, 'Any');
+        if (!plan) {
+          player.hand.push(card);
+          return state;
+        }
+        executePayment(state, seat, plan, 'Any');
+      }
+    }
+
+    state.battlefields[action.battlefieldIndex].hiddenCards.push({
+      uid: card.uid,
+      cardId: card.cardId,
+      owner: seat,
+      controller: seat,
+      hiddenOnTurn: state.turn,
+      battlefieldIndex: action.battlefieldIndex,
+    });
+    logEvent(
+      state,
+      seat,
+      'CARD_HIDE',
+      `${seatLabel(seat)} hid a card face-down at ${CARDS[state.battlefields[action.battlefieldIndex].cardId].fullName}.`,
+      { battlefieldIndex: action.battlefieldIndex }
+    );
+    return state;
+  }
+
+  // --- PLAY CARD ---
+  if (action.type === 'PLAY_CARD') {
+    let card: CardInstance | null = null;
+    let fromHiddenBf: 0 | 1 | undefined = undefined;
+
+    if (action.sourceZone === 'hand') {
+      const idx = player.hand.findIndex((c) => c.uid === action.cardUid);
+      if (idx >= 0) card = player.hand.splice(idx, 1)[0];
+    } else if (action.sourceZone === 'champion' && player.championZone?.uid === action.cardUid) {
+      card = player.championZone;
+      player.championZone = null;
+    } else if (action.sourceZone === 'hidden' && action.battlefieldIndex !== undefined) {
+      const bf = state.battlefields[action.battlefieldIndex];
+      const idx = bf.hiddenCards.findIndex((h) => h.uid === action.cardUid && h.controller === seat);
+      if (idx >= 0) {
+        const [h] = bf.hiddenCards.splice(idx, 1);
+        card = { uid: h.uid, cardId: h.cardId, owner: h.owner, controller: h.controller };
+        fromHiddenBf = bf.index;
+      }
+    }
+    if (!card) return state;
+
+    const def = CARDS[card.cardId];
+    const cost = queryCardCost(state, seat, card.cardId, {
+      fromHidden: fromHiddenBf !== undefined,
+      accelerate: action.accelerate,
+      extraCost: action.extraCost,
+    });
+
+    // Optional spend-buff free cast for Wallop / Call to Glory
+    if (action.extraCost && (card.cardId === 'ogn-146-298' || card.cardId === 'ogn-207-298')) {
+      const donor = state.units.find((u) => u.controller === seat && u.buffs > 0);
+      if (!donor) return state;
+      donor.buffs -= 1;
+    } else {
+      const plan = solvePayment(state, seat, cost.energy, cost.power, cost.powerDomain, { isSpell: def.cardType === 'Spell' });
+      if (!plan) return state;
+      executePayment(state, seat, plan, cost.powerDomain);
+    }
+
+    // Cruel Patron (`ogn-208-298`): kill a friendly unit as additional cost
+    if (card.cardId === 'ogn-208-298') {
+      const sac = state.units.filter((u) => u.controller === seat).sort((a, b) => queryUnitMight(state, a) - queryUnitMight(state, b))[0];
+      if (sac) killUnit(state, sac, { sourceSeat: seat, sourceCardId: card.cardId });
+    }
+
+    // Record cards played this turn (for Legion, Darius Trifarian, Viktor Innovator, Ember Monk)
+    player.cardsPlayedThisTurn += 1;
+    if (def.cardType === 'Spell' && player.nextSpellCostReduction > 0) {
+      player.nextSpellCostReduction = 0;
+    }
+
+    // Darius, Trifarian (`ogn-027-298`): When you play your second card in a turn, +2 Might & ready me
+    if (player.cardsPlayedThisTurn === 2) {
+      for (const u of state.units) {
+        if (u.controller === seat && u.cardId === 'ogn-027-298') {
+          u.tempMightTurn += 2;
+          u.exhausted = false;
+          logEvent(state, seat, 'STAT_MOD', 'Darius, Trifarian surged (+2 Might and readied)!', { sourceCardId: u.cardId, targetUid: u.uid, amount: 2 });
+        }
+      }
+    }
+
+    // Viktor, Innovator (`ogn-117-298`): When you play a card on opponent's turn, play a 1M Recruit token in base
+    if (seat !== state.turnPlayer) {
+      for (const u of state.units) {
+        if (u.controller === seat && u.cardId === 'ogn-117-298') {
+          state.pendingQueue.push({ controller: seat, sourceUid: u.uid, sourceCardId: u.cardId, effectId: 'act-ogn-265-298', label: 'Viktor, Innovator: Deploy Recruit token' });
+        }
+      }
+    }
+
+    // Ember Monk (`ogn-167-298`): When you play a card from Hidden, +2 Might this turn
+    if (fromHiddenBf !== undefined) {
+      for (const u of state.units) {
+        if (u.controller === seat && u.cardId === 'ogn-167-298') {
+          u.tempMightTurn += 2;
+          logEvent(state, seat, 'STAT_MOD', 'Ember Monk gained +2 Might from Hidden ambush!', { sourceCardId: u.cardId, targetUid: u.uid, amount: 2 });
+        }
+      }
+    }
+
+    // Ravenbloom Student (`ogn-103-298`): When you play a spell, +1 Might this turn
+    if (def.cardType === 'Spell') {
+      for (const u of state.units) {
+        if (u.controller === seat && u.cardId === 'ogn-103-298') {
+          u.tempMightTurn += 1;
+          logEvent(state, seat, 'STAT_MOD', 'Ravenbloom Student gained +1 Might this turn.', { sourceCardId: u.cardId, targetUid: u.uid, amount: 1 });
+        }
+      }
+    }
+
+    const playEventType = fromHiddenBf !== undefined ? 'HIDDEN_REVEAL' : 'CARD_PLAY';
+    logEvent(
+      state,
+      seat,
+      playEventType,
+      `${seatLabel(seat)} ${fromHiddenBf !== undefined ? 'revealed Hidden' : 'played'} ${def.fullName}${action.accelerate ? ' (Accelerated!)' : ''}${action.location ? ` to ${locLabel(action.location)}` : ''}.`,
+      {
+        sourceCardId: card.cardId,
+        sourceUid: card.uid,
+        targetLocation: action.location,
+        battlefieldIndex: fromHiddenBf ?? (action.location ? locToBfIndex(action.location) ?? undefined : undefined),
+      }
+    );
+
+    if (def.cardType === 'Unit') {
+      const loc = fromHiddenBf !== undefined ? bfLoc(fromHiddenBf) : (action.location ?? baseOf(seat));
+      deployUnitFromCard(state, seat, card, loc, Boolean(action.accelerate), {
+        extraPaid: action.extraCost,
+        fromHiddenBf,
+      });
+      if (state.showdown) {
+        // Playing a card during Showdown passes Focus when Chain closes
+        state.showdown.consecutivePasses = 0;
+        const nextSeat = opponentOf(seat);
+        state.showdown.focus = nextSeat;
+        state.showdown.priority = nextSeat;
+      }
+      runCleanupAndDrain(state);
+      return state;
+    }
+
+    if (def.cardType === 'Gear') {
+      const gear: BoardGear = {
+        uid: allocUid(state, 'g'),
+        cardId: card.cardId,
+        owner: seat,
+        controller: seat,
+        exhausted: false,
+        playedFromHidden: fromHiddenBf !== undefined,
+      };
+      player.gear.push(gear);
+      triggerOnPlayGear(state, gear);
+      if (state.showdown) {
+        state.showdown.consecutivePasses = 0;
+        const nextSeat = opponentOf(seat);
+        state.showdown.focus = nextSeat;
+        state.showdown.priority = nextSeat;
+      }
+      runCleanupAndDrain(state);
+      return state;
+    }
+
+    // Spell -> placed on the Chain! (Core Rules 327–340)
+    const ci = {
+      uid: allocUid(state, 'ci'),
+      kind: 'spell' as const,
+      controller: seat,
+      sourceUid: card.uid,
+      sourceCardId: card.cardId,
+      label: def.fullName,
+      effectId: def.effectId,
+      targetUids: [],
+      fromHiddenBattlefield: fromHiddenBf,
+      snapshotCard: card,
+    };
+    state.chain.push(ci);
+    state.chainPasses = 0;
+
+    // Give opponent Reaction window ONLY if they have a playable Reaction card/hidden card (auto-pass empty reaction windows for snappy flow while obeying 1:1 Counterspell / Reaction rules!)
+    const opp = opponentOf(seat);
+    if (hasAnyReactionOption(state, opp)) {
+      state.chainPriority = opp;
+    } else {
+      resolveTopOfChain(state);
+    }
+    runCleanupAndDrain(state);
+    return state;
+  }
+
+  // --- MOVE UNITS (Standard Move, single or simultaneous group) ---
+  if (action.type === 'MOVE_UNITS') {
+    const units = action.unitUids
+      .map((uid) => state.units.find((u) => u.uid === uid && u.controller === seat && !u.exhausted))
+      .filter((x): x is NonNullable<typeof x> => Boolean(x));
+    if (units.length === 0) return state;
+    moveUnits(state, units, action.destination, { exhaust: true, movingSeat: seat });
+    runCleanupAndDrain(state);
+    return state;
+  }
+
+  // --- ACTIVATE LEGEND ---
+  if (action.type === 'ACTIVATE_LEGEND') {
+    const legDef = CARDS[player.legendCardId];
+    if (player.legendExhausted) return state;
+    const plan = solvePayment(state, seat, legDef.activatedCostEnergy ?? 0, legDef.activatedCostPower ?? 0, 'Any');
+    if (!plan) return state;
+    executePayment(state, seat, plan, 'Any');
+    player.legendExhausted = true;
+    if (player.legendCardId === 'ogn-247-298') {
+      player.runePool.spellOnlyPower += 1;
+      logEvent(state, seat, 'ABILITY_ACTIVATE', 'Daughter of the Void added +1 Spell Power.', { sourceCardId: player.legendCardId });
+      return state;
+    }
+    if (player.legendCardId === 'ogn-253-298') {
+      player.runePool.energy += 1;
+      logEvent(state, seat, 'ABILITY_ACTIVATE', 'Hand of Noxus (Legion) added +1 Energy.', { sourceCardId: player.legendCardId });
+      return state;
+    }
+    logEvent(state, seat, 'ABILITY_ACTIVATE', `${seatLabel(seat)} activated ${legDef.fullName}.`, { sourceCardId: player.legendCardId });
+    resolveChainEffect(state, {
+      uid: allocUid(state, 'ab'),
+      kind: 'ability',
+      controller: seat,
+      sourceUid: `legend-${seat}`,
+      sourceCardId: player.legendCardId,
+      label: legDef.fullName,
+      effectId: `act-${player.legendCardId}`,
+      targetUids: [],
+    });
+    runCleanupAndDrain(state);
+    return state;
+  }
+
+  // --- ACTIVATE GEAR ---
+  if (action.type === 'ACTIVATE_GEAR') {
+    const gear = player.gear.find((g) => g.uid === action.gearUid);
+    if (!gear) return state;
+    const gDef = CARDS[gear.cardId];
+    if (gDef.activatedExhausts && gear.exhausted) return state;
+    const plan = solvePayment(state, seat, gDef.activatedCostEnergy ?? 0, gDef.activatedCostPower ?? 0, 'Any');
+    if (!plan) return state;
+    executePayment(state, seat, plan, 'Any');
+    if (gDef.activatedExhausts) gear.exhausted = true;
+
+    // Resource-adding seals & Energy Conduit
+    if (gear.cardId === 'ogn-098-298') {
+      player.runePool.energy += 1;
+      logEvent(state, seat, 'ABILITY_ACTIVATE', 'Energy Conduit added +1 Energy.', { sourceCardId: gear.cardId });
+      return state;
+    }
+    if (['ogn-040-298', 'ogn-081-298', 'ogn-120-298', 'ogn-163-298', 'ogn-204-298', 'ogn-245-298'].includes(gear.cardId)) {
+      const dom = gDef.domains[0] ?? 'Fury';
+      player.runePool.power[dom] += 1;
+      logEvent(state, seat, 'ABILITY_ACTIVATE', `${gDef.fullName} added +1 ${dom} Power.`, { sourceCardId: gear.cardId });
+      return state;
+    }
+    if (gear.cardId === 'ogn-212-298') {
+      killGear(state, seat, gear.uid, gear.cardId);
+    }
+    logEvent(state, seat, 'ABILITY_ACTIVATE', `${seatLabel(seat)} activated ${gDef.fullName}.`, { sourceCardId: gear.cardId });
+    resolveChainEffect(state, {
+      uid: allocUid(state, 'ab'),
+      kind: 'ability',
+      controller: seat,
+      sourceUid: gear.uid,
+      sourceCardId: gear.cardId,
+      label: gDef.fullName,
+      effectId: `act-${gear.cardId}`,
+      targetUids: [],
+    });
+    runCleanupAndDrain(state);
+    return state;
+  }
+
+  // --- ACTIVATE UNIT ---
+  if (action.type === 'ACTIVATE_UNIT') {
+    const unit = state.units.find((u) => u.uid === action.unitUid && u.controller === seat);
+    if (!unit) return state;
+    const uDef = CARDS[unit.cardId];
+    if (uDef.activatedExhausts) unit.exhausted = true;
+    logEvent(state, seat, 'ABILITY_ACTIVATE', `${seatLabel(seat)} activated ${uDef.fullName}.`, { sourceCardId: unit.cardId, sourceUid: unit.uid });
+    resolveChainEffect(state, {
+      uid: allocUid(state, 'ab'),
+      kind: 'ability',
+      controller: seat,
+      sourceUid: unit.uid,
+      sourceCardId: unit.cardId,
+      label: uDef.fullName,
+      effectId: `act-${unit.cardId}`,
+      targetUids: [],
+    });
+    runCleanupAndDrain(state);
+    return state;
+  }
+
+  // --- PASS PRIORITY (Chain or Showdown) ---
+  if (action.type === 'PASS_PRIORITY') {
+    if (state.chain.length > 0) {
+      state.chainPasses += 1;
+      const nextSeat = opponentOf(seat);
+      if (state.chainPasses >= 2 || !hasAnyReactionOption(state, nextSeat)) {
+        resolveTopOfChain(state);
+      } else {
+        state.chainPriority = nextSeat;
+      }
+      runCleanupAndDrain(state);
+      return state;
+    }
+
+    if (state.showdown) {
+      state.showdown.consecutivePasses += 1;
+      if (state.showdown.consecutivePasses >= 2) {
+        resolveShowdownClose(state);
+      } else {
+        const nextSeat = opponentOf(seat);
+        state.showdown.focus = nextSeat;
+        state.showdown.priority = nextSeat;
+      }
+      runCleanupAndDrain(state);
+      return state;
+    }
+    return state;
+  }
+
+  // --- END TURN ---
+  if (action.type === 'END_TURN') {
+    if (state.chain.length === 0 && !state.showdown && state.phase === 'MAIN' && seat === state.turnPlayer) {
+      endTurn(state);
+    }
+    return state;
+  }
+
+  return state;
+}
+
+function hasAnyReactionOption(state: GameState, seat: Seat): boolean {
+  const player = state.players[seat];
+  for (const c of player.hand) {
+    const d = CARDS[c.cardId];
+    if (!d.keywords.includes('Reaction')) continue;
+    if (d.cardType === 'Spell' && !canSpellHaveTargets(state, seat, c.cardId)) continue;
+    const cost = queryCardCost(state, seat, c.cardId);
+    if (solvePayment(state, seat, cost.energy, cost.power, cost.powerDomain, { isSpell: d.cardType === 'Spell' })) {
+      return true;
+    }
+  }
+  for (const bf of state.battlefields) {
+    for (const h of bf.hiddenCards) {
+      if (h.controller !== seat || state.turn <= h.hiddenOnTurn) continue;
+      const d = CARDS[h.cardId];
+      if (d.cardType === 'Spell' && !canSpellHaveTargets(state, seat, h.cardId, bf.index)) continue;
+      return true;
+    }
+  }
+  return false;
+}
+
+function resolveTopOfChain(state: GameState): void {
+  while (state.chain.length > 0) {
+    const item = state.chain.pop()!;
+    state.chainPasses = 0;
+    state.chainPriority = null;
+
+    if (item.snapshotCard) {
+      state.players[item.snapshotCard.owner].trash.push(item.snapshotCard);
+    }
+
+    if (item.countered) {
+      logEvent(state, item.controller, 'SPELL_COUNTER', `${item.label} was countered and had no effect.`, { sourceCardId: item.sourceCardId });
+      continue;
+    }
+
+    logEvent(state, item.controller, 'SPELL_RESOLVE', `${item.label} resolved.`, { sourceCardId: item.sourceCardId });
+    resolveChainEffect(state, item);
+    if (state.pendingChoice) break;
+  }
+
+  // When last item on Chain resolves during a Showdown, Focus passes to next player (Core Rules 346)
+  if (state.chain.length === 0 && state.showdown) {
+    state.showdown.consecutivePasses = 0;
+    const nextSeat = opponentOf(state.showdown.focus);
+    state.showdown.focus = nextSeat;
+    state.showdown.priority = nextSeat;
+  }
+}
+
+/**
+ * Hidden-Information Projection `view(state, seat)` (KB card-games.md §3):
+ * Redacts opponent's hand card IDs, Main Deck order, Rune Deck order, and opponent's face-down Hidden cards!
+ */
+export function view(state: GameState, seat: Seat): GameState {
+  const masked = cloneState(state);
+  const opp = opponentOf(seat);
+  let hiddenIdx = 1;
+
+  // Mask opponent hand
+  masked.players[opp].hand = masked.players[opp].hand.map(() => ({
+    uid: `hidden-hand-${hiddenIdx++}`,
+    cardId: 'HIDDEN',
+    owner: opp,
+    controller: opp,
+  }));
+
+  // Mask BOTH decks' secret order (Rule 108.4.e & 108.5.d):
+  // Own deck keeps cardIds sorted for open-info deck viewer (Rule 30), hiding draw order;
+  // Opponent deck is completely masked!
+  masked.players[seat].mainDeck = [...masked.players[seat].mainDeck]
+    .sort((a, b) => a.cardId.localeCompare(b.cardId))
+    .map((c, i) => ({ ...c, uid: `own-deck-${i}` }));
+
+  masked.players[opp].mainDeck = masked.players[opp].mainDeck.map((_, i) => ({
+    uid: `hidden-deck-${i}`,
+    cardId: 'HIDDEN',
+    owner: opp,
+    controller: opp,
+  }));
+
+  masked.players[opp].runeDeck = masked.players[opp].runeDeck.map((_, i) => ({
+    uid: `hidden-rdeck-${i}`,
+    cardId: 'HIDDEN',
+    domain: 'Fury',
+    exhausted: false,
+  }));
+
+  // Mask opponent's face-down Hidden cards on Battlefields (Rule 107.3.f)
+  for (const bf of masked.battlefields) {
+    bf.hiddenCards = bf.hiddenCards.map((h, i) =>
+      h.controller === opp
+        ? { ...h, uid: `hidden-bf${bf.index}-${i}`, cardId: 'HIDDEN' }
+        : h
+    );
+  }
+
+  return masked;
+}
+
+export interface MatchTrace {
+  version: 1;
+  config: MatchConfig;
+  actions: Action[];
+}
+
+export function makeTrace(state: GameState): MatchTrace {
+  return {
+    version: 1,
+    config: state.meta,
+    actions: state.actionHistory,
+  };
+}
+
+export function replayTrace(trace: MatchTrace): GameState {
+  let st = createGame(trace.config);
+  for (const act of trace.actions) {
+    st = apply(st, act);
+  }
+  return st;
+}

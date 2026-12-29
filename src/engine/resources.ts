@@ -1,0 +1,303 @@
+// ONE DOOR FOR RUNE POOL, ENERGY, POWER & AUTO-PAY SOLVER (Core Rules 160–168)
+import { CARDS } from '../data/cards.ts';
+import type { BoardRune, Domain, GameState, RunePool, Seat } from './types.ts';
+
+export const ALL_DOMAINS: Domain[] = ['Fury', 'Calm', 'Mind', 'Body', 'Chaos', 'Order'];
+
+export function emptyRunePool(): RunePool {
+  return {
+    energy: 0,
+    power: { Fury: 0, Calm: 0, Mind: 0, Body: 0, Chaos: 0, Order: 0 },
+    anyPower: 0,
+    spellOnlyPower: 0,
+  };
+}
+
+export function clearRunePool(pool: RunePool): void {
+  pool.energy = 0;
+  for (const d of ALL_DOMAINS) pool.power[d] = 0;
+  pool.anyPower = 0;
+  pool.spellOnlyPower = 0;
+}
+
+export interface PaymentPlan {
+  poolEnergy: number;
+  tapRunes: string[];
+  tapEnergyGears: string[];
+  useDariusLegend: boolean;
+  poolDomainPower: number;
+  poolAnyPower: number;
+  poolSpellPower: number;
+  useKaisaLegend: boolean;
+  tapSealGears: string[];
+  recycleRunes: string[];
+}
+
+/**
+ * Compute whether `seat` can pay `energyCost` Energy + `powerCost` Power (of `powerDomain`, or 'Any')
+ * using current Rune Pool + ready Runes + recyclable Runes + free reaction resource abilities
+ * (Seals, Energy Conduit, Kai'Sa Legend for Spells, Darius Legend when Legion is active).
+ *
+ * CRITICAL RIFTBOUND RULE (Core Rules 164.2.a & 164.2.b):
+ * A Basic Rune can be EXHAUSTED for [1] Energy AND STILL RECYCLED (even while exhausted!) for [C] Power!
+ * Therefore our solver taps ready runes for Energy first, and when recycling for Power prefers ALREADY-EXHAUSTED
+ * matching runes first before touching ready runes — 100% optimal and 100% rules-legal!
+ */
+export function solvePayment(
+  state: GameState,
+  seat: Seat,
+  energyCost: number,
+  powerCost: number,
+  powerDomain: Domain | 'Any',
+  opts?: { isSpell?: boolean; powerDomainsAllowed?: Domain[] }
+): PaymentPlan | null {
+  const player = state.players[seat];
+  const pool = player.runePool;
+  const plan: PaymentPlan = {
+    poolEnergy: 0,
+    tapRunes: [],
+    tapEnergyGears: [],
+    useDariusLegend: false,
+    poolDomainPower: 0,
+    poolAnyPower: 0,
+    poolSpellPower: 0,
+    useKaisaLegend: false,
+    tapSealGears: [],
+    recycleRunes: [],
+  };
+
+  // --- STEP 1: ENERGY ---
+  let remEnergy = Math.max(0, energyCost);
+  const fromPoolE = Math.min(remEnergy, pool.energy);
+  plan.poolEnergy = fromPoolE;
+  remEnergy -= fromPoolE;
+
+  // Ready Energy Conduit gear first (doesn't consume rune flexibility)
+  if (remEnergy > 0) {
+    for (const g of player.gear) {
+      if (remEnergy <= 0) break;
+      if (!g.exhausted && g.cardId === 'ogn-098-298') {
+        plan.tapEnergyGears.push(g.uid);
+        remEnergy--;
+      }
+    }
+  }
+
+  // Darius Legend: [T]: [Reaction], [Legion] — Add [1]
+  if (remEnergy > 0 && player.legendCardId === 'ogn-253-298' && !player.legendExhausted && player.cardsPlayedThisTurn > 0) {
+    plan.useDariusLegend = true;
+    remEnergy--;
+  }
+
+  // Ready Runes tapped for Energy (prefer tapping runes that match needed powerDomain first so we can recycle them!)
+  const readyRunes = player.runes.filter((r) => !r.exhausted);
+  const domainSet = new Set<Domain>(
+    opts?.powerDomainsAllowed ?? (powerDomain === 'Any' ? ALL_DOMAINS : [powerDomain])
+  );
+  const sortedReady = [...readyRunes].sort((a, b) => {
+    const aMatch = domainSet.has(a.domain) ? 0 : 1;
+    const bMatch = domainSet.has(b.domain) ? 0 : 1;
+    return aMatch - bMatch;
+  });
+
+  if (remEnergy > 0) {
+    for (const r of sortedReady) {
+      if (remEnergy <= 0) break;
+      plan.tapRunes.push(r.uid);
+      remEnergy--;
+    }
+  }
+  if (remEnergy > 0) return null;
+
+  // --- STEP 2: POWER ---
+  let remPower = Math.max(0, powerCost);
+  if (remPower === 0) return plan;
+
+  // 2a. Spell-only power in pool (if playing a Spell)
+  if (opts?.isSpell && pool.spellOnlyPower > 0) {
+    const take = Math.min(remPower, pool.spellOnlyPower);
+    plan.poolSpellPower = take;
+    remPower -= take;
+  }
+
+  // 2b. Kai'Sa Legend ([T]: Add [A] for spells only)
+  if (remPower > 0 && opts?.isSpell && player.legendCardId === 'ogn-247-298' && !player.legendExhausted) {
+    plan.useKaisaLegend = true;
+    remPower--;
+  }
+
+  // 2c. Matching domain power already in Rune Pool
+  if (remPower > 0) {
+    if (powerDomain !== 'Any') {
+      const avail = pool.power[powerDomain] || 0;
+      const take = Math.min(remPower, avail);
+      plan.poolDomainPower = take;
+      remPower -= take;
+    } else {
+      let avail = 0;
+      for (const d of domainSet) avail += pool.power[d] || 0;
+      const take = Math.min(remPower, avail);
+      plan.poolDomainPower = take;
+      remPower -= take;
+    }
+  }
+
+  // 2d. Universal (Any) power already in pool
+  if (remPower > 0 && pool.anyPower > 0) {
+    const take = Math.min(remPower, pool.anyPower);
+    plan.poolAnyPower = take;
+    remPower -= take;
+  }
+
+  // 2e. Ready Domain Seal gear (free exhaust instead of recycling a Rune!)
+  if (remPower > 0) {
+    for (const g of player.gear) {
+      if (remPower <= 0) break;
+      if (g.exhausted) continue;
+      const gDef = CARDS[g.cardId];
+      const isSeal =
+        g.cardId === 'ogn-040-298' ||
+        g.cardId === 'ogn-081-298' ||
+        g.cardId === 'ogn-120-298' ||
+        g.cardId === 'ogn-163-298' ||
+        g.cardId === 'ogn-204-298' ||
+        g.cardId === 'ogn-245-298';
+      if (isSeal && gDef.domains.some((d) => domainSet.has(d))) {
+        plan.tapSealGears.push(g.uid);
+        remPower--;
+      }
+    }
+  }
+
+  // 2f. Recycle Runes (prefer already-exhausted or just-tapped runes first!)
+  if (remPower > 0) {
+    const tappedSet = new Set(plan.tapRunes);
+    const candidates = player.runes.filter((r) => domainSet.has(r.domain));
+    // Sort: exhausted or tapped-for-this-cost first, ready runes last
+    candidates.sort((a, b) => {
+      const aEx = a.exhausted || tappedSet.has(a.uid) ? 0 : 1;
+      const bEx = b.exhausted || tappedSet.has(b.uid) ? 0 : 1;
+      return aEx - bEx;
+    });
+    for (const r of candidates) {
+      if (remPower <= 0) break;
+      plan.recycleRunes.push(r.uid);
+      remPower--;
+    }
+  }
+
+  if (remPower > 0) return null;
+  return plan;
+}
+
+export function executePayment(
+  state: GameState,
+  seat: Seat,
+  plan: PaymentPlan,
+  powerDomain: Domain | 'Any'
+): void {
+  const player = state.players[seat];
+  const pool = player.runePool;
+
+  // Spend pool energy
+  pool.energy = Math.max(0, pool.energy - plan.poolEnergy);
+
+  // Tap Energy Conduit gears
+  for (const guid of plan.tapEnergyGears) {
+    const g = player.gear.find((x) => x.uid === guid);
+    if (g) g.exhausted = true;
+  }
+
+  // Darius Legend
+  if (plan.useDariusLegend) {
+    player.legendExhausted = true;
+  }
+
+  // Tap Runes for Energy
+  for (const ruid of plan.tapRunes) {
+    const r = player.runes.find((x) => x.uid === ruid);
+    if (r) r.exhausted = true;
+  }
+
+  // Spend spell-only power
+  pool.spellOnlyPower = Math.max(0, pool.spellOnlyPower - plan.poolSpellPower);
+
+  // Kai'Sa Legend
+  if (plan.useKaisaLegend) {
+    player.legendExhausted = true;
+  }
+
+  // Spend pool domain power
+  let remDom = plan.poolDomainPower;
+  if (remDom > 0) {
+    if (powerDomain !== 'Any') {
+      const take = Math.min(remDom, pool.power[powerDomain]);
+      pool.power[powerDomain] -= take;
+      remDom -= take;
+    } else {
+      for (const d of ALL_DOMAINS) {
+        if (remDom <= 0) break;
+        const take = Math.min(remDom, pool.power[d]);
+        pool.power[d] -= take;
+        remDom -= take;
+      }
+    }
+  }
+
+  // Spend universal power
+  pool.anyPower = Math.max(0, pool.anyPower - plan.poolAnyPower);
+
+  // Tap Seals
+  for (const guid of plan.tapSealGears) {
+    const g = player.gear.find((x) => x.uid === guid);
+    if (g) g.exhausted = true;
+  }
+
+  // Recycle Runes to bottom of Rune Deck (Core Rules 417.1.b)
+  for (const ruid of plan.recycleRunes) {
+    const idx = player.runes.findIndex((x) => x.uid === ruid);
+    if (idx >= 0) {
+      const [rune] = player.runes.splice(idx, 1);
+      rune.exhausted = false;
+      player.runeDeck.push(rune);
+    }
+  }
+}
+
+export function totalAvailableEnergy(state: GameState, seat: Seat): number {
+  const p = state.players[seat];
+  let total = p.runePool.energy;
+  total += p.runes.filter((r) => !r.exhausted).length;
+  total += p.gear.filter((g) => !g.exhausted && g.cardId === 'ogn-098-298').length;
+  if (p.legendCardId === 'ogn-253-298' && !p.legendExhausted && p.cardsPlayedThisTurn > 0) total += 1;
+  return total;
+}
+
+export function totalAvailablePower(state: GameState, seat: Seat, domain: Domain | 'Any'): number {
+  const p = state.players[seat];
+  let total = p.runePool.anyPower;
+  if (domain === 'Any') {
+    for (const d of ALL_DOMAINS) total += p.runePool.power[d];
+    total += p.runes.length;
+  } else {
+    total += p.runePool.power[domain];
+    total += p.runes.filter((r) => r.domain === domain).length;
+  }
+  for (const g of p.gear) {
+    if (g.exhausted) continue;
+    const def = CARDS[g.cardId];
+    const isSeal =
+      g.cardId === 'ogn-040-298' ||
+      g.cardId === 'ogn-081-298' ||
+      g.cardId === 'ogn-120-298' ||
+      g.cardId === 'ogn-163-298' ||
+      g.cardId === 'ogn-204-298' ||
+      g.cardId === 'ogn-245-298';
+    if (isSeal && (domain === 'Any' || def.domains.includes(domain))) total += 1;
+  }
+  return total;
+}
+
+export function countRecyclableRunes(runes: BoardRune[], domain: Domain | 'Any'): number {
+  return domain === 'Any' ? runes.length : runes.filter((r) => r.domain === domain).length;
+}
