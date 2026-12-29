@@ -1,0 +1,1428 @@
+// Arcane Hextech Runesmith Arena — Main Battle Screen (KB Rules 8, 21–24, 28–36, 38–40)
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { requestAiAction } from '../ai/index.ts';
+import { audio, logEventToSfx } from '../audio/audio.ts';
+import { CARDS } from '../data/cards.ts';
+import {
+  activeSeat,
+  bfLoc,
+  canHideAtBattlefield,
+  legalActions,
+  previewCombat,
+  queryCardCost,
+  queryUnitMight,
+  totalAvailableEnergy,
+  totalAvailablePower,
+  unitsAt,
+  validStandardMoveDestinations,
+  whyNotPlayCard,
+} from '../engine/index.ts';
+import type {
+  Action,
+  AiDifficulty,
+  BoardUnit,
+  CombatForecast,
+  GameState,
+  LocationId,
+  Seat,
+} from '../engine/types.ts';
+import type { TutorialLesson } from '../tutorial/lessons.ts';
+import { PLAYMAT_URL } from './artManifest.ts';
+import { type FloatPop, planBeatsFromLog, type SpotlightBeat } from './battleBeats.ts';
+import { BattleFxLayer } from './BattleFxLayer.tsx';
+import { CardBack } from './CardBack.tsx';
+import { CardFace, type ZoomRequest } from './CardFace.tsx';
+import type { ArrowLine } from './CombatArrows.tsx';
+import { CombatForecastModal } from './CombatForecastModal.tsx';
+import { DomainIcon } from './DomainIcon.tsx';
+import { LogMessage } from './LogMessage.tsx';
+
+interface BattleArenaProps {
+  state: GameState;
+  difficulty: AiDifficulty;
+  speed: 'full' | 'quick' | 'instant';
+  autoPlay?: boolean;
+  muted: boolean;
+  tutorialLesson?: TutorialLesson | null;
+  onDispatch: (action: Action) => void;
+  onToggleMute: () => void;
+  onChangeSpeed: (s: 'full' | 'quick' | 'instant') => void;
+  onExit: () => void;
+  onRematch: () => void;
+  onNextLesson?: () => void;
+  onReplayLesson?: () => void;
+  onKeepPlayingLesson?: () => void;
+  onTutorialComplete?: (lessonId: string) => void;
+  onInspect: (req: ZoomRequest | null) => void;
+}
+
+type PileView = {
+  title: string;
+  subtitle: string;
+  cardIds: string[];
+};
+
+export function BattleArena({
+  state,
+  difficulty,
+  speed,
+  autoPlay = false,
+  muted,
+  tutorialLesson = null,
+  onDispatch,
+  onToggleMute,
+  onChangeSpeed,
+  onExit,
+  onRematch,
+  onNextLesson,
+  onReplayLesson,
+  onKeepPlayingLesson,
+  onTutorialComplete,
+  onInspect,
+}: BattleArenaProps) {
+  const [logOpen, setLogOpen] = useState(false);
+  const [pileView, setPileView] = useState<PileView | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [hideChoiceModal, setHideChoiceModal] = useState(false);
+  const [pickedIds, setPickedIds] = useState<string[]>([]);
+  const [selectedSquad, setSelectedSquad] = useState<string[]>([]);
+  const [playmatFailed, setPlaymatFailed] = useState(false);
+  const [pendingForecast, setPendingForecast] = useState<{
+    forecast: CombatForecast;
+    action: Action;
+    bfCardId: string;
+  } | null>(null);
+  const [acceleratePrompt, setAcceleratePrompt] = useState<{
+    sourceZone: 'hand' | 'champion';
+    cardUid: string;
+    cardId: string;
+    location: LocationId;
+  } | null>(null);
+
+  // Drag state (Rule 31: drag-to-play only from hand, plus drag-to-move for units!)
+  const [dragCard, setDragCard] = useState<{
+    kind: 'card' | 'unit';
+    sourceZone?: 'hand' | 'champion';
+    uid: string;
+    cardId: string;
+    x: number;
+    y: number;
+    originX: number;
+    originY: number;
+  } | null>(null);
+  const suppressClickUntilRef = useRef(0);
+
+  // FX Queue & Beat Playback (Rule 34 & 40)
+  const lastLogIdRef = useRef(state.log.length > 0 ? state.log[state.log.length - 1].id : 0);
+  const [spotQueue, setSpotQueue] = useState<SpotlightBeat[]>([]);
+  const [pops, setPops] = useState<FloatPop[]>([]);
+  const [recapPills, setRecapPills] = useState<SpotlightBeat[]>([]);
+
+  // Tutorial step tracking (Rule 38)
+  const [tutDoneNotified, setTutDoneNotified] = useState(false);
+  const activeTutStep = tutorialLesson?.steps?.[0] ?? null;
+  const tutCompleted = Boolean(activeTutStep && activeTutStep.done(state));
+
+  useEffect(() => {
+    if (tutCompleted && tutorialLesson && !tutDoneNotified) {
+      setTutDoneNotified(true);
+      onTutorialComplete?.(tutorialLesson.id);
+    }
+  }, [tutCompleted, tutorialLesson, tutDoneNotified, onTutorialComplete]);
+
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+  }, []);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = window.setTimeout(() => setToast(null), 3200);
+    return () => window.clearTimeout(t);
+  }, [toast]);
+
+  // Reset transient UI whenever choice or turn changes
+  useEffect(() => {
+    setPickedIds([]);
+    setHideChoiceModal(false);
+    setSelectedSquad([]);
+    onInspect(null);
+  }, [state.pendingChoice?.id, state.turn, onInspect]);
+
+  // Sweeper for expired floating pops
+  useEffect(() => {
+    const iv = window.setInterval(() => {
+      const now = Date.now();
+      setPops((prev) => (prev.some((p) => p.expiresAt <= now) ? prev.filter((p) => p.expiresAt > now) : prev));
+    }, 350);
+    return () => window.clearInterval(iv);
+  }, []);
+
+  // Process newly appended engine log events into Beats & SFX
+  useEffect(() => {
+    const newEvents = state.log.filter((e) => e.id > lastLogIdRef.current);
+    if (newEvents.length === 0) return;
+    lastLogIdRef.current = newEvents[newEvents.length - 1].id;
+
+    // Play deduplicated SFX
+    const playedSfx = new Set<string>();
+    for (const ev of newEvents) {
+      const sfx = logEventToSfx(ev);
+      if (sfx && !playedSfx.has(sfx)) {
+        playedSfx.add(sfx);
+        audio.playSfx(sfx);
+      }
+    }
+
+    const effSpeed = autoPlay ? 'instant' : speed;
+    const { spotlights, pops: newPops } = planBeatsFromLog(newEvents, effSpeed, Date.now());
+    if (spotlights.length > 0) {
+      setSpotQueue((prev) => [...prev, ...spotlights]);
+      setRecapPills((prev) => [...prev, ...spotlights].slice(-4));
+    }
+    if (newPops.length > 0) {
+      setPops((prev) => [...prev, ...newPops].slice(-12));
+    }
+  }, [state.log, speed, autoPlay]);
+
+  // Music escalation based on highest Victory Points on board
+  useEffect(() => {
+    if (state.winner === 0) {
+      audio.playMusic('victory');
+    } else if (state.winner === 1) {
+      audio.playMusic('defeat');
+    } else {
+      const maxPts = Math.max(state.players[0].points, state.players[1].points);
+      audio.playMusic(maxPts >= state.victoryScore - 2 ? 'tense' : 'battle');
+    }
+  }, [state.winner, state.players, state.victoryScore]);
+
+  // Keyboard shortcuts (`L` toggles Log Drawer, `Escape` cancels drag/zoom/modals)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'l' || e.key === 'L') {
+        if (document.activeElement?.tagName !== 'INPUT') {
+          setLogOpen((o) => !o);
+        }
+      } else if (e.key === 'Escape') {
+        setDragCard(null);
+        setSelectedSquad([]);
+        setPileView(null);
+        setAcceleratePrompt(null);
+        onInspect(null);
+      }
+    };
+    const onBlur = () => {
+      setDragCard(null);
+      onInspect(null);
+    };
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('blur', onBlur);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('blur', onBlur);
+    };
+  }, [onInspect]);
+
+  const activeSpotlight = spotQueue[0] ?? null;
+  const advanceSpotlight = useCallback(() => {
+    setSpotQueue((prev) => prev.slice(1));
+  }, []);
+  const skipAllSpotlights = useCallback(() => {
+    setSpotQueue([]);
+  }, []);
+
+  // Safe dispatch gate (enforces Tutorial Dojo coach filter if active)
+  const safeDispatch = useCallback(
+    (action: Action) => {
+      if (activeTutStep && !tutCompleted && !activeTutStep.allow(action, state)) {
+        showToast(activeTutStep.nudge);
+        return;
+      }
+      onInspect(null);
+      onDispatch(action);
+    },
+    [activeTutStep, tutCompleted, state, showToast, onInspect, onDispatch]
+  );
+
+  // Legal actions for current state
+  const acts = useMemo(() => legalActions(state), [state]);
+  const seatNow = activeSeat(state);
+  const isHumanTurn = !autoPlay && seatNow === 0 && state.winner === null;
+
+  // Web Worker AI turn driver (pauses while spotlights display so player reads every enemy move!)
+  const aiBusyRef = useRef(false);
+  useEffect(() => {
+    if (state.winner !== null) return;
+    if (!autoPlay && activeSpotlight) return;
+    const needAi = autoPlay ? true : seatNow === 1;
+    if (!needAi) return;
+    if (aiBusyRef.current) return;
+
+    // Tutorial scenario opponent simply passes Showdowns/turns cleanly
+    if (tutorialLesson && !tutCompleted && seatNow === 1) {
+      const t = window.setTimeout(() => {
+        const pass = acts.find((a) => a.type === 'PASS_PRIORITY' || a.type === 'END_TURN');
+        if (pass) onDispatch(pass);
+        else if (acts[0]) onDispatch(acts[0]);
+      }, 360);
+      return () => window.clearTimeout(t);
+    }
+
+    aiBusyRef.current = true;
+    const delay = autoPlay ? 15 : speed === 'instant' ? 120 : speed === 'quick' ? 320 : 520;
+    const timer = window.setTimeout(() => {
+      void requestAiAction(state, seatNow, difficulty).then((act) => {
+        aiBusyRef.current = false;
+        onDispatch(act);
+      });
+    }, delay);
+
+    return () => {
+      window.clearTimeout(timer);
+      aiBusyRef.current = false;
+    };
+  }, [state, seatNow, difficulty, autoPlay, speed, activeSpotlight, tutorialLesson, tutCompleted, acts, onDispatch]);
+
+  // Helper: check playable hand / champion / hidden cards
+  const playableCardUids = useMemo(() => {
+    const s = new Set<string>();
+    if (!isHumanTurn) return s;
+    for (const a of acts) {
+      if (a.type === 'PLAY_CARD') s.add(a.cardUid);
+    }
+    return s;
+  }, [acts, isHumanTurn]);
+
+  const hideableCardUids = useMemo(() => {
+    const map = new Map<string, (0 | 1)[]>();
+    if (!isHumanTurn) return map;
+    for (const a of acts) {
+      if (a.type === 'HIDE_CARD') {
+        const arr = map.get(a.cardUid) ?? [];
+        arr.push(a.battlefieldIndex);
+        map.set(a.cardUid, arr);
+      }
+    }
+    return map;
+  }, [acts, isHumanTurn]);
+
+  // Option A direct on-board targeting check (Gundam Forge M10 standard!):
+  // When all options of a SELECT_TARGET / assign_damage_order choice are units currently on the board,
+  // skip covering the board with a modal and highlight those exact units directly!
+  const onBoardChoice = useMemo(() => {
+    const ch = state.pendingChoice;
+    if (!ch || ch.seat !== 0) return null;
+    if (ch.kind !== 'select_target' && ch.kind !== 'assign_damage_order') return null;
+    if (ch.options.length === 0) return null;
+    const allOnBoard = ch.options.every((o) => o.zone === 'board' && o.uid && state.units.some((u) => u.uid === o.uid));
+    return allOnBoard ? ch : null;
+  }, [state.pendingChoice, state.units]);
+
+  const handleOnBoardPick = (uid: string) => {
+    if (!onBoardChoice) return;
+    if (!onBoardChoice.options.some((o) => o.id === uid)) return;
+    if (onBoardChoice.max === 1) {
+      if (pickedIds[0] === uid) {
+        // Option A: 2nd click on same unit immediately commits!
+        safeDispatch({ type: 'CHOOSE', choiceId: onBoardChoice.id, selectedIds: [uid] });
+      } else {
+        setPickedIds([uid]);
+      }
+    } else {
+      setPickedIds((prev) =>
+        prev.includes(uid) ? prev.filter((x) => x !== uid) : prev.length < onBoardChoice.max ? [...prev, uid] : prev
+      );
+    }
+  };
+
+  // Commit moving unit(s) to a destination (opens Combat Forecast Modal if destination has enemy units!)
+  const initiateMove = useCallback(
+    (unitUids: string[], destination: LocationId) => {
+      const moving = unitUids
+        .map((id) => state.units.find((u) => u.uid === id))
+        .filter((x): x is BoardUnit => Boolean(x));
+      if (moving.length === 0) return;
+      const act: Action = { type: 'MOVE_UNITS', unitUids, destination };
+      if (destination === 'bf-0' || destination === 'bf-1') {
+        const bfIdx: 0 | 1 = destination === 'bf-0' ? 0 : 1;
+        const foes = unitsAt(state, destination, 1);
+        if (foes.length > 0) {
+          const fc = previewCombat(state, moving, bfIdx);
+          setPendingForecast({ forecast: fc, action: act, bfCardId: state.battlefields[bfIdx].cardId });
+          setSelectedSquad([]);
+          return;
+        }
+      }
+      setSelectedSquad([]);
+      safeDispatch(act);
+    },
+    [state, safeDispatch]
+  );
+
+  // Resolve dropping a dragged Hand / Champion card onto a drop target element
+  const finishCardDrop = useCallback(
+    (sourceZone: 'hand' | 'champion', cardUid: string, cardId: string, clientX: number, clientY: number) => {
+      const els = document.elementsFromPoint(clientX, clientY);
+      // Dropped back onto hand -> cancel cleanly!
+      if (els.some((e) => e.closest('.rf-hand-dock'))) return;
+
+      const hiddenSlotEl = els.find((e) => e.hasAttribute('data-drop-hidden'));
+      if (hiddenSlotEl) {
+        const bfIdx = Number(hiddenSlotEl.getAttribute('data-drop-hidden')) as 0 | 1;
+        if (hideableCardUids.get(cardUid)?.includes(bfIdx)) {
+          safeDispatch({ type: 'HIDE_CARD', sourceZone, cardUid, battlefieldIndex: bfIdx });
+          return;
+        }
+      }
+
+      const def = CARDS[cardId];
+      if (!playableCardUids.has(cardUid)) {
+        showToast(whyNotPlayCard(state, 0, cardId) || 'Cannot play this card right now.');
+        return;
+      }
+
+      const locEl = els.find((e) => e.hasAttribute('data-drop-loc'));
+      const dropLoc = (locEl?.getAttribute('data-drop-loc') as LocationId | null) ?? null;
+
+      if (def.cardType === 'Unit') {
+        const legalPlayLocs = acts
+          .filter((a): a is Extract<Action, { type: 'PLAY_CARD' }> => a.type === 'PLAY_CARD' && a.cardUid === cardUid)
+          .map((a) => a.location)
+          .filter((x): x is LocationId => Boolean(x));
+        const chosenLoc = dropLoc && legalPlayLocs.includes(dropLoc) ? dropLoc : legalPlayLocs[0] ?? 'base-0';
+
+        // Check if Accelerate is legally affordable -> offer crisp choice!
+        const hasAcc = acts.some((a) => a.type === 'PLAY_CARD' && a.cardUid === cardUid && a.accelerate === true);
+        if (hasAcc) {
+          setAcceleratePrompt({ sourceZone, cardUid, cardId, location: chosenLoc });
+          return;
+        }
+        safeDispatch({ type: 'PLAY_CARD', sourceZone, cardUid, location: chosenLoc, accelerate: false });
+        return;
+      }
+
+      // Spells & Gear play when dropped anywhere on the arena
+      if (els.some((e) => e.closest('.rf-arena-stage'))) {
+        const freeBuffCast = acts.some((a) => a.type === 'PLAY_CARD' && a.cardUid === cardUid && a.extraCost === true);
+        const normalCast = acts.some((a) => a.type === 'PLAY_CARD' && a.cardUid === cardUid && !a.extraCost);
+        safeDispatch({ type: 'PLAY_CARD', sourceZone, cardUid, extraCost: !normalCast && freeBuffCast });
+      }
+    },
+    [acts, hideableCardUids, playableCardUids, safeDispatch, showToast, state]
+  );
+
+  // Synchronous pointerdown drag initiation (Rule 31: 6px mouse / 10px touch threshold)
+  const startCardDrag = (
+    e: React.PointerEvent,
+    sourceZone: 'hand' | 'champion',
+    cardUid: string,
+    cardId: string
+  ) => {
+    if (!isHumanTurn || e.button === 2) return;
+    const isMouse = e.pointerType === 'mouse';
+    const threshold = isMouse ? 6 : 10;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let dragging = false;
+
+    const onMove = (ev: PointerEvent) => {
+      const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+      if (!dragging && dist >= threshold) {
+        dragging = true;
+        onInspect(null);
+      }
+      if (dragging) {
+        setDragCard({ kind: 'card', sourceZone, uid: cardUid, cardId, x: ev.clientX, y: ev.clientY, originX: startX, originY: startY });
+      }
+    };
+    const onUp = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      if (dragging) {
+        suppressClickUntilRef.current = Date.now() + 260;
+        setDragCard(null);
+        finishCardDrop(sourceZone, cardUid, cardId, ev.clientX, ev.clientY);
+      }
+    };
+    const onCancel = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      setDragCard(null);
+    };
+
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+  };
+
+  // Drag directly from a ready friendly Unit onto a Battlefield or Base!
+  const startUnitDrag = (e: React.PointerEvent, unit: BoardUnit) => {
+    if (!isHumanTurn || unit.controller !== 0 || unit.exhausted || onBoardChoice || e.button === 2) return;
+    const dests = validStandardMoveDestinations(state, unit);
+    if (dests.length === 0) return;
+    const threshold = e.pointerType === 'mouse' ? 6 : 10;
+    const startX = e.clientX;
+    const startY = e.clientY;
+    let dragging = false;
+
+    const onMove = (ev: PointerEvent) => {
+      const dist = Math.hypot(ev.clientX - startX, ev.clientY - startY);
+      if (!dragging && dist >= threshold) {
+        dragging = true;
+        onInspect(null);
+      }
+      if (dragging) {
+        setDragCard({ kind: 'unit', uid: unit.uid, cardId: unit.cardId, x: ev.clientX, y: ev.clientY, originX: startX, originY: startY });
+      }
+    };
+    const onUp = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      if (dragging) {
+        suppressClickUntilRef.current = Date.now() + 260;
+        setDragCard(null);
+        const els = document.elementsFromPoint(ev.clientX, ev.clientY);
+        const locEl = els.find((el) => el.hasAttribute('data-drop-loc'));
+        const dest = locEl?.getAttribute('data-drop-loc') as LocationId | null;
+        if (dest && dests.includes(dest)) {
+          const squad = selectedSquad.includes(unit.uid)
+            ? selectedSquad.filter((id) => {
+                const u = state.units.find((x) => x.uid === id);
+                return u && validStandardMoveDestinations(state, u).includes(dest);
+              })
+            : [unit.uid];
+          initiateMove(squad.length > 0 ? squad : [unit.uid], dest);
+        }
+      }
+    };
+    const onCancel = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onCancel);
+      setDragCard(null);
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onCancel);
+  };
+
+  // Dragging arrow line for visual feedback
+  const dragArrow: ArrowLine | null =
+    dragCard && dragCard.kind === 'unit'
+      ? { id: 'drag-unit-arrow', x1: dragCard.originX, y1: dragCard.originY, x2: dragCard.x, y2: dragCard.y, tone: 'gold' }
+      : null;
+
+  const p0 = state.players[0];
+  const p1 = state.players[1];
+  const p0Energy = totalAvailableEnergy(state, 0);
+  const p1Energy = totalAvailableEnergy(state, 1);
+  const canEndTurn = isHumanTurn && acts.some((a) => a.type === 'END_TURN');
+  const canPassPriority = isHumanTurn && acts.some((a) => a.type === 'PASS_PRIORITY');
+  const canActivateLegend = isHumanTurn && acts.some((a) => a.type === 'ACTIVATE_LEGEND');
+
+  const renderVictorySpire = (seat: Seat, pts: number) => (
+    <div className={`rf-spire rf-spire-${seat}`} data-testid={`victory-spire-${seat}`}>
+      <div className="rf-spire-label">{seat === 0 ? 'YOU' : 'FOE'}</div>
+      <div className="rf-spire-num">
+        {pts}
+        <span>/{state.victoryScore}</span>
+      </div>
+      <div className="rf-spire-pips">
+        {Array.from({ length: state.victoryScore }).map((_, i) => (
+          <span key={i} className={`rf-spire-pip ${i < pts ? 'rf-pip-lit' : ''}`} />
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderUnitOnBoard = (u: BoardUnit) => {
+    const might = queryUnitMight(state, u);
+    const isPickable = Boolean(onBoardChoice && onBoardChoice.options.some((o) => o.id === u.uid));
+    const isPicked = pickedIds.includes(u.uid);
+    const isSquadSel = selectedSquad.includes(u.uid);
+    const canMove = isHumanTurn && u.controller === 0 && !u.exhausted && !onBoardChoice && validStandardMoveDestinations(state, u).length > 0;
+    const canAct = isHumanTurn && u.controller === 0 && acts.some((a) => a.type === 'ACTIVATE_UNIT' && a.unitUid === u.uid);
+
+    return (
+      <div
+        key={u.uid}
+        className={`rf-board-unit-slot ${isPickable ? 'rf-unit-pickable' : ''}`}
+        data-fx-anchor={`unit:${u.uid}`}
+      >
+        <CardFace
+          cardId={u.cardId}
+          unit={u}
+          liveMight={might}
+          compact
+          playable={canMove || canAct}
+          selected={isSquadSel || isPicked}
+          targetable={isPickable}
+          dimmed={Boolean(onBoardChoice && !isPickable)}
+          onInspect={onInspect}
+          onPointerDown={(e) => startUnitDrag(e, u)}
+          onClick={() => {
+            if (Date.now() < suppressClickUntilRef.current) return;
+            if (onBoardChoice) {
+              handleOnBoardPick(u.uid);
+              return;
+            }
+            if (canMove) {
+              setSelectedSquad((prev) => (prev.includes(u.uid) ? prev.filter((x) => x !== u.uid) : [...prev, u.uid]));
+            } else if (canAct) {
+              safeDispatch({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+            }
+          }}
+        />
+        {canAct && !onBoardChoice && (
+          <button
+            type="button"
+            className="rf-unit-act-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              safeDispatch({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+            }}
+          >
+            Ability
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  const modalChoice = state.pendingChoice && state.pendingChoice.seat === 0 && !onBoardChoice && !hideChoiceModal ? state.pendingChoice : null;
+
+  return (
+    <div className="rf-battle-root" data-testid="battle-arena">
+      {/* Rule 39: Real <img> playmat element */}
+      {!playmatFailed && (
+        <img
+          src={PLAYMAT_URL}
+          alt=""
+          className="rf-playmat-img"
+          aria-hidden="true"
+          onError={() => setPlaymatFailed(true)}
+        />
+      )}
+      <div className="rf-playmat-overlay" aria-hidden="true" />
+
+      {/* Top HUD Bar */}
+      <header className="rf-battle-topbar">
+        <div className="rf-top-left">
+          <button type="button" className="rf-btn rf-btn-ghost rf-btn-xs" onClick={onExit}>
+            Menu
+          </button>
+          <span className="rf-phase-pill" data-testid="turn-phase-pill">
+            T{state.turn} • {state.turnPlayer === 0 ? 'YOUR' : 'FOE'} {state.phase}
+            {state.showdown ? (state.showdown.isCombat ? ' • COMBAT SHOWDOWN' : ' • SHOWDOWN') : ''}
+          </span>
+        </div>
+
+        {/* Opponent Countable Card Backs (Rule 30) */}
+        <div className="rf-foe-hand" data-testid="foe-hand">
+          <span className="rf-foe-hand-label">FOE HAND ({p1.hand.length})</span>
+          <div className="rf-foe-backs">
+            {p1.hand.slice(0, 10).map((c) => (
+              <div key={c.uid} className="rf-foe-back-mini">
+                <CardBack variant="main" />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="rf-top-right">
+          <div className="rf-speed-group">
+            {(['full', 'quick', 'instant'] as const).map((sp) => (
+              <button
+                key={sp}
+                type="button"
+                className={`rf-btn-mini ${speed === sp ? 'rf-speed-active' : ''}`}
+                onClick={() => onChangeSpeed(sp)}
+              >
+                {sp[0].toUpperCase() + sp.slice(1)}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="rf-btn rf-btn-ghost rf-btn-xs" onClick={onToggleMute}>
+            {muted ? 'Muted' : 'SFX'}
+          </button>
+          <button type="button" className="rf-btn rf-btn-ghost rf-btn-xs" onClick={() => setLogOpen((o) => !o)} data-testid="btn-toggle-log">
+            Log ({state.log.length})
+          </button>
+        </div>
+      </header>
+
+      {/* Tutorial Dojo Coach Strip (Rule 38) */}
+      {tutorialLesson && activeTutStep && (
+        <div className={`rf-coach-bar ${tutCompleted ? 'rf-coach-done' : ''}`} data-testid="dojo-coach-bar">
+          <div className="rf-coach-copy">
+            <strong>
+              Lesson {tutorialLesson.number}: {tutCompleted ? 'Complete!' : activeTutStep.title}
+            </strong>
+            <span>{tutCompleted ? 'Great work — you mastered this Riftbound mechanic!' : activeTutStep.coach}</span>
+          </div>
+          {tutCompleted && (
+            <div className="rf-coach-actions">
+              {onReplayLesson && (
+                <button type="button" className="rf-btn rf-btn-ghost rf-btn-xs" onClick={onReplayLesson}>
+                  Replay
+                </button>
+              )}
+              {onKeepPlayingLesson && (
+                <button type="button" className="rf-btn rf-btn-secondary rf-btn-xs" onClick={onKeepPlayingLesson}>
+                  Keep Playing
+                </button>
+              )}
+              {onNextLesson && (
+                <button type="button" className="rf-btn rf-btn-gold rf-btn-xs" onClick={onNextLesson} data-testid="dojo-next-lesson">
+                  Next Lesson →
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Main 3-Column Arena Grid */}
+      <main className="rf-arena-stage">
+        {/* LEFT RAIL: Victory Spires & Legends / Champion Zones */}
+        <aside className="rf-rail rf-rail-left">
+          {renderVictorySpire(1, p1.points)}
+
+          <div className="rf-legend-pair rf-foe-legends">
+            <div className="rf-zone-mini-card">
+              <div className="rf-zone-tag">FOE LEGEND</div>
+              <CardFace cardId={p1.legendCardId} compact exhausted={p1.legendExhausted} onInspect={onInspect} />
+            </div>
+            <div className="rf-zone-mini-card">
+              <div className="rf-zone-tag">CHAMP ZONE</div>
+              {p1.championZone ? (
+                <CardFace cardId={p1.championZone.cardId} compact onInspect={onInspect} />
+              ) : (
+                <div className="rf-empty-mini">Deployed</div>
+              )}
+            </div>
+          </div>
+
+          <div className="rf-rail-divider" />
+
+          <div className="rf-legend-pair rf-my-legends">
+            <div
+              className="rf-zone-mini-card"
+              data-testid="legend-zone-0"
+              onClick={() => canActivateLegend && safeDispatch({ type: 'ACTIVATE_LEGEND' })}
+            >
+              <div className="rf-zone-tag">YOUR LEGEND</div>
+              <CardFace
+                cardId={p0.legendCardId}
+                compact
+                exhausted={p0.legendExhausted}
+                playable={canActivateLegend}
+                onInspect={onInspect}
+              />
+            </div>
+
+            <div className="rf-zone-mini-card" data-testid="champion-zone-0">
+              <div className="rf-zone-tag">CHAMP ZONE</div>
+              {p0.championZone ? (
+                <CardFace
+                  cardId={p0.championZone.cardId}
+                  compact
+                  playable={playableCardUids.has(p0.championZone.uid)}
+                  onInspect={onInspect}
+                  onPointerDown={(e) => startCardDrag(e, 'champion', p0.championZone!.uid, p0.championZone!.cardId)}
+                  onClick={() => {
+                    if (Date.now() < suppressClickUntilRef.current || !p0.championZone) return;
+                    if (playableCardUids.has(p0.championZone.uid)) {
+                      const hasAcc = acts.some(
+                        (a) => a.type === 'PLAY_CARD' && a.cardUid === p0.championZone!.uid && a.accelerate === true
+                      );
+                      if (hasAcc) {
+                        setAcceleratePrompt({
+                          sourceZone: 'champion',
+                          cardUid: p0.championZone.uid,
+                          cardId: p0.championZone.cardId,
+                          location: 'base-0',
+                        });
+                      } else {
+                        safeDispatch({
+                          type: 'PLAY_CARD',
+                          sourceZone: 'champion',
+                          cardUid: p0.championZone.uid,
+                          location: 'base-0',
+                        });
+                      }
+                    } else {
+                      showToast(whyNotPlayCard(state, 0, p0.championZone.cardId) || 'Drag Chosen Champion to deploy.');
+                    }
+                  }}
+                />
+              ) : (
+                <div className="rf-empty-mini">Deployed</div>
+              )}
+            </div>
+          </div>
+
+          {renderVictorySpire(0, p0.points)}
+        </aside>
+
+        {/* CENTER COLUMN: Foe Base → Twin Battlefields → Your Base */}
+        <section className="rf-board-center">
+          {/* OPPONENT BASE */}
+          <div className="rf-base-row rf-foe-base" data-fx-anchor="loc:base-1">
+            <div className="rf-base-header">
+              <span className="rf-zone-label">OPPONENT BASE</span>
+              <span className="rf-res-summary">
+                ⚡ {p1Energy} Energy • Runes {p1.runes.length} (Deck {p1.runeDeck.length})
+              </span>
+            </div>
+            <div className="rf-base-contents">
+              <div className="rf-runes-strip">
+                {p1.runes.map((r) => (
+                  <div key={r.uid} className={`rf-rune-chip ${r.exhausted ? 'rf-rune-ex' : ''}`}>
+                    <DomainIcon domain={r.domain} size={14} />
+                  </div>
+                ))}
+              </div>
+              <div className="rf-units-row">
+                {p1.gear.map((g) => (
+                  <div key={g.uid} className="rf-gear-slot">
+                    <CardFace cardId={g.cardId} compact exhausted={g.exhausted} onInspect={onInspect} />
+                  </div>
+                ))}
+                {unitsAt(state, 'base-1', 1).map(renderUnitOnBoard)}
+              </div>
+            </div>
+          </div>
+
+          {/* TWIN CENTRAL BATTLEFIELD SANCTUMS */}
+          <div className="rf-battlefields-row">
+            {state.battlefields.map((bf) => {
+              const loc = bfLoc(bf.index);
+              const def = CARDS[bf.cardId];
+              const foeUnits = unitsAt(state, loc, 1);
+              const myUnits = unitsAt(state, loc, 0);
+              const isShowdownHere = state.showdown?.battlefieldIndex === bf.index;
+              const ctrlClass =
+                bf.controller === 0 ? 'rf-bf-mine' : bf.controller === 1 ? 'rf-bf-foe' : 'rf-bf-neutral';
+              const squadCanMoveHere =
+                selectedSquad.length > 0 &&
+                selectedSquad.some((id) => {
+                  const u = state.units.find((x) => x.uid === id);
+                  return u && validStandardMoveDestinations(state, u).includes(loc);
+                });
+              const canHideHere = isHumanTurn && canHideAtBattlefield(state, 0, bf.index);
+              const myHiddenReady = bf.hiddenCards.filter((h) => h.controller === 0 && state.turn > h.hiddenOnTurn);
+
+              return (
+                <div
+                  key={bf.index}
+                  className={`rf-bf-sanctum ${ctrlClass} ${isShowdownHere ? 'rf-bf-showdown' : ''} ${squadCanMoveHere ? 'rf-bf-drop-ready' : ''}`}
+                  data-drop-loc={loc}
+                  data-fx-anchor={`bf:${bf.index}`}
+                  data-testid={`battlefield-${bf.index}`}
+                  onClick={() => {
+                    if (squadCanMoveHere) {
+                      const valid = selectedSquad.filter((id) => {
+                        const u = state.units.find((x) => x.uid === id);
+                        return u && validStandardMoveDestinations(state, u).includes(loc);
+                      });
+                      initiateMove(valid, loc);
+                    }
+                  }}
+                >
+                  <div className="rf-bf-head">
+                    <div
+                      className="rf-bf-title-wrap"
+                      onPointerEnter={(e) => {
+                        if (e.pointerType === 'mouse') {
+                          onInspect({ cardId: bf.cardId, rect: e.currentTarget.getBoundingClientRect() });
+                        }
+                      }}
+                      onPointerLeave={(e) => {
+                        if (e.pointerType === 'mouse') onInspect(null);
+                      }}
+                    >
+                      <span className="rf-bf-num">BF {bf.index === 0 ? 'I' : 'II'}</span>
+                      <strong>{def?.fullName}</strong>
+                    </div>
+                    <div className="rf-bf-status-badges">
+                      {isShowdownHere && (
+                        <span className="rf-sd-badge">{state.showdown?.isCombat ? 'COMBAT' : 'SHOWDOWN'}</span>
+                      )}
+                      <span className="rf-ctrl-badge">
+                        {bf.controller === 0 ? 'YOURS' : bf.controller === 1 ? 'FOE' : 'OPEN'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="rf-bf-rule-line">{def?.rulesText}</div>
+
+                  {/* Hidden Facedown Trap Slot */}
+                  <div
+                    className={`rf-bf-hidden-strip ${canHideHere ? 'rf-hidden-accept' : ''}`}
+                    data-drop-hidden={bf.index}
+                    data-testid={`hidden-slot-${bf.index}`}
+                  >
+                    {bf.hiddenCards.length === 0 ? (
+                      <span className="rf-hidden-empty">{canHideHere ? 'Drop Hidden Card Here' : 'Facedown Slot'}</span>
+                    ) : (
+                      bf.hiddenCards.map((h) => {
+                        const canReveal = isHumanTurn && h.controller === 0 && myHiddenReady.some((x) => x.uid === h.uid);
+                        return (
+                          <button
+                            key={h.uid}
+                            type="button"
+                            className={`rf-hidden-chip ${canReveal ? 'rf-hidden-ready' : ''}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (canReveal) {
+                                safeDispatch({
+                                  type: 'PLAY_CARD',
+                                  sourceZone: 'hidden',
+                                  cardUid: h.uid,
+                                  battlefieldIndex: bf.index,
+                                  location: loc,
+                                });
+                              }
+                            }}
+                            onPointerEnter={(e) => {
+                              if (e.pointerType === 'mouse' && h.controller === 0 && h.cardId !== 'HIDDEN') {
+                                onInspect({ cardId: h.cardId, rect: e.currentTarget.getBoundingClientRect() });
+                              }
+                            }}
+                            onPointerLeave={(e) => {
+                              if (e.pointerType === 'mouse') onInspect(null);
+                            }}
+                          >
+                            ✦ {h.controller === 0 ? (canReveal ? `Flip ${CARDS[h.cardId]?.name}` : `Hidden: ${CARDS[h.cardId]?.name}`) : 'Foe Hidden Trap'}
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+
+                  {/* Battlefield Units (Opponent top, Player bottom) */}
+                  <div className="rf-bf-combat-sides">
+                    <div className="rf-bf-side rf-bf-side-foe">
+                      {foeUnits.map(renderUnitOnBoard)}
+                    </div>
+                    <div className="rf-bf-side rf-bf-side-mine">
+                      {myUnits.map(renderUnitOnBoard)}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* PLAYER BASE */}
+          <div
+            className="rf-base-row rf-my-base"
+            data-drop-loc="base-0"
+            data-fx-anchor="loc:base-0"
+            onClick={() => {
+              if (selectedSquad.length > 0) {
+                const valid = selectedSquad.filter((id) => {
+                  const u = state.units.find((x) => x.uid === id);
+                  return u && validStandardMoveDestinations(state, u).includes('base-0');
+                });
+                if (valid.length > 0) initiateMove(valid, 'base-0');
+              }
+            }}
+          >
+            <div className="rf-base-header">
+              <span className="rf-zone-label">YOUR BASE</span>
+              <span className="rf-res-summary">
+                ⚡ {p0Energy} Energy • Runes {p0.runes.length} • Pool: {p0.runePool.energy}E / {totalAvailablePower(state, 0, 'Any')}P avail
+              </span>
+              {selectedSquad.length > 0 && (
+                <span className="rf-squad-hint">
+                  {selectedSquad.length} unit{selectedSquad.length > 1 ? 's' : ''} selected — click a Battlefield to march together!
+                </span>
+              )}
+            </div>
+
+            <div className="rf-base-contents">
+              <div className="rf-units-row">
+                {p0.gear.map((g) => {
+                  const canAct = isHumanTurn && acts.some((a) => a.type === 'ACTIVATE_GEAR' && a.gearUid === g.uid);
+                  return (
+                    <div key={g.uid} className="rf-gear-slot">
+                      <CardFace
+                        cardId={g.cardId}
+                        compact
+                        exhausted={g.exhausted}
+                        playable={canAct}
+                        onInspect={onInspect}
+                        onClick={() => canAct && safeDispatch({ type: 'ACTIVATE_GEAR', gearUid: g.uid })}
+                      />
+                    </div>
+                  );
+                })}
+                {unitsAt(state, 'base-0', 0).map(renderUnitOnBoard)}
+                {unitsAt(state, 'base-0', 0).length === 0 && p0.gear.length === 0 && (
+                  <div className="rf-base-empty-hint">Drag Units or Gear here from your Hand</div>
+                )}
+              </div>
+
+              {/* Interactive Rune Row (click ready Rune to exhaust for Energy; Recycle button for Power) */}
+              <div className="rf-runes-strip rf-my-runes">
+                {p0.runes.map((r) => (
+                  <button
+                    key={r.uid}
+                    type="button"
+                    className={`rf-rune-chip rf-rune-interactive ${r.exhausted ? 'rf-rune-ex' : ''}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!isHumanTurn) return;
+                      if (!r.exhausted) safeDispatch({ type: 'TAP_RUNE', runeUid: r.uid });
+                      else safeDispatch({ type: 'RECYCLE_RUNE', runeUid: r.uid });
+                    }}
+                    onPointerEnter={(e) => {
+                      if (e.pointerType === 'mouse') {
+                        onInspect({ cardId: r.cardId, rect: e.currentTarget.getBoundingClientRect() });
+                      }
+                    }}
+                    onPointerLeave={(e) => {
+                      if (e.pointerType === 'mouse') onInspect(null);
+                    }}
+                  >
+                    <DomainIcon domain={r.domain} size={15} />
+                    <span>{r.exhausted ? '↻' : '⚡'}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* RIGHT RAIL: Clickable Open-Info Piles & Sculpted Action Lever */}
+        <aside className="rf-rail rf-rail-right">
+          <div className="rf-piles-group">
+            <button
+              type="button"
+              className="rf-pile-btn"
+              onClick={() =>
+                setPileView({
+                  title: "Opponent's Trash",
+                  subtitle: `${p1.trash.length} cards (public info)`,
+                  cardIds: p1.trash.map((c) => c.cardId),
+                })
+              }
+            >
+              <span>FOE TRASH</span>
+              <strong>{p1.trash.length}</strong>
+            </button>
+            <div className="rf-pile-static">
+              <span>FOE DECK</span>
+              <strong>{p1.mainDeck.length}</strong>
+            </div>
+          </div>
+
+          {/* Sculpted Turn / Priority Control Lever (Rule 30) */}
+          <div className="rf-lever-box">
+            {state.showdown && (
+              <div className="rf-showdown-status">
+                {state.showdown.priority === 0 ? 'YOUR FOCUS' : 'FOE FOCUS'}
+              </div>
+            )}
+            {canPassPriority ? (
+              <button
+                type="button"
+                className="rf-lever-btn rf-lever-pass"
+                onClick={() => safeDispatch({ type: 'PASS_PRIORITY' })}
+                data-testid="btn-pass-priority"
+              >
+                <span>{state.chain.length > 0 ? 'RESOLVE CHAIN' : 'PASS FOCUS'}</span>
+                <small>{state.showdown?.isCombat ? 'Advance to Combat' : 'Close Showdown'}</small>
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={`rf-lever-btn ${canEndTurn ? 'rf-lever-ready' : 'rf-lever-wait'}`}
+                disabled={!canEndTurn}
+                onClick={() => safeDispatch({ type: 'END_TURN' })}
+                data-testid="btn-end-turn"
+              >
+                <span>{canEndTurn ? 'END TURN' : seatNow === 1 ? 'AI THINKING…' : 'RESOLVE PROMPT'}</span>
+                <small>{canEndTurn ? 'Pass to Opponent' : `Turn ${state.turn}`}</small>
+              </button>
+            )}
+          </div>
+
+          <div className="rf-piles-group">
+            <button
+              type="button"
+              className="rf-pile-btn"
+              onClick={() =>
+                setPileView({
+                  title: 'Your Trash',
+                  subtitle: `${p0.trash.length} cards (in play order)`,
+                  cardIds: p0.trash.map((c) => c.cardId),
+                })
+              }
+              data-testid="pile-my-trash"
+            >
+              <span>TRASH</span>
+              <strong>{p0.trash.length}</strong>
+            </button>
+            <button
+              type="button"
+              className="rf-pile-btn"
+              onClick={() =>
+                setPileView({
+                  title: 'Your Banishment',
+                  subtitle: `${p0.banishment.length} banished cards`,
+                  cardIds: p0.banishment.map((c) => c.cardId),
+                })
+              }
+            >
+              <span>BANISH</span>
+              <strong>{p0.banishment.length}</strong>
+            </button>
+          </div>
+        </aside>
+      </main>
+
+      {/* BOTTOM DOCK: Deck & Rune Deck Left — Centered Hand — Status Right (Rule 30 & 31) */}
+      <footer className="rf-hand-dock">
+        <div className="rf-dock-piles-left">
+          <button
+            type="button"
+            className="rf-deck-stack-btn"
+            onClick={() =>
+              setPileView({
+                title: 'Your Main Deck (Sorted)',
+                subtitle: `${p0.mainDeck.length} cards remaining — sorted alphabetically so draw order stays hidden`,
+                cardIds: [...p0.mainDeck].map((c) => c.cardId).sort(),
+              })
+            }
+            data-testid="pile-my-deck"
+          >
+            <CardBack variant="main" />
+            <span className="rf-stack-count">{p0.mainDeck.length}</span>
+            <small>DECK</small>
+          </button>
+
+          <button
+            type="button"
+            className="rf-deck-stack-btn"
+            onClick={() =>
+              setPileView({
+                title: 'Your Rune Deck',
+                subtitle: `${p0.runeDeck.length} Runes remaining (channel 2 per turn)`,
+                cardIds: [...p0.runeDeck].map((r) => r.cardId).sort(),
+              })
+            }
+            data-testid="pile-my-runes"
+          >
+            <CardBack variant="rune" />
+            <span className="rf-stack-count">{p0.runeDeck.length}</span>
+            <small>RUNES</small>
+          </button>
+        </div>
+
+        {/* Centered Player Hand (Rule 30: separated when space permits, Rule 31: drag-to-play only!) */}
+        <div className="rf-hand-center" data-testid="player-hand">
+          {p0.hand.map((c) => {
+            const isPlayable = playableCardUids.has(c.uid);
+            const hideBfs = hideableCardUids.get(c.uid);
+            const isDraggingThis = dragCard?.uid === c.uid;
+            return (
+              <div
+                key={c.uid}
+                className={`rf-hand-card-wrap ${isDraggingThis ? 'rf-dragging-ghost' : ''}`}
+              >
+                <CardFace
+                  cardId={c.cardId}
+                  fromHand
+                  playable={isPlayable || Boolean(hideBfs?.length)}
+                  onInspect={onInspect}
+                  onPointerDown={(e) => startCardDrag(e, 'hand', c.uid, c.cardId)}
+                  onClick={() => {
+                    if (Date.now() < suppressClickUntilRef.current) return;
+                    // Rule 31: Clicking a hand card NEVER plays it! Show helpful drag hint or whyNot!
+                    if (isPlayable) {
+                      showToast(`Drag ${CARDS[c.cardId].fullName} onto the board to play it.`);
+                    } else {
+                      showToast(whyNotPlayCard(state, 0, c.cardId) || 'Drag onto the board when playable.');
+                    }
+                  }}
+                />
+                {hideBfs && hideBfs.length > 0 && (
+                  <button
+                    type="button"
+                    className="rf-hand-hide-btn"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      safeDispatch({ type: 'HIDE_CARD', sourceZone: 'hand', cardUid: c.uid, battlefieldIndex: hideBfs[0] });
+                    }}
+                  >
+                    Hide BF {hideBfs[0] === 0 ? 'I' : 'II'}
+                  </button>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="rf-dock-right-info">
+          <div className="rf-dock-hint">
+            Drag cards to play • Drag units to march • Hover / Hold to zoom
+          </div>
+        </div>
+      </footer>
+
+      {/* Option A Midline Direct On-Board Picking Bar */}
+      {onBoardChoice && (
+        <div className="rf-onboard-pick-bar" data-testid="onboard-pick-bar">
+          <div>
+            <strong>{onBoardChoice.prompt}</strong>
+            {onBoardChoice.detail && <small>{onBoardChoice.detail}</small>}
+          </div>
+          <div className="rf-onboard-pick-btns">
+            {onBoardChoice.min === 0 && (
+              <button
+                type="button"
+                className="rf-btn rf-btn-ghost rf-btn-sm"
+                onClick={() => safeDispatch({ type: 'CHOOSE', choiceId: onBoardChoice.id, selectedIds: [] })}
+              >
+                Skip / Decline
+              </button>
+            )}
+            <button
+              type="button"
+              className="rf-btn rf-btn-gold rf-btn-sm"
+              disabled={pickedIds.length < onBoardChoice.min}
+              onClick={() => safeDispatch({ type: 'CHOOSE', choiceId: onBoardChoice.id, selectedIds: pickedIds })}
+              data-testid="onboard-pick-confirm"
+            >
+              Confirm ({pickedIds.length}/{onBoardChoice.max})
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Floating Pill when Choice Modal is hidden to peek at board (Rule 33) */}
+      {state.pendingChoice && state.pendingChoice.seat === 0 && !onBoardChoice && hideChoiceModal && (
+        <button type="button" className="rf-restore-choice-pill" onClick={() => setHideChoiceModal(false)}>
+          Return to Choice: {state.pendingChoice.prompt}
+        </button>
+      )}
+
+      {/* Visual Card-Grid Choice Modal (Mulligan / Hand / Trash / Deck / Modes — Rule 33) */}
+      {modalChoice && (
+        <div className="rf-modal-backdrop" data-testid="choice-modal">
+          <div className="rf-choice-modal">
+            <div className="rf-modal-head">
+              <div>
+                <h3>{modalChoice.prompt}</h3>
+                {modalChoice.detail && <small>{modalChoice.detail}</small>}
+              </div>
+              <button type="button" className="rf-btn rf-btn-ghost rf-btn-sm" onClick={() => setHideChoiceModal(true)}>
+                Hide — Check Board
+              </button>
+            </div>
+
+            <div className="rf-choice-options">
+              {modalChoice.options.map((opt) => {
+                const isSel = pickedIds.includes(opt.id);
+                const toggle = () => {
+                  if (modalChoice.max === 1) {
+                    setPickedIds([opt.id]);
+                  } else {
+                    setPickedIds((prev) =>
+                      prev.includes(opt.id) ? prev.filter((x) => x !== opt.id) : prev.length < modalChoice.max ? [...prev, opt.id] : prev
+                    );
+                  }
+                };
+                if (opt.cardId && CARDS[opt.cardId]) {
+                  return (
+                    <div key={opt.id} className="rf-choice-card-slot">
+                      <CardFace cardId={opt.cardId} selected={isSel} onInspect={onInspect} onClick={toggle} />
+                      <div className="rf-choice-cap">{opt.label}</div>
+                    </div>
+                  );
+                }
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`rf-btn ${isSel ? 'rf-btn-gold' : 'rf-btn-secondary'}`}
+                    onClick={toggle}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="rf-choice-footer">
+              <button
+                type="button"
+                className="rf-btn rf-btn-primary rf-btn-lg"
+                disabled={pickedIds.length < modalChoice.min}
+                onClick={() => {
+                  if (modalChoice.kind === 'mulligan') {
+                    safeDispatch({ type: 'MULLIGAN_SUBMIT', cardUids: pickedIds });
+                  } else {
+                    safeDispatch({ type: 'CHOOSE', choiceId: modalChoice.id, selectedIds: pickedIds });
+                  }
+                }}
+                data-testid="choice-confirm-btn"
+              >
+                {modalChoice.kind === 'mulligan'
+                  ? pickedIds.length === 0
+                    ? 'Keep Opening 4'
+                    : `Mulligan ${pickedIds.length} Card${pickedIds.length > 1 ? 's' : ''}`
+                  : pickedIds.length === 0 && modalChoice.min === 0
+                  ? 'Decline / Skip'
+                  : `Confirm Selection (${pickedIds.length})`}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Accelerate Optional Cost Prompt */}
+      {acceleratePrompt && (
+        <div className="rf-modal-backdrop" onClick={() => setAcceleratePrompt(null)}>
+          <div className="rf-acc-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Deploy {CARDS[acceleratePrompt.cardId]?.fullName}</h3>
+            <p>Pay Accelerate (+1 Energy, +1 Domain Power) so this unit enters Ready?</p>
+            <div className="rf-acc-btns">
+              <button
+                type="button"
+                className="rf-btn rf-btn-secondary"
+                onClick={() => {
+                  const p = acceleratePrompt;
+                  setAcceleratePrompt(null);
+                  safeDispatch({ type: 'PLAY_CARD', sourceZone: p.sourceZone, cardUid: p.cardUid, location: p.location, accelerate: false });
+                }}
+              >
+                Normal ({queryCardCost(state, 0, acceleratePrompt.cardId).energy}E / {queryCardCost(state, 0, acceleratePrompt.cardId).power}P — Exhausted)
+              </button>
+              <button
+                type="button"
+                className="rf-btn rf-btn-gold"
+                onClick={() => {
+                  const p = acceleratePrompt;
+                  setAcceleratePrompt(null);
+                  safeDispatch({ type: 'PLAY_CARD', sourceZone: p.sourceZone, cardUid: p.cardUid, location: p.location, accelerate: true });
+                }}
+              >
+                Accelerate ({queryCardCost(state, 0, acceleratePrompt.cardId, { accelerate: true }).energy}E / {queryCardCost(state, 0, acceleratePrompt.cardId, { accelerate: true }).power}P — READY!)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Combat Forecast Modal */}
+      {pendingForecast && (
+        <CombatForecastModal
+          forecast={pendingForecast.forecast}
+          battlefieldCardId={pendingForecast.bfCardId}
+          onConfirm={() => {
+            const act = pendingForecast.action;
+            setPendingForecast(null);
+            safeDispatch(act);
+          }}
+          onCancel={() => setPendingForecast(null)}
+          onInspect={onInspect}
+        />
+      )}
+
+      {/* Open-Information Pile Viewer (Rule 30 & 33) */}
+      {pileView && (
+        <div className="rf-modal-backdrop" onClick={() => setPileView(null)} data-testid="pile-viewer">
+          <div className="rf-peek-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="rf-modal-head">
+              <div>
+                <h3>{pileView.title}</h3>
+                <small>{pileView.subtitle}</small>
+              </div>
+              <button type="button" className="rf-btn rf-btn-ghost" onClick={() => setPileView(null)}>
+                Close
+              </button>
+            </div>
+            <div className="rf-peek-scroll">
+              {pileView.cardIds.length === 0 ? (
+                <p className="rf-muted">This pile is currently empty.</p>
+              ) : (
+                <div className="rf-card-grid">
+                  {pileView.cardIds.map((cid, i) => (
+                    <CardFace key={`${cid}-${i}`} cardId={cid} onInspect={onInspect} />
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Sliding Battle Log Drawer (Rule 30: never moves board) */}
+      <aside className={`rf-log-drawer ${logOpen ? 'rf-log-open' : ''}`} data-testid="log-drawer">
+        <div className="rf-log-drawer-head">
+          <strong>Battle Log</strong>
+          <button type="button" className="rf-btn rf-btn-ghost rf-btn-xs" onClick={() => setLogOpen(false)}>
+            Close (L)
+          </button>
+        </div>
+        <div className="rf-log-list">
+          {[...state.log].reverse().map((ev) => (
+            <LogMessage key={ev.id} ev={ev} onInspect={onInspect} />
+          ))}
+        </div>
+      </aside>
+
+      {/* Dragged Card Floating Visual */}
+      {dragCard && dragCard.kind === 'card' && (
+        <div className="rf-drag-ghost" style={{ left: dragCard.x - 55, top: dragCard.y - 77 }}>
+          <CardFace cardId={dragCard.cardId} compact />
+        </div>
+      )}
+
+      {/* Toast Message */}
+      {toast && <div className="rf-toast">{toast}</div>}
+
+      {/* FX Layer: Spotlights, Targeting Arrows, Floating Numbers, Recap Pills */}
+      <BattleFxLayer
+        activeSpotlight={activeSpotlight}
+        queueLength={spotQueue.length}
+        pops={pops}
+        recapPills={recapPills}
+        dragArrow={dragArrow}
+        onAdvance={advanceSpotlight}
+        onSkipAll={skipAllSpotlights}
+        onInspect={onInspect}
+      />
+
+      {/* Game Over Victory / Defeat Modal */}
+      {state.winner !== null && !tutorialLesson && (
+        <div className="rf-modal-backdrop" data-testid="game-over-modal">
+          <div className="rf-gameover-modal">
+            <div className="rf-kicker">MATCH COMPLETE</div>
+            <h2 className={state.winner === 0 ? 'rf-go-win' : 'rf-go-loss'}>
+              {state.winner === 0 ? 'VICTORY IN THE RIFT!' : 'DEFEAT'}
+            </h2>
+            <p>{state.winReason}</p>
+            <div className="rf-go-score">
+              Final Score: <strong>{p0.points}</strong> – <strong>{p1.points}</strong> (Turn {state.turn})
+            </div>
+            <div className="rf-go-actions">
+              <button type="button" className="rf-btn rf-btn-primary" onClick={onRematch}>
+                Rematch
+              </button>
+              <button type="button" className="rf-btn rf-btn-secondary" onClick={onExit}>
+                Return to Menu
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

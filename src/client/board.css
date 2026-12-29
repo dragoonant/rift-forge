@@ -1,0 +1,758 @@
+/* Rift Forge — Full-Window Responsive Runestone Battle Arena (KB Rules 28, 30, 31, 36, 39) */
+
+.rf-battle-root {
+  --rf-rail-w: clamp(92px, min(11vw, 18dvh), 166px);
+  --rf-unit-w: clamp(54px, min(6.6vw, 11.4dvh), 108px);
+  --rf-hand-w: clamp(66px, min(8.2vw, 14.5dvh), 124px);
+  --rf-topbar-h: clamp(36px, 4.8dvh, 48px);
+  --rf-dock-h: clamp(96px, 16.5dvh, 168px);
+
+  width: 100dvw;
+  height: 100dvh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 48%, #102442 0%, #071122 58%, #040811 100%);
+}
+
+/* Rule 39: Real <img> playmat element behind board */
+.rf-playmat-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.72;
+  pointer-events: none;
+  z-index: 0;
+}
+.rf-playmat-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 46%, rgba(8, 17, 34, 0.28) 0%, rgba(5, 10, 20, 0.66) 100%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Top Bar */
+.rf-battle-topbar {
+  position: relative;
+  z-index: 20;
+  height: var(--rf-topbar-h);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 12px;
+  background: rgba(6, 12, 24, 0.88);
+  border-bottom: 1px solid var(--rf-border);
+}
+.rf-top-left, .rf-top-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rf-phase-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(16, 32, 58, 0.9);
+  border: 1px solid var(--rf-border-gold);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--rf-gold);
+  white-space: nowrap;
+}
+.rf-speed-group { display: flex; gap: 3px; }
+.rf-speed-active { border-color: var(--rf-cyan) !important; color: var(--rf-cyan) !important; }
+
+/* Opponent Countable Card Backs (Rule 30) */
+.rf-foe-hand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rf-foe-hand-label {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: var(--rf-muted);
+  white-space: nowrap;
+}
+.rf-foe-backs {
+  display: flex;
+  align-items: center;
+}
+.rf-foe-back-mini {
+  width: 22px;
+  margin-left: -6px;
+}
+.rf-foe-back-mini:first-child { margin-left: 0; }
+
+/* Dojo Coach Strip */
+.rf-coach-bar {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 14px;
+  background: linear-gradient(90deg, rgba(14, 116, 144, 0.92), rgba(15, 28, 52, 0.96));
+  border-bottom: 1px solid var(--rf-cyan);
+  font-size: 12.5px;
+  flex-shrink: 0;
+}
+.rf-coach-done {
+  background: linear-gradient(90deg, rgba(5, 150, 105, 0.92), rgba(15, 28, 52, 0.96));
+  border-bottom-color: var(--rf-emerald);
+}
+.rf-coach-copy { display: flex; flex-direction: column; gap: 2px; }
+.rf-coach-copy strong { color: #fff6df; }
+.rf-coach-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+/* Main 3-Column Stage */
+.rf-arena-stage {
+  position: relative;
+  z-index: 10;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--rf-rail-w) minmax(0, 1fr) var(--rf-rail-w);
+  gap: 8px;
+  padding: 6px 8px;
+}
+
+/* Side Rails */
+.rf-rail {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 0;
+}
+
+/* 8-Point Victory Spire */
+.rf-spire {
+  padding: 6px 8px;
+  background: rgba(8, 16, 31, 0.88);
+  border: 1px solid var(--rf-border-gold);
+  clip-path: var(--rf-oct-sm);
+  text-align: center;
+}
+.rf-spire-0 { border-color: var(--rf-cyan); }
+.rf-spire-1 { border-color: var(--rf-crimson); }
+.rf-spire-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--rf-muted);
+}
+.rf-spire-num {
+  font-family: var(--rf-font-display);
+  font-size: clamp(20px, 2.5dvh, 30px);
+  font-weight: 700;
+  line-height: 1.05;
+  color: var(--rf-gold);
+}
+.rf-spire-num span { font-size: 13px; color: var(--rf-muted); }
+.rf-spire-pips {
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+  margin-top: 4px;
+}
+.rf-spire-pip {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(147, 168, 199, 0.25);
+  border: 1px solid rgba(147, 168, 199, 0.4);
+}
+.rf-pip-lit {
+  background: var(--rf-gold);
+  border-color: #fff6df;
+  box-shadow: 0 0 8px rgba(229, 184, 92, 0.85);
+}
+
+.rf-legend-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.rf-zone-mini-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+}
+.rf-zone-tag {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--rf-muted);
+  text-align: center;
+  white-space: nowrap;
+}
+.rf-empty-mini {
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  border-radius: 6px;
+  border: 1px dashed rgba(147, 168, 199, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--rf-muted);
+}
+.rf-rail-divider {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--rf-border-gold), transparent);
+}
+
+/* Center Column: Opponent Base + Twin Battlefields + Player Base */
+.rf-board-center {
+  display: grid;
+  grid-template-rows: minmax(82px, 0.92fr) minmax(136px, 1.45fr) minmax(90px, 1fr);
+  gap: 6px;
+  min-height: 0;
+}
+
+.rf-base-row {
+  background: rgba(9, 17, 32, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 10px;
+  padding: 5px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  overflow: hidden;
+}
+.rf-foe-base { border-top: 2px solid rgba(239, 68, 68, 0.55); }
+.rf-my-base { border-bottom: 2px solid rgba(34, 211, 238, 0.65); }
+
+.rf-base-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10.5px;
+  flex-shrink: 0;
+}
+.rf-zone-label {
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--rf-gold);
+}
+.rf-res-summary { color: #a5f3fc; font-weight: 700; }
+.rf-squad-hint { color: var(--rf-gold); font-weight: 800; }
+
+.rf-base-contents {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rf-units-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+}
+.rf-base-empty-hint {
+  font-size: 11.5px;
+  color: rgba(147, 168, 199, 0.6);
+  font-style: italic;
+}
+.rf-board-unit-slot, .rf-gear-slot {
+  width: var(--rf-unit-w);
+  flex-shrink: 0;
+  position: relative;
+}
+.rf-unit-act-btn {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 1px 6px;
+  font-size: 9px;
+  font-weight: 800;
+  border-radius: 999px;
+  border: 1px solid #fde68a;
+  background: #b45309;
+  color: #fff;
+}
+
+.rf-runes-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 240px;
+  justify-content: flex-end;
+}
+.rf-rune-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px 5px;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 162, 76, 0.45);
+  background: rgba(14, 26, 48, 0.92);
+  color: var(--rf-ink);
+  font-size: 10px;
+  font-weight: 800;
+}
+.rf-rune-interactive:hover {
+  border-color: var(--rf-cyan);
+  transform: translateY(-1px);
+}
+.rf-rune-ex {
+  opacity: 0.52;
+  border-style: dashed;
+}
+
+/* Twin Sculpted Battlefield Sanctums */
+.rf-battlefields-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  min-height: 0;
+}
+.rf-bf-sanctum {
+  background: linear-gradient(180deg, rgba(13, 25, 47, 0.84), rgba(8, 16, 31, 0.9));
+  border: 2px solid rgba(212, 162, 76, 0.35);
+  border-radius: 12px;
+  padding: 7px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  position: relative;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.rf-bf-mine {
+  border-color: rgba(34, 211, 238, 0.78);
+  box-shadow: inset 0 0 28px rgba(34, 211, 238, 0.14);
+}
+.rf-bf-foe {
+  border-color: rgba(239, 68, 68, 0.78);
+  box-shadow: inset 0 0 28px rgba(239, 68, 68, 0.14);
+}
+.rf-bf-showdown {
+  border-color: var(--rf-gold) !important;
+  box-shadow: 0 0 24px rgba(229, 184, 92, 0.45), inset 0 0 30px rgba(229, 184, 92, 0.18) !important;
+}
+.rf-bf-drop-ready {
+  border-style: dashed;
+  border-color: var(--rf-gold);
+  cursor: pointer;
+}
+.rf-bf-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.rf-bf-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  cursor: help;
+}
+.rf-bf-num {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(212, 162, 76, 0.22);
+  color: var(--rf-gold);
+}
+.rf-bf-status-badges { display: flex; gap: 4px; }
+.rf-ctrl-badge {
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(15, 28, 49, 0.9);
+  border: 1px solid var(--rf-border);
+}
+.rf-sd-badge {
+  font-size: 9.5px;
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #fff;
+}
+.rf-bf-rule-line {
+  font-size: 10.5px;
+  color: #b7cae6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rf-bf-hidden-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(23, 15, 40, 0.65);
+  border: 1px dashed rgba(192, 132, 252, 0.28);
+}
+.rf-hidden-accept { border-color: var(--rf-violet); }
+.rf-hidden-empty { font-size: 9.5px; color: rgba(192, 132, 252, 0.6); }
+.rf-hidden-chip {
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 800;
+  border-radius: 999px;
+  border: 1px solid var(--rf-violet);
+  background: rgba(91, 33, 182, 0.65);
+  color: #f5f3ff;
+}
+.rf-hidden-ready {
+  background: linear-gradient(90deg, #7c3aed, #c084fc);
+  color: #160529;
+  box-shadow: 0 0 12px rgba(192, 132, 252, 0.7);
+}
+.rf-bf-combat-sides {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+.rf-bf-side {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 0;
+  overflow-x: auto;
+}
+
+/* Right Rail: Clickable Piles & Action Lever */
+.rf-piles-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.rf-pile-btn, .rf-pile-static {
+  padding: 7px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--rf-border);
+  background: rgba(10, 19, 36, 0.88);
+  color: var(--rf-ink);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  font-weight: 800;
+}
+.rf-pile-btn:hover { border-color: var(--rf-cyan); }
+.rf-pile-btn strong, .rf-pile-static strong { font-size: 14px; color: var(--rf-gold); }
+
+.rf-lever-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rf-showdown-status {
+  text-align: center;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  color: var(--rf-gold);
+}
+.rf-lever-btn {
+  width: 100%;
+  padding: 14px 8px;
+  border: 2px solid var(--rf-border-gold);
+  clip-path: var(--rf-oct-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-weight: 900;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  color: #fff;
+  min-height: 62px;
+}
+.rf-lever-ready {
+  background: linear-gradient(180deg, #0e7490, #0891b2);
+  border-color: #67e8f9;
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.45);
+}
+.rf-lever-pass {
+  background: linear-gradient(180deg, #b45309, #d97706);
+  border-color: #fde68a;
+  box-shadow: 0 0 22px rgba(245, 158, 11, 0.5);
+}
+.rf-lever-wait {
+  background: rgba(16, 28, 49, 0.8);
+  color: var(--rf-muted);
+}
+.rf-lever-btn small { font-size: 10px; font-weight: 600; opacity: 0.85; }
+
+/* BOTTOM DOCK: Deck/Runes Left — Centered Hand — Info Right (Rule 30 & 31) */
+.rf-hand-dock {
+  position: relative;
+  z-index: 25;
+  height: var(--rf-dock-h);
+  flex-shrink: 0;
+  display: grid;
+  grid-template-columns: var(--rf-rail-w) minmax(0, 1fr) var(--rf-rail-w);
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 6px;
+  background: linear-gradient(180deg, rgba(6, 12, 24, 0.45), rgba(5, 10, 20, 0.96));
+  border-top: 1px solid rgba(56, 189, 248, 0.22);
+}
+.rf-dock-piles-left {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.rf-deck-stack-btn {
+  position: relative;
+  width: clamp(42px, 5vw, 66px);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--rf-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.rf-deck-stack-btn small { font-size: 9px; font-weight: 800; color: var(--rf-muted); }
+.rf-stack-count {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(5, 10, 22, 0.88);
+  border: 1px solid var(--rf-gold);
+  border-radius: 999px;
+  padding: 1px 6px;
+  font-size: 12px;
+  font-weight: 900;
+  color: #fff;
+}
+
+.rf-hand-center {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  height: 100%;
+  padding: 2px 4px;
+  overflow-x: auto;
+  overflow-y: visible;
+}
+.rf-hand-card-wrap {
+  width: var(--rf-hand-w);
+  flex-shrink: 0;
+  position: relative;
+  transition: transform 0.14s ease;
+}
+.rf-hand-card-wrap:hover {
+  transform: translateY(-10px);
+  z-index: 30;
+}
+.rf-dragging-ghost { opacity: 0.25; }
+.rf-hand-hide-btn {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid #d8b4fe;
+  background: #6b21a8;
+  color: #fff;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.rf-dock-right-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.rf-dock-hint {
+  font-size: 10px;
+  color: var(--rf-muted);
+  line-height: 1.35;
+}
+
+/* Option A Midline On-Board Pick Bar */
+.rf-onboard-pick-bar {
+  position: fixed;
+  top: calc(var(--rf-topbar-h) + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 620;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 8px 16px;
+  background: rgba(12, 23, 44, 0.96);
+  border: 2px solid var(--rf-gold);
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+}
+.rf-onboard-pick-bar strong { display: block; font-size: 13px; color: #fff6df; }
+.rf-onboard-pick-bar small { display: block; font-size: 11px; color: var(--rf-muted); }
+.rf-onboard-pick-btns { display: flex; gap: 8px; }
+
+.rf-restore-choice-pill {
+  position: fixed;
+  top: calc(var(--rf-topbar-h) + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 630;
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--rf-gold);
+  background: #7c2d12;
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+/* Sliding Battle Log Drawer (Rule 30: overlays board, never shifts it) */
+.rf-log-drawer {
+  position: fixed;
+  top: var(--rf-topbar-h);
+  right: 0;
+  bottom: 0;
+  width: min(360px, 90vw);
+  z-index: 750;
+  background: rgba(8, 15, 29, 0.97);
+  border-left: 1px solid var(--rf-border-gold);
+  transform: translateX(100%);
+  transition: transform 0.2s ease;
+  display: flex;
+  flex-direction: column;
+}
+.rf-log-open { transform: translateX(0); }
+.rf-log-drawer-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rf-border);
+}
+.rf-log-list {
+  flex: 1;
+  overflow: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.rf-log-row {
+  display: flex;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 5px 7px;
+  border-radius: 6px;
+  background: rgba(16, 28, 49, 0.7);
+}
+.rf-log-seat-0 { border-left: 2px solid var(--rf-cyan); }
+.rf-log-seat-1 { border-left: 2px solid var(--rf-crimson); }
+.rf-log-turn { font-weight: 800; color: var(--rf-gold); flex-shrink: 0; }
+.rf-log-card-link {
+  margin-left: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--rf-cyan);
+  text-decoration: underline;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Drag Ghost & Toast */
+.rf-drag-ghost {
+  position: fixed;
+  width: 110px;
+  z-index: 900;
+  pointer-events: none;
+  transform: rotate(-4deg) scale(1.06);
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.8));
+}
+.rf-toast {
+  position: fixed;
+  bottom: calc(var(--rf-dock-h) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 880;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(10, 20, 38, 0.96);
+  border: 1px solid var(--rf-cyan);
+  color: #e0f2fe;
+  font-size: 12.5px;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+}
+
+/* ==================== PHONE PORTRAIT & LANDSCAPE (RULES 28 & 36) ==================== */
+@media (max-width: 760px) {
+  .rf-battle-root {
+    --rf-rail-w: 64px;
+    --rf-unit-w: 50px;
+    --rf-hand-w: 64px;
+    --rf-dock-h: 102px;
+  }
+  .rf-foe-hand-label, .rf-speed-group, .rf-dock-hint, .rf-bf-rule-line {
+    display: none;
+  }
+  .rf-legend-pair {
+    grid-template-columns: 1fr;
+  }
+  .rf-zone-tag { font-size: 7px; }
+  .rf-spire-pips { display: none; }
+  .rf-lever-btn { font-size: 10px; padding: 8px 4px; min-height: 48px; }
+  .rf-lever-btn small { display: none; }
+  .rf-pile-btn, .rf-pile-static { flex-direction: column; padding: 4px; font-size: 8.5px; }
+  .rf-deck-stack-btn { width: 34px; }
+  .rf-runes-strip { max-width: 110px; }
+}
+
+@media (max-height: 460px) {
+  .rf-battle-root {
+    --rf-topbar-h: 32px;
+    --rf-dock-h: 78px;
+    --rf-unit-w: 44px;
+    --rf-hand-w: 54px;
+    --rf-rail-w: 84px;
+  }
+  .rf-bf-rule-line, .rf-bf-hidden-strip, .rf-spire-pips, .rf-dock-hint {
+    display: none;
+  }
+  .rf-board-center {
+    grid-template-rows: minmax(52px, 0.85fr) minmax(88px, 1.45fr) minmax(56px, 0.9fr);
+  }
+}

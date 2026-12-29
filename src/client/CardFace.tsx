@@ -1,0 +1,252 @@
+// Arcane Hextech Card Face with unified Rule 32 Mouse-Hover / 380ms Touch Tap-and-Hold Zoom
+import React, { useRef } from 'react';
+import { CARDS } from '../data/cards.ts';
+import type { BoardUnit, CardDef, Domain } from '../engine/types.ts';
+import { cardArtUrl } from './artManifest.ts';
+import { DOMAIN_META, DomainIcon } from './DomainIcon.tsx';
+
+export interface ZoomRequest {
+  cardId: string;
+  rect: DOMRect;
+  unit?: BoardUnit;
+  liveMight?: number;
+  fromTouch?: boolean;
+  fromHand?: boolean;
+  pinned?: boolean;
+}
+
+interface CardFaceProps {
+  cardId: string;
+  unit?: BoardUnit;
+  liveMight?: number;
+  compact?: boolean;
+  exhausted?: boolean;
+  playable?: boolean;
+  selected?: boolean;
+  targetable?: boolean;
+  dimmed?: boolean;
+  fromHand?: boolean;
+  countBadge?: number;
+  className?: string;
+  onInspect?: (req: ZoomRequest | null) => void;
+  onClick?: (e: React.MouseEvent) => void;
+  onPointerDown?: (e: React.PointerEvent) => void;
+}
+
+export function CardFace({
+  cardId,
+  unit,
+  liveMight,
+  compact = false,
+  exhausted = false,
+  playable = false,
+  selected = false,
+  targetable = false,
+  dimmed = false,
+  fromHand = false,
+  countBadge,
+  className = '',
+  onInspect,
+  onClick,
+  onPointerDown,
+}: CardFaceProps) {
+  const def: CardDef | undefined = CARDS[cardId];
+  const elRef = useRef<HTMLDivElement>(null);
+  const holdTimer = useRef<number | null>(null);
+  const holdOrigin = useRef<{ x: number; y: number } | null>(null);
+  const heldZoom = useRef(false);
+
+  if (!def) return null;
+
+  const primaryDomain: Domain | null = def.domains[0] ?? null;
+  const domColor = primaryDomain ? DOMAIN_META[primaryDomain].color : '#38bdf8';
+  const art = cardArtUrl(cardId);
+  const displayMight = liveMight ?? def.might;
+  const isBuffed = unit ? displayMight > def.might : false;
+  const isDebuffed = unit ? displayMight < def.might : false;
+
+  const clearHold = () => {
+    if (holdTimer.current !== null) {
+      window.clearTimeout(holdTimer.current);
+      holdTimer.current = null;
+    }
+    holdOrigin.current = null;
+  };
+
+  const handlePointerEnter = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || !onInspect || !elRef.current) return;
+    onInspect({
+      cardId,
+      rect: elRef.current.getBoundingClientRect(),
+      unit,
+      liveMight: displayMight,
+      fromTouch: false,
+      fromHand,
+    });
+  };
+
+  const handlePointerLeave = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || !onInspect) return;
+    onInspect(null);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent) => {
+    onPointerDown?.(e);
+    if (e.pointerType === 'mouse' || !onInspect) return;
+    clearHold();
+    heldZoom.current = false;
+    holdOrigin.current = { x: e.clientX, y: e.clientY };
+    holdTimer.current = window.setTimeout(() => {
+      if (!elRef.current) return;
+      heldZoom.current = true;
+      onInspect({
+        cardId,
+        rect: elRef.current.getBoundingClientRect(),
+        unit,
+        liveMight: displayMight,
+        fromTouch: true,
+        fromHand,
+      });
+    }, 380);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent) => {
+    if (!holdOrigin.current) return;
+    const dx = e.clientX - holdOrigin.current.x;
+    const dy = e.clientY - holdOrigin.current.y;
+    if (Math.hypot(dx, dy) > 10) {
+      clearHold();
+      if (heldZoom.current) {
+        heldZoom.current = false;
+        onInspect?.(null);
+      }
+    }
+  };
+
+  const handlePointerEnd = (e: React.PointerEvent) => {
+    if (e.pointerType === 'mouse') return;
+    clearHold();
+    if (heldZoom.current) {
+      onInspect?.(null);
+    }
+  };
+
+  const handleClick = (e: React.MouseEvent) => {
+    if (heldZoom.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      heldZoom.current = false;
+      return;
+    }
+    onClick?.(e);
+  };
+
+  const isExhausted = exhausted || Boolean(unit?.exhausted);
+
+  return (
+    <div
+      ref={elRef}
+      className={[
+        'rf-card',
+        `rf-type-${def.cardType.toLowerCase()}`,
+        compact ? 'rf-card-compact' : '',
+        isExhausted ? 'rf-exhausted' : '',
+        playable ? 'rf-playable' : '',
+        selected ? 'rf-selected' : '',
+        targetable ? 'rf-targetable' : '',
+        dimmed ? 'rf-dimmed' : '',
+        unit?.stunned ? 'rf-stunned' : '',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+      style={{ '--rf-dom': domColor } as React.CSSProperties}
+      data-card-id={cardId}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerEnd}
+      onPointerCancel={handlePointerEnd}
+      onClick={handleClick}
+    >
+      {/* Art backdrop */}
+      <div className="rf-card-art">
+        {art ? (
+          <img src={art} alt={def.fullName} draggable={false} />
+        ) : (
+          <div className="rf-card-art-fallback">
+            <div className="rf-fallback-sigil">
+              {primaryDomain ? <DomainIcon domain={primaryDomain} size={compact ? 28 : 42} /> : <span className="rf-bf-sigil">◈</span>}
+            </div>
+            <div className="rf-fallback-type">{def.cardType}</div>
+          </div>
+        )}
+        <div className="rf-card-vignette" />
+      </div>
+
+      {/* Top Strip: Energy + Domain Power pips */}
+      {(def.cardType === 'Unit' || def.cardType === 'Spell' || def.cardType === 'Gear') && (
+        <div className="rf-card-cost-bar">
+          <span className="rf-energy-pip">{def.energy}</span>
+          {def.power > 0 && (
+            <span className="rf-power-pips">
+              {Array.from({ length: def.power }).map((_, i) =>
+                primaryDomain ? <DomainIcon key={i} domain={primaryDomain} size={compact ? 11 : 13} /> : <span key={i}>◆</span>
+              )}
+            </span>
+          )}
+        </div>
+      )}
+
+      {/* Domain emblems for Legends / Runes */}
+      {(def.cardType === 'Legend' || def.cardType === 'Rune') && (
+        <div className="rf-card-cost-bar">
+          {def.domains.map((d) => (
+            <DomainIcon key={d} domain={d} size={compact ? 14 : 16} />
+          ))}
+        </div>
+      )}
+
+      {/* Might Medallion (Units) */}
+      {def.cardType === 'Unit' && (
+        <div
+          className={[
+            'rf-might-badge',
+            isBuffed ? 'rf-might-up' : '',
+            isDebuffed ? 'rf-might-down' : '',
+            displayMight >= 5 ? 'rf-might-mighty' : '',
+          ].join(' ')}
+        >
+          <span>{displayMight}</span>
+        </div>
+      )}
+
+      {/* Live status overlays */}
+      {unit && unit.damage > 0 && (
+        <div className="rf-dmg-pill">-{unit.damage}</div>
+      )}
+      {unit && unit.buffs > 0 && (
+        <div className="rf-buff-pill">+{unit.buffs}</div>
+      )}
+      {unit && unit.stunned && <div className="rf-stun-tag">STUN</div>}
+      {def.isChampion && !compact && <div className="rf-champ-ribbon">CHAMPION</div>}
+      {def.isSignature && !compact && <div className="rf-sig-ribbon">SIGNATURE</div>}
+      {countBadge !== undefined && countBadge > 1 && <div className="rf-count-pill">×{countBadge}</div>}
+
+      {/* Bottom Name & Keywords Plate */}
+      <div className="rf-card-footer">
+        <div className="rf-card-name">{def.fullName}</div>
+        {!compact && def.keywords.length > 0 && (
+          <div className="rf-card-kws">
+            {def.keywords.slice(0, 3).map((kw) => (
+              <span key={kw} className="rf-kw-chip">
+                {kw}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
