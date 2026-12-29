@@ -519,6 +519,7 @@ export function activeSeat(state: GameState): Seat {
 
 function canPlayCardNow(state: GameState, seat: Seat, cardId: string, fromHidden = false): boolean {
   const def = CARDS[cardId];
+  if (!def) return false;
   const opp = opponentOf(seat);
   if (state.players[opp].opponentsLockedThisTurn) return false;
 
@@ -1336,7 +1337,7 @@ function hasAnyReactionOption(state: GameState, seat: Seat): boolean {
   const player = state.players[seat];
   for (const c of player.hand) {
     const d = CARDS[c.cardId];
-    if (!d.keywords.includes('Reaction')) continue;
+    if (!d || !d.keywords.includes('Reaction')) continue;
     if (d.cardType === 'Spell' && !canSpellHaveTargets(state, seat, c.cardId)) continue;
     const cost = queryCardCost(state, seat, c.cardId);
     if (solvePayment(state, seat, cost.energy, cost.power, cost.powerDomain, { isSpell: d.cardType === 'Spell' })) {
@@ -1347,6 +1348,7 @@ function hasAnyReactionOption(state: GameState, seat: Seat): boolean {
     for (const h of bf.hiddenCards) {
       if (h.controller !== seat || state.turn <= h.hiddenOnTurn) continue;
       const d = CARDS[h.cardId];
+      if (!d) continue;
       if (d.cardType === 'Spell' && !canSpellHaveTargets(state, seat, h.cardId, bf.index)) continue;
       return true;
     }

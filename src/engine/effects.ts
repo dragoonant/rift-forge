@@ -580,7 +580,7 @@ export function discardCardFromHand(
   const [card] = player.hand.splice(idx, 1);
   player.trash.push(card);
   player.discardedThisTurn = true;
-  logEvent(state, seat, 'DISCARD', `${seatLabel(seat)} discarded ${CARDS[card.cardId].fullName}.`, {
+  logEvent(state, seat, 'DISCARD', `${seatLabel(seat)} discarded ${CARDS[card.cardId]?.fullName ?? 'a card'}.`, {
     sourceCardId,
     targetCardId: card.cardId,
     targetUid: card.uid,
@@ -807,14 +807,17 @@ function unitOptions(state: GameState, units: BoardUnit[]): ChoiceOption[] {
 }
 
 function handOptions(cards: CardInstance[]): ChoiceOption[] {
-  return cards.map((c) => ({
-    id: c.uid,
-    label: `${CARDS[c.cardId].fullName} (${CARDS[c.cardId].energy}E)`,
-    cardId: c.cardId,
-    uid: c.uid,
-    zone: 'hand',
-    seat: c.controller,
-  }));
+  return cards.map((c) => {
+    const def = CARDS[c.cardId];
+    return {
+      id: c.uid,
+      label: def ? `${def.fullName} (${def.energy}E)` : 'Hidden Card',
+      cardId: c.cardId,
+      uid: c.uid,
+      zone: 'hand',
+      seat: c.controller,
+    };
+  });
 }
 
 function bfOptions(state: GameState): ChoiceOption[] {
@@ -1630,7 +1633,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'ogn-183-298': { // Stacked Deck: Look at top 3, put 1 in hand, recycle rest
       const top = player.mainDeck.slice(0, 3);
       if (top.length === 0) return;
-      requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: 'Stacked Deck — Choose 1 card to add to hand (rest recycled)', min: 1, max: 1, options: top.map((c) => ({ id: c.uid, label: CARDS[c.cardId].fullName, cardId: c.cardId, uid: c.uid, zone: 'deck' })), resume: { op: 'stacked_deck', topUids: top.map((c) => c.uid), sourceCardId: item.sourceCardId } });
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: item.sourceCardId, prompt: 'Stacked Deck — Choose 1 card to add to hand (rest recycled)', min: 1, max: 1, options: top.map((c) => ({ id: c.uid, label: CARDS[c.cardId]?.fullName ?? 'Card', cardId: c.cardId, uid: c.uid, zone: 'deck' })), resume: { op: 'stacked_deck', topUids: top.map((c) => c.uid), sourceCardId: item.sourceCardId } });
       return;
     }
     case 'ogn-206-298': { // Back to Back: Give two friendly units +2 Might each this turn
@@ -1876,16 +1879,17 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'kw-vision': {
       if (player.mainDeck.length === 0) return;
       const top = player.mainDeck[0];
+      const topName = CARDS[top.cardId]?.fullName ?? 'Hidden Card';
       requestChoice(state, {
         kind: 'choose_mode',
         seat,
         sourceCardId: item.sourceCardId,
-        prompt: `Vision — Top card is ${CARDS[top.cardId].fullName}. Keep on top or Recycle to bottom?`,
+        prompt: `Vision — Top card is ${topName}. Keep on top or Recycle to bottom?`,
         min: 1,
         max: 1,
         options: [
-          { id: 'keep', label: `Keep ${CARDS[top.cardId].fullName} on top`, cardId: top.cardId, zone: 'mode' },
-          { id: 'recycle', label: `Recycle ${CARDS[top.cardId].fullName} to bottom`, cardId: top.cardId, zone: 'mode' },
+          { id: 'keep', label: `Keep ${topName} on top`, cardId: top.cardId, zone: 'mode' },
+          { id: 'recycle', label: `Recycle ${topName} to bottom`, cardId: top.cardId, zone: 'mode' },
         ],
         resume: { op: 'vision_choice', sourceCardId: item.sourceCardId },
       });
@@ -2131,7 +2135,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       const loc = bfLoc(item.targetBattlefield ?? 0);
       const foes = filterTargetableUnits(state, seat, unitsAt(state, loc, opp));
       const revealed = player.mainDeck.splice(0, Math.min(5, player.mainDeck.length));
-      const hiddenHits = revealed.filter((c) => CARDS[c.cardId].keywords.includes('Hidden')).length;
+      const hiddenHits = revealed.filter((c) => Boolean(CARDS[c.cardId]?.keywords.includes('Hidden'))).length;
       if (revealed.length > 0) {
         shuffleInPlace(state, revealed);
         player.mainDeck.push(...revealed);
@@ -2217,7 +2221,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'bf-candlelit-sanctum': {
       const top = player.mainDeck.slice(0, 2);
       if (top.length === 0) return;
-      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'ogn-291-298', prompt: 'The Candlelit Sanctum — Select cards to RECYCLE to bottom (unselected stay on top)', min: 0, max: top.length, options: top.map((c) => ({ id: c.uid, label: CARDS[c.cardId].fullName, cardId: c.cardId, uid: c.uid, zone: 'deck' })), resume: { op: 'candlelit_recycle', topUids: top.map((c) => c.uid) } });
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'ogn-291-298', prompt: 'The Candlelit Sanctum — Select cards to RECYCLE to bottom (unselected stay on top)', min: 0, max: top.length, options: top.map((c) => ({ id: c.uid, label: CARDS[c.cardId]?.fullName ?? 'Card', cardId: c.cardId, uid: c.uid, zone: 'deck' })), resume: { op: 'candlelit_recycle', topUids: top.map((c) => c.uid) } });
       return;
     }
 
