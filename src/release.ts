@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.2.0',
-  title: 'Arcane Gouache Art Overhaul',
+  version: '0.3.0',
+  title: 'Deck-Combo & Value AI',
 } as const;

@@ -720,6 +720,7 @@ export function legalActions(state: GameState): Action[] {
 
   for (const { zone, card } of playSources) {
     const def = CARDS[card.cardId];
+    if (!def) continue;
     if (!canPlayCardNow(state, seat, card.cardId, false)) continue;
 
     // Cruel Patron additional cost check: must control a friendly unit to sacrifice
@@ -791,6 +792,7 @@ export function legalActions(state: GameState): Action[] {
       if (h.controller !== seat) continue;
       if (state.turn <= h.hiddenOnTurn) continue;
       const def = CARDS[h.cardId];
+      if (!def) continue;
       if (def.cardType === 'Spell' && !canSpellHaveTargets(state, seat, h.cardId, bf.index)) continue;
       actions.push({
         type: 'PLAY_CARD',
