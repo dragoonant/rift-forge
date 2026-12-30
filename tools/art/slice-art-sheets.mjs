@@ -62,11 +62,24 @@ for (const sheet of plan.sheets) {
     const cropH = Math.min(h - top, cellH - padY * 2);
     const outPath = path.join(CARDS_OUT, `${card.id}.webp`);
 
-    await sharp(sheetPath)
-      .extract({ left, top, width: cropW, height: cropH })
-      .resize(520, 390, { fit: 'cover' })
-      .webp({ quality: 84 })
-      .toFile(outPath);
+    const sheetMtime = fs.statSync(sheetPath).mtimeMs;
+    const needsSlice = !fs.existsSync(outPath) || fs.statSync(outPath).mtimeMs < sheetMtime;
+    if (needsSlice) {
+      const buf = await sharp(sheetPath)
+        .extract({ left, top, width: cropW, height: cropH })
+        .resize(520, 390, { fit: 'cover' })
+        .webp({ quality: 84 })
+        .toBuffer();
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          fs.writeFileSync(outPath, buf);
+          break;
+        } catch (err) {
+          if (attempt === 4) throw err;
+          await new Promise((r) => setTimeout(r, 120 * (attempt + 1)));
+        }
+      }
+    }
 
     cardArtMap[card.id] = `./art/cards/${card.id}.webp?v=${hashFile(outPath)}`;
     slicedCount++;

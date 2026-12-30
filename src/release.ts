@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.1.2',
-  title: 'Crowded Battlefield UX',
+  version: '0.2.0',
+  title: 'Arcane Gouache Art Overhaul',
 } as const;
