@@ -16,7 +16,7 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     // Rule 42: Release badge visible above fold
     const badge = page.getByTestId('release-version-badge');
     await expect(badge).toBeVisible();
-    await expect(badge).toContainText('v0.5.0');
+    await expect(badge).toContainText('v0.5.1');
 
     // Rule 24: userSelect === none on body
     const userSelect = await page.evaluate(() => getComputedStyle(document.body).userSelect);
@@ -59,6 +59,22 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     }
     const spAfter = page.getByTestId('fx-spotlight');
     if (await spAfter.isVisible().catch(() => false)) await spAfter.click();
+
+    // Verify live top-bar Phase Track & active MAIN pill
+    const phaseTrack = page.getByTestId('phase-track');
+    await expect(phaseTrack).toBeVisible();
+    await expect(phaseTrack.locator('.rf-phase-step')).toHaveCount(7);
+    await expect(phaseTrack.locator('.rf-phase-step.is-active')).toHaveAttribute('data-phase', 'MAIN');
+
+    // Verify hand cards clearly distinguish playable vs unplayable during player's turn
+    const handCards = page.locator('[data-testid="player-hand"] .rf-hand-card-wrap');
+    const handWrapCount = await handCards.count();
+    if (handWrapCount > 0) {
+      const classifiedCount = await page
+        .locator('[data-testid="player-hand"] .rf-hand-card-wrap.rf-hand-playable, [data-testid="player-hand"] .rf-hand-card-wrap.rf-hand-unplayable')
+        .count();
+      expect(classifiedCount).toBe(handWrapCount);
+    }
 
     // Verify rendered card artwork images actually loaded (naturalWidth > 0)
     const artStats = await page.evaluate(() => {

@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.5.0',
-  title: 'Grandmaster Strategic AI',
+  version: '0.5.1',
+  title: 'Turn Cues & Phase Track',
 } as const;

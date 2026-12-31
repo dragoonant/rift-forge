@@ -71,6 +71,16 @@ type PileView = {
   cardIds: string[];
 };
 
+const TURN_PHASES = [
+  { id: 'AWAKEN', label: 'Awaken', short: 'AWK' },
+  { id: 'BEGINNING', label: 'Begin', short: 'BEG' },
+  { id: 'CHANNEL', label: 'Channel', short: 'CHN' },
+  { id: 'DRAW', label: 'Draw', short: 'DRW' },
+  { id: 'MAIN', label: 'Main', short: 'MAIN' },
+  { id: 'SHOWDOWN', label: 'Showdown', short: 'SHW' },
+  { id: 'ENDING', label: 'End', short: 'END' },
+] as const;
+
 export function BattleArena({
   state,
   difficulty,
@@ -131,6 +141,91 @@ export function BattleArena({
   const [kineticFx, setKineticFx] = useState<KineticFx[]>([]);
   const [recapPills, setRecapPills] = useState<SpotlightBeat[]>([]);
   const [arenaShake, setArenaShake] = useState(false);
+
+  // Turn-transition banner (announces Enemy Turn Ended -> Your Turn & vice versa)
+  const latestLogRef = useRef(state.log);
+  latestLogRef.current = state.log;
+  const turnBannerTimerRef = useRef<number | null>(null);
+  const prevTurnRef = useRef<{ turn: number; turnPlayer: Seat; phase: GameState['phase'] }>({
+    turn: state.turn,
+    turnPlayer: state.turnPlayer,
+    phase: state.phase,
+  });
+  const [turnBanner, setTurnBanner] = useState<{
+    id: number;
+    seat: Seat;
+    turn: number;
+    tag: string;
+    headline: string;
+    subline: string;
+    quick: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (turnBannerTimerRef.current !== null) {
+        window.clearTimeout(turnBannerTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const prev = prevTurnRef.current;
+    if (state.phase === 'MULLIGAN') {
+      prevTurnRef.current = { turn: state.turn, turnPlayer: state.turnPlayer, phase: state.phase };
+      return;
+    }
+    const isTransition =
+      state.winner === null &&
+      state.phase === 'MAIN' &&
+      (prev.phase === 'MULLIGAN' || prev.turn !== state.turn || prev.turnPlayer !== state.turnPlayer);
+    if (!isTransition) return;
+
+    prevTurnRef.current = { turn: state.turn, turnPlayer: state.turnPlayer, phase: state.phase };
+    if (autoPlay || speed === 'instant') return;
+
+    const holdPoints = latestLogRef.current.filter(
+      (e) => e.turn === state.turn && e.type === 'HOLD' && e.seat === state.turnPlayer
+    ).length;
+    const holdNote =
+      holdPoints > 0
+        ? state.turnPlayer === 0
+          ? `+${holdPoints} Hold Point${holdPoints > 1 ? 's' : ''} Scored • `
+          : `Foe Scored +${holdPoints} Hold Point${holdPoints > 1 ? 's' : ''} • `
+        : '';
+
+    const isQuick = speed === 'quick';
+    const banner =
+      state.turnPlayer === 0
+        ? {
+            id: Date.now(),
+            seat: 0 as Seat,
+            turn: state.turn,
+            tag: prev.phase === 'MULLIGAN' ? 'MATCH START' : 'ENEMY TURN ENDED',
+            headline: `YOUR TURN — TURN ${state.turn}`,
+            subline: `${holdNote}Awaken → Channel → Draw → Main Phase`,
+            quick: isQuick,
+          }
+        : {
+            id: Date.now(),
+            seat: 1 as Seat,
+            turn: state.turn,
+            tag: prev.phase === 'MULLIGAN' ? 'MATCH START' : 'YOUR TURN ENDED',
+            headline: `OPPONENT'S TURN — TURN ${state.turn}`,
+            subline: `${holdNote}Opponent Channeling Runes & Acting`,
+            quick: isQuick,
+          };
+
+    if (turnBannerTimerRef.current !== null) {
+      window.clearTimeout(turnBannerTimerRef.current);
+    }
+    setTurnBanner(banner);
+    const dur = isQuick ? 1050 : 1650;
+    turnBannerTimerRef.current = window.setTimeout(() => {
+      turnBannerTimerRef.current = null;
+      setTurnBanner((cur) => (cur && cur.id === banner.id ? null : cur));
+    }, dur);
+  }, [state.turn, state.turnPlayer, state.phase, state.winner, speed, autoPlay]);
 
   // Tutorial step tracking (Rule 38)
   const [tutDoneNotified, setTutDoneNotified] = useState(false);
@@ -602,6 +697,7 @@ export function BattleArena({
           'rf-board-unit-slot',
           isPickable ? 'rf-unit-pickable' : '',
           isSquadSel ? 'rf-unit-slot-selected' : '',
+          canMove ? 'rf-unit-ready-march' : '',
           opts?.overlapPx ? 'rf-unit-fanned' : '',
         ]
           .filter(Boolean)
@@ -615,6 +711,7 @@ export function BattleArena({
           liveMight={might}
           compact={!opts?.inModal}
           playable={canMove || canAct}
+          className={canMove || canAct ? 'rf-unit-playable-card' : ''}
           selected={isSquadSel || isPicked}
           targetable={isPickable}
           dimmed={Boolean(onBoardChoice && !isPickable)}
@@ -662,6 +759,36 @@ export function BattleArena({
 
   const p0Domain = CARDS[p0.legendCardId]?.domains[0] ?? 'Mind';
   const p1Domain = CARDS[p1.legendCardId]?.domains[0] ?? 'Fury';
+  const isShowdownActive = Boolean(state.showdown || state.chain.length > 0);
+  const activePhaseId = state.phase === 'MULLIGAN' ? 'MULLIGAN' : isShowdownActive ? 'SHOWDOWN' : state.phase;
+  const canPlayChamp = Boolean(p0.championZone && playableCardUids.has(p0.championZone.uid));
+  const isChampUnplayableOnMyTurn = Boolean(isHumanTurn && p0.championZone && !canPlayChamp);
+
+  const deployChosenChampion = () => {
+    if (!p0.championZone) return;
+    if (canPlayChamp) {
+      const hasAcc = acts.some(
+        (a) => a.type === 'PLAY_CARD' && a.cardUid === p0.championZone!.uid && a.accelerate === true
+      );
+      if (hasAcc) {
+        setAcceleratePrompt({
+          sourceZone: 'champion',
+          cardUid: p0.championZone.uid,
+          cardId: p0.championZone.cardId,
+          location: 'base-0',
+        });
+      } else {
+        safeDispatch({
+          type: 'PLAY_CARD',
+          sourceZone: 'champion',
+          cardUid: p0.championZone.uid,
+          location: 'base-0',
+        });
+      }
+    } else {
+      showToast(whyNotPlayCard(state, 0, p0.championZone.cardId) || 'Drag Chosen Champion to deploy.');
+    }
+  };
 
   return (
     <div className={`rf-battle-root ${arenaShake ? 'rf-arena-shake' : ''}`} data-testid="battle-arena">
@@ -683,10 +810,41 @@ export function BattleArena({
           <button type="button" className="rf-btn rf-btn-ghost rf-btn-xs" onClick={onExit}>
             Menu
           </button>
-          <span className="rf-phase-pill" data-testid="turn-phase-pill">
-            T{state.turn} • {state.turnPlayer === 0 ? 'YOUR' : 'FOE'} {state.phase}
-            {state.showdown ? (state.showdown.isCombat ? ' • COMBAT SHOWDOWN' : ' • SHOWDOWN') : ''}
-          </span>
+          <div className="rf-phase-track-wrap" data-testid="turn-phase-pill">
+            <span
+              className={`rf-turn-owner-chip ${state.turnPlayer === 0 ? 'is-you' : 'is-foe'} ${
+                state.phase === 'MULLIGAN' ? 'is-mulligan' : ''
+              }`}
+              data-testid="turn-owner-badge"
+            >
+              T{state.turn} •{' '}
+              {state.phase === 'MULLIGAN' ? 'MULLIGAN' : state.turnPlayer === 0 ? 'YOUR TURN' : 'FOE TURN'}
+            </span>
+            {state.phase !== 'MULLIGAN' && (
+              <div className="rf-phase-track" data-testid="phase-track" role="status" aria-label="Turn Phases">
+                {TURN_PHASES.map((ph) => {
+                  const isActive = activePhaseId === ph.id;
+                  return (
+                    <span
+                      key={ph.id}
+                      data-phase={ph.id}
+                      className={[
+                        'rf-phase-step',
+                        isActive ? 'is-active' : '',
+                        isActive && ph.id === 'SHOWDOWN' ? 'is-showdown' : '',
+                        isActive && state.turnPlayer === 1 && ph.id !== 'SHOWDOWN' ? 'is-foe' : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' ')}
+                    >
+                      <span className="rf-phase-step-full">{ph.label}</span>
+                      <span className="rf-phase-step-short">{ph.short}</span>
+                    </span>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         </div>
 
         {/* Opponent Countable Card Backs (Rule 30) */}
@@ -807,41 +965,45 @@ export function BattleArena({
               )}
             </div>
 
-            <div className="rf-zone-mini-card" data-testid="champion-zone-0">
+            <div
+              className={`rf-zone-mini-card ${canPlayChamp ? 'rf-champ-ready-slot' : ''}`}
+              data-testid="champion-zone-0"
+            >
               <div className="rf-zone-tag">CHAMP ZONE</div>
               {p0.championZone ? (
-                <CardFace
-                  cardId={p0.championZone.cardId}
-                  compact
-                  playable={playableCardUids.has(p0.championZone.uid)}
-                  onInspect={onInspect}
-                  onPointerDown={(e) => startCardDrag(e, 'champion', p0.championZone!.uid, p0.championZone!.cardId)}
-                  onClick={() => {
-                    if (Date.now() < suppressClickUntilRef.current || !p0.championZone) return;
-                    if (playableCardUids.has(p0.championZone.uid)) {
-                      const hasAcc = acts.some(
-                        (a) => a.type === 'PLAY_CARD' && a.cardUid === p0.championZone!.uid && a.accelerate === true
-                      );
-                      if (hasAcc) {
-                        setAcceleratePrompt({
-                          sourceZone: 'champion',
-                          cardUid: p0.championZone.uid,
-                          cardId: p0.championZone.cardId,
-                          location: 'base-0',
-                        });
-                      } else {
-                        safeDispatch({
-                          type: 'PLAY_CARD',
-                          sourceZone: 'champion',
-                          cardUid: p0.championZone.uid,
-                          location: 'base-0',
-                        });
-                      }
-                    } else {
-                      showToast(whyNotPlayCard(state, 0, p0.championZone.cardId) || 'Drag Chosen Champion to deploy.');
+                <>
+                  <CardFace
+                    cardId={p0.championZone.cardId}
+                    compact
+                    playable={canPlayChamp}
+                    className={
+                      canPlayChamp
+                        ? 'rf-champ-playable-card'
+                        : isChampUnplayableOnMyTurn
+                          ? 'rf-card-unplayable-turn'
+                          : ''
                     }
-                  }}
-                />
+                    onInspect={onInspect}
+                    onPointerDown={(e) => startCardDrag(e, 'champion', p0.championZone!.uid, p0.championZone!.cardId)}
+                    onClick={() => {
+                      if (Date.now() < suppressClickUntilRef.current || !p0.championZone) return;
+                      deployChosenChampion();
+                    }}
+                  />
+                  {canPlayChamp && (
+                    <button
+                      type="button"
+                      className="rf-champ-ready-pill"
+                      data-testid="champion-ready-badge"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        deployChosenChampion();
+                      }}
+                    >
+                      DEPLOY
+                    </button>
+                  )}
+                </>
               ) : (
                 <div className="rf-empty-mini">Deployed</div>
               )}
@@ -1286,16 +1448,48 @@ export function BattleArena({
           {p0.hand.map((c) => {
             const isPlayable = playableCardUids.has(c.uid);
             const hideBfs = hideableCardUids.get(c.uid);
+            const hasHideBtn = Boolean(hideBfs && hideBfs.length > 0);
+            const isHideOnly = !isPlayable && hasHideBtn;
+            const isTrickWindow = isPlayable && isShowdownActive;
+            const isUnplayableOnMyTurn = isHumanTurn && !isPlayable && !hasHideBtn;
             const isDraggingThis = dragCard?.uid === c.uid;
             return (
               <div
                 key={c.uid}
-                className={`rf-hand-card-wrap ${isDraggingThis ? 'rf-dragging-ghost' : ''}`}
+                className={[
+                  'rf-hand-card-wrap',
+                  isPlayable || isHideOnly ? 'rf-hand-playable' : '',
+                  isTrickWindow ? 'rf-hand-trick' : '',
+                  isHideOnly ? 'rf-hand-hide-only' : '',
+                  isUnplayableOnMyTurn ? 'rf-hand-unplayable' : '',
+                  isDraggingThis ? 'rf-dragging-ghost' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
               >
+                {isPlayable && !hasHideBtn && (
+                  <span
+                    className={`rf-hand-play-tag ${isTrickWindow ? 'is-trick' : 'is-play'}`}
+                    data-testid="hand-playable-tag"
+                  >
+                    {isTrickWindow ? 'TRICK' : 'PLAY'}
+                  </span>
+                )}
                 <CardFace
                   cardId={c.cardId}
                   fromHand
-                  playable={isPlayable || Boolean(hideBfs?.length)}
+                  playable={isPlayable || hasHideBtn}
+                  className={
+                    isTrickWindow
+                      ? 'rf-playable-trick'
+                      : isPlayable
+                        ? 'rf-playable-main'
+                        : isHideOnly
+                          ? 'rf-playable-hide'
+                          : isUnplayableOnMyTurn
+                            ? 'rf-card-unplayable-turn'
+                            : ''
+                  }
                   onInspect={onInspect}
                   onPointerDown={(e) => startCardDrag(e, 'hand', c.uid, c.cardId)}
                   onClick={() => {
@@ -1319,6 +1513,14 @@ export function BattleArena({
                   >
                     Hide BF {hideBfs[0] === 0 ? 'I' : 'II'}
                   </button>
+                )}
+                {isPlayable && hasHideBtn && (
+                  <span
+                    className={`rf-hand-play-tag rf-hand-play-tag-dual ${isTrickWindow ? 'is-trick' : 'is-play'}`}
+                    data-testid="hand-playable-tag"
+                  >
+                    {isTrickWindow ? 'TRICK' : 'PLAY'}
+                  </span>
                 )}
               </div>
             );
@@ -1625,6 +1827,24 @@ export function BattleArena({
       {dragCard && dragCard.kind === 'card' && (
         <div className="rf-drag-ghost" style={{ left: dragCard.x - 55, top: dragCard.y - 77 }}>
           <CardFace cardId={dragCard.cardId} compact />
+        </div>
+      )}
+
+      {/* Non-blocking Turn Handoff Banner (Enemy Turn Ended -> Your Turn & vice versa) */}
+      {turnBanner && (
+        <div
+          key={turnBanner.id}
+          className={`rf-turn-banner ${turnBanner.seat === 0 ? 'is-you' : 'is-foe'} ${turnBanner.quick ? 'is-quick' : ''}`}
+          data-testid="turn-banner"
+          role="status"
+          aria-live="polite"
+        >
+          <div className="rf-turn-banner-beam" />
+          <div className="rf-turn-banner-inner">
+            <span className="rf-turn-banner-tag">{turnBanner.tag}</span>
+            <strong className="rf-turn-banner-title">{turnBanner.headline}</strong>
+            <span className="rf-turn-banner-sub">{turnBanner.subline}</span>
+          </div>
         </div>
       )}
 
