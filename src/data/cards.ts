@@ -2883,6 +2883,30 @@ export const BASE_CARDS: Record<string, CardDef> = {
     "rulesText": "Action • Move a friendly unit and ready it.",
     "effectId": "ogn-173-298"
   },
+  "ogn-174-298": {
+    "id": "ogn-174-298",
+    "name": "Sai Scout",
+    "fullName": "Sai Scout",
+    "setCode": "ogn",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Shurima"
+    ],
+    "energy": 6,
+    "power": 0,
+    "might": 5,
+    "keywords": [
+      "Vision"
+    ],
+    "rulesText": "Vision • You may play me to an open battlefield.",
+    "effectId": "ogn-174-298"
+  },
   "ogn-175-298": {
     "id": "ogn-175-298",
     "name": "Shipyard Skulker",
@@ -5605,6 +5629,1083 @@ export const BASE_CARDS: Record<string, CardDef> = {
     "rulesText": "Action • Give friendly units +2 Might this turn.",
     "effectId": "ogs-024-024"
   },
+  "rad-020a-167": {
+    "id": "rad-020a-167",
+    "name": "Mordekaiser",
+    "subtitle": "Twice Slain",
+    "fullName": "Mordekaiser, Twice Slain",
+    "setCode": "rad",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Noxus",
+      "Mordekaiser"
+    ],
+    "energy": 7,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Accelerate",
+      "Assault"
+    ],
+    "assaultValue": 3,
+    "rulesText": "Accelerate • Assault 3 • Once each turn, if I would die, you may kill a friendly unit to heal me, exhaust me, and recall me instead.",
+    "effectId": "rad-020a-167"
+  },
+  "rad-021-167": {
+    "id": "rad-021-167",
+    "name": "Ekko",
+    "subtitle": "Revolutionary",
+    "fullName": "Ekko, Revolutionary",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Ekko",
+      "Zaun"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Assault"
+    ],
+    "assaultValue": 1,
+    "rulesText": "I enter ready. • Assault • Action— Discard 1, 1 Energy, 1 Domain Power : Banish me, then play me to your base, ignoring my cost.",
+    "effectId": "rad-021-167"
+  },
+  "rad-023a-167": {
+    "id": "rad-023a-167",
+    "name": "Ziggs",
+    "subtitle": "Short-Fused",
+    "fullName": "Ziggs, Short-Fused",
+    "setCode": "rad",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Bandle City",
+      "Ziggs"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When you play me, play a Bomb gear token to a battlefield. • Abilities of friendly gear deal 1 Bonus Damage.",
+    "effectId": "rad-023a-167"
+  },
+  "rad-042-167": {
+    "id": "rad-042-167",
+    "name": "Orianna",
+    "subtitle": "Exquisite",
+    "fullName": "Orianna, Exquisite",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Piltover",
+      "Orianna"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Shield"
+    ],
+    "shieldValue": 1,
+    "rulesText": "Shield • I don't deal combat damage unless there's a friendly gear here.",
+    "effectId": "rad-042-167"
+  },
+  "rad-043a-167": {
+    "id": "rad-043a-167",
+    "name": "Riven",
+    "subtitle": "Broken Blade",
+    "fullName": "Riven, Broken Blade",
+    "setCode": "rad",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Riven"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "When I become exhausted, choose one that hasn't been chosen this turn — • - Buff me. • - Spend my buff to Stun an enemy unit. • - Spend my buff to ready me.",
+    "effectId": "rad-043a-167"
+  },
+  "rad-045-167": {
+    "id": "rad-045-167",
+    "name": "K'Sante",
+    "subtitle": "Dauntless",
+    "fullName": "K'Sante, Dauntless",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Shurima",
+      "K'Sante"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Shield"
+    ],
+    "shieldValue": 1,
+    "rulesText": "Shield • When I attack or defend, double the Shield of a unit you control here this turn.",
+    "effectId": "rad-045-167"
+  },
+  "rad-061-167": {
+    "id": "rad-061-167",
+    "name": "Ekko",
+    "subtitle": "Ingenious",
+    "fullName": "Ekko, Ingenious",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Ekko",
+      "Zaun"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Ganking"
+    ],
+    "rulesText": "As an additional cost to play me, return a friendly unit to its owner's hand. • Ganking",
+    "effectId": "rad-061-167"
+  },
+  "rad-065-167": {
+    "id": "rad-065-167",
+    "name": "Seraphine",
+    "subtitle": "Inspiring",
+    "fullName": "Seraphine, Inspiring",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "disarmValue": 2,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Piltover",
+      "Seraphine"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Disarm"
+    ],
+    "rulesText": "Disarm 2 • Once each turn, when you exhaust three or more friendly units at the same time, you may draw 1.",
+    "effectId": "rad-065-167"
+  },
+  "rad-068a-167": {
+    "id": "rad-068a-167",
+    "name": "Orianna",
+    "subtitle": "Mechanical Marvel",
+    "fullName": "Orianna, Mechanical Marvel",
+    "setCode": "rad",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Piltover",
+      "Orianna"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "Once each turn, while I'm at a battlefield, you may pay 1 Energy, 1 Power less to play a gear.",
+    "effectId": "rad-068a-167"
+  },
+  "rad-086-167": {
+    "id": "rad-086-167",
+    "name": "K'Sante",
+    "subtitle": "Courageous",
+    "fullName": "K'Sante, Courageous",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Shurima",
+      "K'Sante"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Accelerate",
+      "Shield"
+    ],
+    "shieldValue": 2,
+    "rulesText": "Accelerate • Shield 2 • When I hold, channel 1 rune.",
+    "effectId": "rad-086-167"
+  },
+  "rad-090a-167": {
+    "id": "rad-090a-167",
+    "name": "Evelynn",
+    "subtitle": "Consuming",
+    "fullName": "Evelynn, Consuming",
+    "setCode": "rad",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Evelynn"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Ambush"
+    ],
+    "rulesText": "Ambush • When you play a card from face down, ready me and give me +1 Might this turn.",
+    "effectId": "rad-090a-167"
+  },
+  "rad-091-167": {
+    "id": "rad-091-167",
+    "name": "Jarvan IV",
+    "subtitle": "Martial Paragon",
+    "fullName": "Jarvan IV, Martial Paragon",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Demacia",
+      "Jarvan IV"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "Your gear with Deploy have Action. • When I conquer, if there is a friendly gear with Deploy here, channel 1 rune exhausted.",
+    "effectId": "rad-091-167"
+  },
+  "rad-112-167": {
+    "id": "rad-112-167",
+    "name": "Ziggs",
+    "subtitle": "Explosive",
+    "fullName": "Ziggs, Explosive",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Bandle City",
+      "Ziggs"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "1 Energy , Exhaust: Play a Bomb gear token to a battlefield. • When I defend, you may kill a friendly gear to give me +2 Might this turn.",
+    "effectId": "rad-112-167",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "rad-114-167": {
+    "id": "rad-114-167",
+    "name": "Riven",
+    "subtitle": "Deserter",
+    "fullName": "Riven, Deserter",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Riven"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When another friendly unit becomes exhausted, give me +1 Might this turn. • Exhaust a friendly unit: Ready a unit. Use this ability only once each turn.",
+    "effectId": "rad-114-167",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": false
+  },
+  "rad-133-167": {
+    "id": "rad-133-167",
+    "name": "Jarvan IV",
+    "subtitle": "Royal Heir",
+    "fullName": "Jarvan IV, Royal Heir",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Demacia",
+      "Jarvan IV"
+    ],
+    "energy": 7,
+    "power": 1,
+    "might": 7,
+    "keywords": [
+      "Tank",
+      "Assault"
+    ],
+    "assaultValue": 1,
+    "rulesText": "Assault • Tank • When I attack, you may move a unit you control to my battlefield.",
+    "effectId": "rad-133-167"
+  },
+  "rad-137-167": {
+    "id": "rad-137-167",
+    "name": "Mordekaiser",
+    "subtitle": "Dominating",
+    "fullName": "Mordekaiser, Dominating",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Noxus",
+      "Mordekaiser"
+    ],
+    "energy": 9,
+    "power": 2,
+    "might": 8,
+    "keywords": [],
+    "rulesText": "When you play me or when I attack, you may discard 1 to kill a unit or gear.",
+    "effectId": "rad-137-167"
+  },
+  "rad-139-167": {
+    "id": "rad-139-167",
+    "name": "Boy Who Shattered Time",
+    "fullName": "Boy Who Shattered Time",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "empowerCostEnergy": 1,
+    "empowerCostPower": 0,
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "tags": [
+      "Ekko"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Empower"
+    ],
+    "rulesText": "Empower — 1 Energy , Exhaust • Disempower me, Exhaust: Reduce the cost of the next unit you play this turn by 2 Energy, 1 Power and give it \"Kill me at end of turn.\"",
+    "effectId": "rad-139-167",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "rad-140-167": {
+    "id": "rad-140-167",
+    "name": "Chronobreak",
+    "fullName": "Chronobreak",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "tags": [
+      "Ekko"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "As an additional cost to play this, pay any amount of Power. • Banish that many units you control, then for each, its owner plays that unit back to the same location or to their base, ignoring its cost.",
+    "effectId": "rad-140-167"
+  },
+  "rad-141-167": {
+    "id": "rad-141-167",
+    "name": "Hexplosives Expert",
+    "fullName": "Hexplosives Expert",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Yordle",
+      "Ziggs"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "1 Energy, 1 Power , Exhaust: Play a Bomb gear token to a battlefield.",
+    "effectId": "rad-141-167",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 1,
+    "activatedExhausts": true
+  },
+  "rad-142-167": {
+    "id": "rad-142-167",
+    "name": "Hexplosive Minefield",
+    "fullName": "Hexplosive Minefield",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Ziggs"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Kill any number of friendly Bomb tokens. At end of turn, play that many Bomb tokens to a single battlefield.",
+    "effectId": "rad-142-167"
+  },
+  "rad-143-167": {
+    "id": "rad-143-167",
+    "name": "Iron Revenant",
+    "fullName": "Iron Revenant",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "tags": [
+      "Mordekaiser"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Reaction— Banish a unit or gear from your trash, Exhaust: Add 1 Power . Spend this Power only to play units or gear.",
+    "effectId": "rad-143-167",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "rad-144-167": {
+    "id": "rad-144-167",
+    "name": "Realm of Death",
+    "fullName": "Realm of Death",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "tags": [
+      "Mordekaiser"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Give an enemy unit -2 Might this turn and a friendly unit +2 Might this turn. They deal damage equal to their Mights to each other.",
+    "effectId": "rad-144-167"
+  },
+  "rad-145-167": {
+    "id": "rad-145-167",
+    "name": "Lady of Clockwork",
+    "fullName": "Lady of Clockwork",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Orianna"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "At the start of your Main Phase, you may pay 1 Energy to choose a friendly gear. It becomes a unit gear with Might equal to its Energy cost until you choose another gear with me.",
+    "effectId": "rad-145-167"
+  },
+  "rad-146-167": {
+    "id": "rad-146-167",
+    "name": "The Ball",
+    "fullName": "The Ball",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": true,
+    "isDeploy": true,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Device",
+      "Orianna"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Ganking",
+      "Deploy"
+    ],
+    "rulesText": "Deploy • Ganking • When you play or move this, choose one — • - Draw 1. • - Deal 2 to enemy units here.",
+    "effectId": "rad-146-167"
+  },
+  "rad-147-167": {
+    "id": "rad-147-167",
+    "name": "Pride of Nazumah",
+    "fullName": "Pride of Nazumah",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "tags": [
+      "K'Sante"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "1 Energy , Exhaust: Give a friendly unit \"I have Assault equal to my Shield\" this turn.",
+    "effectId": "rad-147-167",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "rad-148-167": {
+    "id": "rad-148-167",
+    "name": "Ntofo Strikes",
+    "fullName": "Ntofo Strikes",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "tags": [
+      "K'Sante"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Give a friendly unit Shield 2 this turn, then deal damage equal to its Shield to an enemy unit.",
+    "effectId": "rad-148-167"
+  },
+  "rad-149-167": {
+    "id": "rad-149-167",
+    "name": "The Exile",
+    "fullName": "The Exile",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "tags": [
+      "Riven"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Units you play to battlefields you control enter ready.",
+    "effectId": "rad-149-167"
+  },
+  "rad-150-167": {
+    "id": "rad-150-167",
+    "name": "Blade of the Exile",
+    "fullName": "Blade of the Exile",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": true,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "tags": [
+      "Equipment",
+      "Riven"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Equip"
+    ],
+    "rulesText": "Equip — 1 Power or exhaust a friendly unit.",
+    "effectId": "rad-150-167"
+  },
+  "rad-151-167": {
+    "id": "rad-151-167",
+    "name": "Starry-Eyed Songstress",
+    "fullName": "Starry-Eyed Songstress",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "tags": [
+      "Seraphine"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "As an additional cost to play a spell, you may exhaust me and three friendly units to reduce the cost of that spell by 2 Energy .",
+    "effectId": "rad-151-167"
+  },
+  "rad-152-167": {
+    "id": "rad-152-167",
+    "name": "Encore",
+    "fullName": "Encore",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "tags": [
+      "Seraphine"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Choose two — • - Deal 2 to a unit. • - Play two 1 Might Recruit unit tokens. • - Give up to two units each +1 Might this turn. • - Look at the top 2 cards of your Main Deck, draw 1 and recycle the other.",
+    "effectId": "rad-152-167"
+  },
+  "rad-153-167": {
+    "id": "rad-153-167",
+    "name": "Agony's Embrace",
+    "fullName": "Agony's Embrace",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "tags": [
+      "Evelynn"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Once each turn, when you play a card from face down, draw 1. Then, if it's not your turn, discard 1.",
+    "effectId": "rad-153-167"
+  },
+  "rad-154-167": {
+    "id": "rad-154-167",
+    "name": "Last Caress",
+    "fullName": "Last Caress",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "tags": [
+      "Evelynn"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • The next unit you play this turn, even from face down, can be played to any battlefield. When you play it, Buff it.",
+    "effectId": "rad-154-167"
+  },
+  "rad-155-167": {
+    "id": "rad-155-167",
+    "name": "Exemplar of Demacia",
+    "fullName": "Exemplar of Demacia",
+    "setCode": "rad",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Jarvan IV"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you play a gear with Deploy, you may exhaust me and pay 1 Power to move a friendly unit to that battlefield.",
+    "effectId": "rad-155-167"
+  },
+  "rad-156-167": {
+    "id": "rad-156-167",
+    "name": "Demacian Standard",
+    "fullName": "Demacian Standard",
+    "setCode": "rad",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": true,
+    "isDeploy": true,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Device",
+      "Jarvan IV"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Deploy"
+    ],
+    "rulesText": "Deploy • When one or more friendly units attack here, give one of them +2 Might this turn. • When you hold here, you may return this to its owner's hand.",
+    "effectId": "rad-156-167"
+  },
+  "rad-157-167": {
+    "id": "rad-157-167",
+    "name": "Bandle Scouts' Academy",
+    "fullName": "Bandle Scouts' Academy",
+    "setCode": "rad",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you hide a card here, play a Gold gear token exhausted.",
+    "effectId": "rad-157-167"
+  },
+  "rad-159-167": {
+    "id": "rad-159-167",
+    "name": "Black Rose Sanctum",
+    "fullName": "Black Rose Sanctum",
+    "setCode": "rad",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "For each player, the first time each turn a non-token unit they control dies here, they play a 1 Might Recruit unit token to their base.",
+    "effectId": "rad-159-167"
+  },
+  "rad-161-167": {
+    "id": "rad-161-167",
+    "name": "Durand Memorial",
+    "fullName": "Durand Memorial",
+    "setCode": "rad",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you defend here, choose a unit you control here. Give it Tank this combat.",
+    "effectId": "rad-161-167"
+  },
+  "rad-162-167": {
+    "id": "rad-162-167",
+    "name": "Firelights' Hideout",
+    "fullName": "Firelights' Hideout",
+    "setCode": "rad",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Accelerate"
+    ],
+    "rulesText": "When you conquer here, the next unit you play this turn has Accelerate.",
+    "effectId": "rad-162-167"
+  },
+  "rad-163-167": {
+    "id": "rad-163-167",
+    "name": "Hunters' Circle",
+    "fullName": "Hunters' Circle",
+    "setCode": "rad",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "For each player, the first unit or gear they play here on their turn costs 1 Energy less.",
+    "effectId": "rad-163-167"
+  },
+  "rad-164-167": {
+    "id": "rad-164-167",
+    "name": "Packed Amphitheater",
+    "fullName": "Packed Amphitheater",
+    "setCode": "rad",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Champion units here have +1 Might.",
+    "effectId": "rad-164-167"
+  },
+  "rad-165-167": {
+    "id": "rad-165-167",
+    "name": "Rakelstake",
+    "fullName": "Rakelstake",
+    "setCode": "rad",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Predict"
+    ],
+    "rulesText": "For each player, the first time they play a unit or gear here each turn, they Predict.",
+    "effectId": "rad-165-167"
+  },
+  "rad-166-167": {
+    "id": "rad-166-167",
+    "name": "Ruined Monastery",
+    "fullName": "Ruined Monastery",
+    "setCode": "rad",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here, you may discard 1 and channel 1 rune exhausted.",
+    "effectId": "rad-166-167"
+  },
+  "rad-sp3-005": {
+    "id": "rad-sp3-005",
+    "name": "Evelynn",
+    "subtitle": "In Control",
+    "fullName": "Evelynn, In Control",
+    "setCode": "rad",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "disarmValue": 1,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Evelynn"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Disarm"
+    ],
+    "rulesText": "Disarm • When I hold, if you control a facedown card here, score 1 point.",
+    "effectId": "rad-sp3-005"
+  },
+  "rad-sp5-005": {
+    "id": "rad-sp5-005",
+    "name": "Seraphine",
+    "subtitle": "Not Alone",
+    "fullName": "Seraphine, Not Alone",
+    "setCode": "rad",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Piltover",
+      "Seraphine"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 1,
+    "keywords": [],
+    "rulesText": "When you play me or when I become exhausted, play a 1 Might Recruit unit token to your base. • I have +1 Might for each other exhausted unit you control.",
+    "effectId": "rad-sp5-005"
+  },
   "sfd-003-221": {
     "id": "sfd-003-221",
     "name": "Blood Rush",
@@ -7628,6 +8729,2630 @@ export const BASE_CARDS: Record<string, CardDef> = {
     "keywords": [],
     "rulesText": "When you conquer here, you may pay 1 Energy to play a Gold gear token exhausted.",
     "effectId": "sfd-220-221"
+  },
+  "unl-022a-219": {
+    "id": "unl-022a-219",
+    "name": "Jhin",
+    "subtitle": "Murderous Artist",
+    "fullName": "Jhin, Murderous Artist",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Jhin",
+      "Ionia"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Ganking",
+      "Deflect"
+    ],
+    "deflectValue": 1,
+    "rulesText": "Deflect • Ganking • When I move, Add 1 Energy, 1 Power .",
+    "effectId": "unl-022a-219"
+  },
+  "unl-024a-219": {
+    "id": "unl-024a-219",
+    "name": "Rengar",
+    "subtitle": "Unseen",
+    "fullName": "Rengar, Unseen",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Cat",
+      "Rengar",
+      "Ixtal"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Accelerate",
+      "Ganking",
+      "Assault",
+      "Deflect"
+    ],
+    "assaultValue": 2,
+    "deflectValue": 1,
+    "rulesText": "Accelerate • Assault 2 • Deflect • Ganking",
+    "effectId": "unl-024a-219"
+  },
+  "unl-028a-219": {
+    "id": "unl-028a-219",
+    "name": "Pyke",
+    "subtitle": "Dockside Butcher",
+    "fullName": "Pyke, Dockside Butcher",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Pyke",
+      "Bilgewater"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Hidden",
+      "Ganking"
+    ],
+    "rulesText": "Hidden • Ganking • You may pay 1 Domain Power as an additional cost to play me. • When you play me, if you paid the additional cost, ready me and give me +2 Might this turn.",
+    "effectId": "unl-028a-219"
+  },
+  "unl-030-219": {
+    "id": "unl-030-219",
+    "name": "Vi",
+    "subtitle": "Hotheaded",
+    "fullName": "Vi, Hotheaded",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Vi",
+      "Zaun"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Deflect"
+    ],
+    "deflectValue": 1,
+    "rulesText": "Deflect • 2 Energy, 1 Domain Power : Double my Might this turn.",
+    "effectId": "unl-030-219",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 2,
+    "activatedCostPower": 1,
+    "activatedExhausts": false
+  },
+  "unl-033-219": {
+    "id": "unl-033-219",
+    "name": "Frisky Hunter",
+    "fullName": "Frisky Hunter",
+    "setCode": "unl",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Cat",
+      "Zaun"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When you play me, play a 1 Might Bird unit token with Deflect here.",
+    "effectId": "unl-033-219"
+  },
+  "unl-047-219": {
+    "id": "unl-047-219",
+    "name": "Mosstomper",
+    "fullName": "Mosstomper",
+    "setCode": "unl",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "huntValue": 2,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Dog",
+      "Ixtal"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Hunt"
+    ],
+    "rulesText": "Hunt 2 • Level 3— I have +1 Might and Deflect.",
+    "effectId": "unl-047-219"
+  },
+  "unl-051a-219": {
+    "id": "unl-051a-219",
+    "name": "Ivern",
+    "subtitle": "Nurturer",
+    "fullName": "Ivern, Nurturer",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Ivern",
+      "Ionia"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "When you play me or when I hold, look at the top 3 cards of your Main Deck. You may reveal a unit from among them and draw it. Recycle the rest. Then if you revealed a Bird, Cat, Dog, or Poro, do this: Buff a friendly unit.",
+    "effectId": "unl-051a-219"
+  },
+  "unl-055a-219": {
+    "id": "unl-055a-219",
+    "name": "Vex",
+    "subtitle": "Mocking",
+    "fullName": "Vex, Mocking",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Yordle",
+      "Vex",
+      "Shadow Isles"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Tank",
+      "Shield"
+    ],
+    "shieldValue": 1,
+    "rulesText": "Shield • Tank • When you Stun an enemy unit at a battlefield, you may move me to that battlefield.",
+    "effectId": "unl-055a-219"
+  },
+  "unl-058a-219": {
+    "id": "unl-058a-219",
+    "name": "Lillia",
+    "subtitle": "Protector of Dreams",
+    "fullName": "Lillia, Protector of Dreams",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Fae",
+      "Lillia",
+      "Ionia"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "When you play a token unit, give me +1 Might this turn. • Your token units have Tank.",
+    "effectId": "unl-058a-219"
+  },
+  "unl-059-219": {
+    "id": "unl-059-219",
+    "name": "Master Yi",
+    "subtitle": "Unstoppable",
+    "fullName": "Master Yi, Unstoppable",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Master Yi",
+      "Ionia"
+    ],
+    "energy": 12,
+    "power": 3,
+    "might": 12,
+    "keywords": [],
+    "rulesText": "Level 3— I cost 2 Energy, 1 Domain Power less. • Level 6— I cost 4 Energy, 1 Domain Power 1 Domain Power less instead. • Level 11— I cost 6 Energy, 1 Domain Power 1 Domain Power 1 Domain Power less instead. • Level 16— I can't be chosen by enemy spells and abilities.",
+    "effectId": "unl-059-219"
+  },
+  "unl-079-219": {
+    "id": "unl-079-219",
+    "name": "Diana",
+    "subtitle": "Lunari",
+    "fullName": "Diana, Lunari",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Diana",
+      "Mount Targon"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Predict"
+    ],
+    "rulesText": "When a showdown begins here, you may pay 1 Energy to Predict, then reveal the top card of your Main Deck. If it's a spell, draw it.",
+    "effectId": "unl-079-219"
+  },
+  "unl-082a-219": {
+    "id": "unl-082a-219",
+    "name": "Lillia",
+    "subtitle": "Fae Fawn",
+    "fullName": "Lillia, Fae Fawn",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Fae",
+      "Lillia",
+      "Ionia"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Accelerate"
+    ],
+    "rulesText": "Accelerate • When I move from a location, play a 3 Might Sprite unit token with Temporary there.",
+    "effectId": "unl-082a-219"
+  },
+  "unl-089-219": {
+    "id": "unl-089-219",
+    "name": "Jhin",
+    "subtitle": "Meticulous Killer",
+    "fullName": "Jhin, Meticulous Killer",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Jhin",
+      "Ionia"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Vision"
+    ],
+    "rulesText": "Vision • If you've spent 4 Energy or more to play a spell this turn, you may play me for 1 Domain Power .",
+    "effectId": "unl-089-219"
+  },
+  "unl-090-219": {
+    "id": "unl-090-219",
+    "name": "LeBlanc",
+    "subtitle": "Everywhere at Once",
+    "fullName": "LeBlanc, Everywhere at Once",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Noxus",
+      "LeBlanc"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Backline"
+    ],
+    "rulesText": "Backline • Your Temporary effects at my battlefield don't trigger.",
+    "effectId": "unl-090-219"
+  },
+  "unl-113-219": {
+    "id": "unl-113-219",
+    "name": "Master Yi",
+    "subtitle": "Tempered",
+    "fullName": "Master Yi, Tempered",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "huntValue": 2,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Master Yi",
+      "Ionia"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Hunt"
+    ],
+    "rulesText": "Hunt 2 • Level 6— I have Deflect and Ganking.",
+    "effectId": "unl-113-219"
+  },
+  "unl-116-219": {
+    "id": "unl-116-219",
+    "name": "Poppy",
+    "subtitle": "Paragon",
+    "fullName": "Poppy, Paragon",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Yordle",
+      "Demacia",
+      "Poppy"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 5,
+    "keywords": [
+      "Deflect"
+    ],
+    "deflectValue": 1,
+    "rulesText": "Deflect • When you play me, if an opponent's score is within 3 points of the Victory Score, ready me and gain 3 XP.",
+    "effectId": "unl-116-219"
+  },
+  "unl-119-219": {
+    "id": "unl-119-219",
+    "name": "Kha'Zix",
+    "subtitle": "Evolving Hunter",
+    "fullName": "Kha'Zix, Evolving Hunter",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "huntValue": 1,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Kha'Zix",
+      "The Void"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Hunt"
+    ],
+    "rulesText": "Hunt • When I attack, you may spend 3 XP to deal damage equal to my Might to an enemy unit here.",
+    "effectId": "unl-119-219"
+  },
+  "unl-120a-219": {
+    "id": "unl-120a-219",
+    "name": "Rengar",
+    "subtitle": "Trophy Hunter",
+    "fullName": "Rengar, Trophy Hunter",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Cat",
+      "Rengar",
+      "Ixtal"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 6,
+    "keywords": [
+      "Ambush"
+    ],
+    "rulesText": "Ambush • I can Ambush to a battlefield where there are enemy units, even if you don't have units there.",
+    "effectId": "unl-120a-219"
+  },
+  "unl-143-219": {
+    "id": "unl-143-219",
+    "name": "Kha'Zix",
+    "subtitle": "Mutating Horror",
+    "fullName": "Kha'Zix, Mutating Horror",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Kha'Zix",
+      "The Void"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Ambush"
+    ],
+    "rulesText": "Ambush • When I attack or defend, if an enemy unit is alone here, give me +2 Might this turn and gain 2 XP.",
+    "effectId": "unl-143-219"
+  },
+  "unl-145-219": {
+    "id": "unl-145-219",
+    "name": "Pyke",
+    "subtitle": "Returned",
+    "fullName": "Pyke, Returned",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Pyke",
+      "Bilgewater"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Hidden",
+      "Backline"
+    ],
+    "rulesText": "Hidden • Backline • Once each turn, when an enemy unit dies while I'm at a battlefield, play a Gold gear token exhausted.",
+    "effectId": "unl-145-219",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "unl-149a-219": {
+    "id": "unl-149a-219",
+    "name": "Diana",
+    "subtitle": "No Longer Human",
+    "fullName": "Diana, No Longer Human",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Diana",
+      "Mount Targon"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Ambush"
+    ],
+    "rulesText": "Ambush • When you play a spell, give me +2 Might this turn.",
+    "effectId": "unl-149a-219"
+  },
+  "unl-150a-219": {
+    "id": "unl-150a-219",
+    "name": "Vex",
+    "subtitle": "Apathetic",
+    "fullName": "Vex, Apathetic",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Yordle",
+      "Vex",
+      "Shadow Isles"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Deflect"
+    ],
+    "deflectValue": 1,
+    "rulesText": "Deflect • When an opponent plays a unit while I'm at a battlefield, Stun it. They can't move it this turn.",
+    "effectId": "unl-150a-219"
+  },
+  "unl-154-219": {
+    "id": "unl-154-219",
+    "name": "Crimson Pigeons",
+    "fullName": "Crimson Pigeons",
+    "setCode": "unl",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Bird",
+      "Noxus"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "I have +2 Might while I'm attacking with another unit.",
+    "effectId": "unl-154-219"
+  },
+  "unl-167-219": {
+    "id": "unl-167-219",
+    "name": "Starhound",
+    "fullName": "Starhound",
+    "setCode": "unl",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Dog",
+      "Mount Targon"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "When you play me, return a Bird, Cat, Dog, or Poro from your trash to your hand.",
+    "effectId": "unl-167-219"
+  },
+  "unl-172a-219": {
+    "id": "unl-172a-219",
+    "name": "LeBlanc",
+    "subtitle": "Fragmented",
+    "fullName": "LeBlanc, Fragmented",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Noxus",
+      "LeBlanc"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Deathknell",
+      "Assault"
+    ],
+    "assaultValue": 1,
+    "rulesText": "Assault • Deathknell— Draw 1. If it's your Beginning Phase, draw 2 instead.",
+    "effectId": "unl-172a-219"
+  },
+  "unl-176a-219": {
+    "id": "unl-176a-219",
+    "name": "Vi",
+    "subtitle": "Peacekeeper",
+    "fullName": "Vi, Peacekeeper",
+    "setCode": "unl",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Vi",
+      "Piltover"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Ambush"
+    ],
+    "rulesText": "Ambush • When I attack, Stun an enemy unit here.",
+    "effectId": "unl-176a-219"
+  },
+  "unl-177-219": {
+    "id": "unl-177-219",
+    "name": "Ivern",
+    "subtitle": "Friend to All",
+    "fullName": "Ivern, Friend to All",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Ivern",
+      "Ionia"
+    ],
+    "energy": 6,
+    "power": 0,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "As you play me, choose Bird, Cat, Dog, or Poro. I gain that tag. • When I conquer or hold, score 1 point if your units have all of the following tags among them — Bird, Cat, Dog, and Poro.",
+    "effectId": "unl-177-219"
+  },
+  "unl-178-219": {
+    "id": "unl-178-219",
+    "name": "Poppy",
+    "subtitle": "Defender of the Meek",
+    "fullName": "Poppy, Defender of the Meek",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Yordle",
+      "Demacia",
+      "Poppy"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Tank",
+      "Ambush"
+    ],
+    "rulesText": "You may spend 3 XP as an additional cost to play me. If you do, I cost 3 Energy less. • Ambush • Tank",
+    "effectId": "unl-178-219"
+  },
+  "unl-181-219": {
+    "id": "unl-181-219",
+    "name": "Virtuoso",
+    "fullName": "Virtuoso",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "tags": [
+      "Jhin"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you play a spell, if you spent 4 Energy or more, you may banish it. Then, if there are four spells banished with me, put each in its trash, channel 4 runes, and draw 1.",
+    "effectId": "unl-181-219"
+  },
+  "unl-182-219": {
+    "id": "unl-182-219",
+    "name": "Curtain Call",
+    "fullName": "Curtain Call",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "repeatCostEnergy": 2,
+    "repeatCostPower": 2,
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "tags": [
+      "Jhin"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Repeat"
+    ],
+    "rulesText": "Repeat — 1 Energy / 1 Power / 1 Energy, 1 Power • Choose one you haven't already chosen — • - Draw 1. • - Deal 2 to a unit at a battlefield. • - Deal 3 to a unit at a base. • - Give a unit at a battlefield -4 Might this turn.",
+    "effectId": "unl-182-219"
+  },
+  "unl-183-219": {
+    "id": "unl-183-219",
+    "name": "Pridestalker",
+    "fullName": "Pridestalker",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "tags": [
+      "Rengar"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you play a unit, give a unit +1 Might this turn.",
+    "effectId": "unl-183-219"
+  },
+  "unl-184-219": {
+    "id": "unl-184-219",
+    "name": "Thrill of the Hunt",
+    "fullName": "Thrill of the Hunt",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "tags": [
+      "Rengar"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Banish a friendly unit, then its owner plays it to any battlefield, ignoring its cost.",
+    "effectId": "unl-184-219"
+  },
+  "unl-185-219": {
+    "id": "unl-185-219",
+    "name": "Bloodharbor Ripper",
+    "fullName": "Bloodharbor Ripper",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Pyke"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "1 Energy , Exhaust: Return a friendly unit at a battlefield to its owner's hand. Play a Gold gear token exhausted.",
+    "effectId": "unl-185-219",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "unl-186-219": {
+    "id": "unl-186-219",
+    "name": "Death from Below",
+    "fullName": "Death from Below",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Pyke"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Kill a unit at a battlefield. Then, if it had 3 Might or less, do this: You may play this from your trash for 1 Power .",
+    "effectId": "unl-186-219"
+  },
+  "unl-187-219": {
+    "id": "unl-187-219",
+    "name": "Piltover Enforcer",
+    "fullName": "Piltover Enforcer",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "tags": [
+      "Vi"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer, if you assigned 3 or more excess damage, you may exhaust me to ready a unit.",
+    "effectId": "unl-187-219"
+  },
+  "unl-188-219": {
+    "id": "unl-188-219",
+    "name": "Hextech Gauntlets",
+    "fullName": "Hextech Gauntlets",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": true,
+    "isEquipment": true,
+    "equipCostEnergy": 3,
+    "equipCostPower": 1,
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "tags": [
+      "Vi",
+      "Equipment"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Equip"
+    ],
+    "rulesText": "Equip 3 Energy, 1 Power . This ability's Energy cost is reduced by the Might of the unit you choose.",
+    "effectId": "unl-188-219"
+  },
+  "unl-189-219": {
+    "id": "unl-189-219",
+    "name": "Bashful Bloom",
+    "fullName": "Bashful Bloom",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Lillia"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "4 Energy , Exhaust: Play a ready 3 Might Sprite unit token with Temporary. This ability costs 1 Energy less for each friendly unit with Temporary.",
+    "effectId": "unl-189-219",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 4,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "unl-190-219": {
+    "id": "unl-190-219",
+    "name": "Lilting Lullaby",
+    "fullName": "Lilting Lullaby",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Lillia"
+    ],
+    "energy": 2,
+    "power": 2,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Counter a spell. Its controller can't play spells this turn.",
+    "effectId": "unl-190-219"
+  },
+  "unl-191-219": {
+    "id": "unl-191-219",
+    "name": "Wuju Master",
+    "fullName": "Wuju Master",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "tags": [
+      "Master Yi"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Level 6— Your units have +1 Might. • Level 11— Your units enter ready.",
+    "effectId": "unl-191-219"
+  },
+  "unl-192-219": {
+    "id": "unl-192-219",
+    "name": "Alpha Strike",
+    "fullName": "Alpha Strike",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "tags": [
+      "Master Yi"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Choose a friendly unit. It deals damage equal to its Might split among enemy units at battlefields. Then for each unit this kills, do this: Gain 1 XP.",
+    "effectId": "unl-192-219"
+  },
+  "unl-193-219": {
+    "id": "unl-193-219",
+    "name": "Gloomist",
+    "fullName": "Gloomist",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "tags": [
+      "Vex"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you or an ally hold, you may exhaust me to draw 1.",
+    "effectId": "unl-193-219"
+  },
+  "unl-194-219": {
+    "id": "unl-194-219",
+    "name": "Shadow",
+    "fullName": "Shadow",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "tags": [
+      "Vex",
+      "Shadow Isles"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "If you play me to a battlefield, I enter ready. • Action— 1 Energy, 1 Power , Exhaust: Stun an enemy unit attacking here.",
+    "effectId": "unl-194-219",
+    "hasActivated": true,
+    "activatedTiming": "action",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 1,
+    "activatedExhausts": true
+  },
+  "unl-195-219": {
+    "id": "unl-195-219",
+    "name": "Green Father",
+    "fullName": "Green Father",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "tags": [
+      "Ivern"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer or hold, you may exhaust me to replace that battlefield with a Brush battlefield token.",
+    "effectId": "unl-195-219"
+  },
+  "unl-196-219": {
+    "id": "unl-196-219",
+    "name": "Daisy!",
+    "fullName": "Daisy!",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "tags": [
+      "Ivern",
+      "Ionia"
+    ],
+    "energy": 9,
+    "power": 2,
+    "might": 8,
+    "keywords": [],
+    "rulesText": "I enter ready. • Reduce my cost by 1 Energy for each of the following tags among your units — Bird, Cat, Dog, and Poro. • When I attack while your units have all 4 tags, Stun an enemy unit here.",
+    "effectId": "unl-196-219"
+  },
+  "unl-197-219": {
+    "id": "unl-197-219",
+    "name": "Scorn of the Moon",
+    "fullName": "Scorn of the Moon",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "tags": [
+      "Diana"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Reaction— Exhaust: Add 1 Energy . Spend this Energy only during showdowns.",
+    "effectId": "unl-197-219",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "unl-198-219": {
+    "id": "unl-198-219",
+    "name": "Moonfall",
+    "fullName": "Moonfall",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "tags": [
+      "Diana"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Choose a battlefield where you have units. You may move up to one enemy unit to that battlefield. Then give enemy units there -2 Might this turn.",
+    "effectId": "unl-198-219"
+  },
+  "unl-199-219": {
+    "id": "unl-199-219",
+    "name": "Deceiver",
+    "fullName": "Deceiver",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "tags": [
+      "LeBlanc"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer or hold, you may discard 1 and exhaust me to play a ready Reflection unit token there. It becomes a copy of another unit there. Give it Temporary.",
+    "effectId": "unl-199-219"
+  },
+  "unl-200-219": {
+    "id": "unl-200-219",
+    "name": "Mirror Image",
+    "fullName": "Mirror Image",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "tags": [
+      "LeBlanc"
+    ],
+    "energy": 3,
+    "power": 2,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Choose a unit. Play a ready Reflection unit token to your base. Then do this: It becomes a copy of that unit. Give it Temporary.",
+    "effectId": "unl-200-219"
+  },
+  "unl-201-219": {
+    "id": "unl-201-219",
+    "name": "Voidreaver",
+    "fullName": "Voidreaver",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "tags": [
+      "Kha'Zix"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you win a combat, gain 1 XP. • Spend 1 XP, Exhaust: Buff a unit. • Spend 2 XP, Exhaust: Move an exhausted friendly unit from a battlefield to its base.",
+    "effectId": "unl-201-219",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "unl-202-219": {
+    "id": "unl-202-219",
+    "name": "Void Assault",
+    "fullName": "Void Assault",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "tags": [
+      "Kha'Zix"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Move a friendly unit, then move an enemy unit.",
+    "effectId": "unl-202-219"
+  },
+  "unl-203-219": {
+    "id": "unl-203-219",
+    "name": "Keeper of the Hammer",
+    "fullName": "Keeper of the Hammer",
+    "setCode": "unl",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Poppy"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you hold, gain 1 XP. • Spend 3 XP, Exhaust: Draw 1.",
+    "effectId": "unl-203-219",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "unl-204-219": {
+    "id": "unl-204-219",
+    "name": "Keeper's Verdict",
+    "fullName": "Keeper's Verdict",
+    "setCode": "unl",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Poppy"
+    ],
+    "energy": 2,
+    "power": 2,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Choose an enemy unit at a battlefield. Its owner places it on the top or bottom of their Main Deck.",
+    "effectId": "unl-204-219"
+  },
+  "unl-205-219": {
+    "id": "unl-205-219",
+    "name": "Abandoned Hall",
+    "fullName": "Abandoned Hall",
+    "setCode": "unl",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When a player plays a spell, they may give a unit they control here +1 Might this turn.",
+    "effectId": "unl-205-219"
+  },
+  "unl-208-219": {
+    "id": "unl-208-219",
+    "name": "Black Flame Altar",
+    "fullName": "Black Flame Altar",
+    "setCode": "unl",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Units here with Temporary have Shield.",
+    "effectId": "unl-208-219"
+  },
+  "unl-210-219": {
+    "id": "unl-210-219",
+    "name": "Forbidding Waste",
+    "fullName": "Forbidding Waste",
+    "setCode": "unl",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "While a unit here is defending alone, it has -2 Might.",
+    "effectId": "unl-210-219"
+  },
+  "unl-211-219": {
+    "id": "unl-211-219",
+    "name": "Forgotten Library",
+    "fullName": "Forgotten Library",
+    "setCode": "unl",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Predict"
+    ],
+    "rulesText": "While you control this battlefield, when you play a spell, if you spent 4 Energy or more, Predict.",
+    "effectId": "unl-211-219"
+  },
+  "unl-213-219": {
+    "id": "unl-213-219",
+    "name": "Gardens of Becoming",
+    "fullName": "Gardens of Becoming",
+    "setCode": "unl",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Units here have \"Exhaust: Gain 1 XP.\"",
+    "effectId": "unl-213-219"
+  },
+  "unl-214-219": {
+    "id": "unl-214-219",
+    "name": "Ripper's Bay",
+    "fullName": "Ripper's Bay",
+    "setCode": "unl",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When a unit here is returned to a player's hand, that player may pay 1 Energy to channel 1 rune exhausted.",
+    "effectId": "unl-214-219"
+  },
+  "unl-216-219": {
+    "id": "unl-216-219",
+    "name": "The Academy",
+    "fullName": "The Academy",
+    "setCode": "unl",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you hold here, give your next spell this turn Repeat equal to its base cost.",
+    "effectId": "unl-216-219"
+  },
+  "unl-217-219": {
+    "id": "unl-217-219",
+    "name": "Trapping Grounds",
+    "fullName": "Trapping Grounds",
+    "setCode": "unl",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here, if you assigned 3 or more excess damage, play a 1 Might Bird unit token with Deflect.",
+    "effectId": "unl-217-219"
+  },
+  "unl-t03": {
+    "id": "unl-t03",
+    "name": "Brush",
+    "fullName": "Brush",
+    "setCode": "unl",
+    "rarity": "Common",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Bird, Cat, Dog, Poro, and Ivern units here have +1 Might. • When you score here, you may replace this with the battlefield it replaced.",
+    "effectId": "unl-t03"
+  },
+  "ven-019-166": {
+    "id": "ven-019-166",
+    "name": "Renekton",
+    "subtitle": "Rage Fueled",
+    "fullName": "Renekton, Rage Fueled",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Shurima",
+      "Renekton"
+    ],
+    "energy": 6,
+    "power": 0,
+    "might": 6,
+    "keywords": [
+      "Accelerate"
+    ],
+    "rulesText": "Accelerate • When I attack, if you control 4 or fewer runes, deal 2 to all enemy units here.",
+    "effectId": "ven-019-166"
+  },
+  "ven-021-166": {
+    "id": "ven-021-166",
+    "name": "Akali",
+    "subtitle": "Deadly Weapon",
+    "fullName": "Akali, Deadly Weapon",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "empowerCostEnergy": 2,
+    "empowerCostPower": 1,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Ionia",
+      "Akali"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Empower"
+    ],
+    "rulesText": "Empower 2 Energy, 1 Domain Power • When I move, you may deal 1 to a unit at a battlefield I moved to or from. If I'm Empowered, deal 2 instead. • Empowered— I have +1 Might.",
+    "effectId": "ven-021-166"
+  },
+  "ven-023-166": {
+    "id": "ven-023-166",
+    "name": "Zed",
+    "subtitle": "From the Shadows",
+    "fullName": "Zed, From the Shadows",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Ionia",
+      "Zed"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "You may discard 1 as an additional cost to play me. • When you play me, if you paid the additional cost, play a 0 Might Shadow Clone unit token.",
+    "effectId": "ven-023-166"
+  },
+  "ven-038a-166": {
+    "id": "ven-038a-166",
+    "name": "Akali",
+    "subtitle": "Silent",
+    "fullName": "Akali, Silent",
+    "setCode": "ven",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Akali"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "I can't be chosen by enemy spells and abilities unless I'm in combat. • When I move to a battlefield, give me +2 Might this turn.",
+    "effectId": "ven-038a-166"
+  },
+  "ven-042-166": {
+    "id": "ven-042-166",
+    "name": "Shen",
+    "subtitle": "Scourge of Shadows",
+    "fullName": "Shen, Scourge of Shadows",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Shen",
+      "Ionia"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "When I hold, if there is exactly one other unit you control here, draw 1.",
+    "effectId": "ven-042-166"
+  },
+  "ven-046-166": {
+    "id": "ven-046-166",
+    "name": "Nasus",
+    "subtitle": "Ascended",
+    "fullName": "Nasus, Ascended",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "empowerCostEnergy": 8,
+    "empowerCostPower": 0,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Dog",
+      "Shurima",
+      "Nasus"
+    ],
+    "energy": 8,
+    "power": 1,
+    "might": 8,
+    "keywords": [
+      "Empower",
+      "Deflect"
+    ],
+    "deflectValue": 2,
+    "rulesText": "Deflect 2 • Empower 8 Energy • Empowered— When I conquer, you score 1 point.",
+    "effectId": "ven-046-166"
+  },
+  "ven-063-166": {
+    "id": "ven-063-166",
+    "name": "Nasus",
+    "subtitle": "Guardian of Knowledge",
+    "fullName": "Nasus, Guardian of Knowledge",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Dog",
+      "Shurima",
+      "Nasus"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "Once each turn, when an enemy unit here dies, channel 1 rune exhausted.",
+    "effectId": "ven-063-166"
+  },
+  "ven-068-166": {
+    "id": "ven-068-166",
+    "name": "Jayce",
+    "subtitle": "Brilliant Inventor",
+    "fullName": "Jayce, Brilliant Inventor",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Jayce",
+      "Piltover"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "When you play me or the first time you play a non-token gear each turn, you may ready something besides me that's exhausted.",
+    "effectId": "ven-068-166"
+  },
+  "ven-069a-166": {
+    "id": "ven-069a-166",
+    "name": "Mel",
+    "subtitle": "Newly Awakened",
+    "fullName": "Mel, Newly Awakened",
+    "setCode": "ven",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "empowerCostEnergy": 3,
+    "empowerCostPower": 0,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Mel"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Empower"
+    ],
+    "rulesText": "When you play me, draw 1. • Empower 3 Energy • Empowered— Your spells and abilities can't be countered. If a spell or ability you control would give -Might to a unit it chooses, it gives an additional -1 Might.",
+    "effectId": "ven-069a-166"
+  },
+  "ven-084a-166": {
+    "id": "ven-084a-166",
+    "name": "Ambessa",
+    "subtitle": "The Wolf",
+    "fullName": "Ambessa, The Wolf",
+    "setCode": "ven",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "empowerCostEnergy": 3,
+    "empowerCostPower": 1,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Ambessa"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Empower"
+    ],
+    "rulesText": "Empower 3 Energy, 1 Domain Power • Empowered— I have +3 Might and can't be dealt damage unless I'm in combat.",
+    "effectId": "ven-084a-166"
+  },
+  "ven-088-166": {
+    "id": "ven-088-166",
+    "name": "Jayce",
+    "subtitle": "Hammer in Hand",
+    "fullName": "Jayce, Hammer in Hand",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Jayce",
+      "Piltover"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When I become ready, choose one to give me this turn — • - Assault 2 • - Deflect 2 • - Ganking",
+    "effectId": "ven-088-166"
+  },
+  "ven-092a-166": {
+    "id": "ven-092a-166",
+    "name": "Renekton",
+    "subtitle": "Brute",
+    "fullName": "Renekton, Brute",
+    "setCode": "ven",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Renekton"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "1 Energy : Give me +1 Might this turn. • When my Might becomes 10 or more, empower me. • Empowered— I have Deflect and Ganking.",
+    "effectId": "ven-092a-166",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": false
+  },
+  "ven-110a-166": {
+    "id": "ven-110a-166",
+    "name": "Mel",
+    "subtitle": "Defiant Soul",
+    "fullName": "Mel, Defiant Soul",
+    "setCode": "ven",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "empowerCostEnergy": 0,
+    "empowerCostPower": 0,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Mel"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Empower"
+    ],
+    "rulesText": "Empower — Discard a spell • When I become Empowered, banish an enemy unit at a battlefield with 3 Might or less.",
+    "effectId": "ven-110a-166"
+  },
+  "ven-112-166": {
+    "id": "ven-112-166",
+    "name": "Zed",
+    "subtitle": "Without a Sound",
+    "fullName": "Zed, Without a Sound",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Ionia",
+      "Zed"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When I conquer, play a 0 Might Shadow Clone unit token to your base. • Action— 1 Energy, 1 Domain Power : Move me and a Shadow Clone you control to each other's locations.",
+    "effectId": "ven-112-166"
+  },
+  "ven-113-166": {
+    "id": "ven-113-166",
+    "name": "Kennen",
+    "subtitle": "Storm of Shuriken",
+    "fullName": "Kennen, Storm of Shuriken",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Yordle",
+      "Kennen"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Burn"
+    ],
+    "rulesText": "When you play me, Burn 2. • When I conquer, give a spell in your trash Flow equal to its cost this turn.",
+    "effectId": "ven-113-166"
+  },
+  "ven-135a-166": {
+    "id": "ven-135a-166",
+    "name": "Kennen",
+    "subtitle": "Keeper of Balance",
+    "fullName": "Kennen, Keeper of Balance",
+    "setCode": "ven",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Yordle",
+      "Kennen"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Hidden"
+    ],
+    "rulesText": "Hidden • When you play me or I attack, you may pay 2 Energy to Stun a unit. • While there's a stunned enemy unit here, I have +2 Might.",
+    "effectId": "ven-135a-166"
+  },
+  "ven-136-166": {
+    "id": "ven-136-166",
+    "name": "Ambessa",
+    "subtitle": "Respected and Feared",
+    "fullName": "Ambessa, Respected and Feared",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "empowerCostEnergy": 1,
+    "empowerCostPower": 2,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Noxus",
+      "Ambessa"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 5,
+    "keywords": [
+      "Empower"
+    ],
+    "rulesText": "Empower 1 Energy, 1 Domain Power 1 Domain Power • Empowered— I have Assault 2. • Empowered— When I attack, kill an enemy unit here with less Might than me.",
+    "effectId": "ven-136-166"
+  },
+  "ven-138a-166": {
+    "id": "ven-138a-166",
+    "name": "Shen",
+    "subtitle": "Leader of the Kinkou Order",
+    "fullName": "Shen, Leader of the Kinkou Order",
+    "setCode": "ven",
+    "rarity": "Showcase",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Shen",
+      "Ionia"
+    ],
+    "energy": 6,
+    "power": 2,
+    "might": 7,
+    "keywords": [
+      "Shield"
+    ],
+    "shieldValue": 1,
+    "rulesText": "Shield • When I hold, if there is exactly one other unit you control here, you score 1 point.",
+    "effectId": "ven-138a-166"
+  },
+  "ven-139-166": {
+    "id": "ven-139-166",
+    "name": "Rogue Assassin",
+    "fullName": "Rogue Assassin",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "empowerCostEnergy": 3,
+    "empowerCostPower": 1,
+    "domains": [
+      "Fury",
+      "Calm"
+    ],
+    "tags": [
+      "Akali"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Empower"
+    ],
+    "rulesText": "Empower 3 Energy, 1 Power • Action— Exhaust: If it's your turn, move a friendly unit in a showdown to base and if I'm Empowered, ready it.",
+    "effectId": "ven-139-166",
+    "hasActivated": true,
+    "activatedTiming": "action",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ven-140-166": {
+    "id": "ven-140-166",
+    "name": "Shuriken Flip",
+    "fullName": "Shuriken Flip",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "flowCostEnergy": 3,
+    "flowCostPower": 1,
+    "domains": [
+      "Fury",
+      "Calm"
+    ],
+    "tags": [
+      "Akali"
+    ],
+    "energy": 1,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Flow"
+    ],
+    "rulesText": "Deal 2 to up to one enemy unit at a battlefield, then move a friendly unit. • Flow 3 Energy, 1 Power",
+    "effectId": "ven-140-166"
+  },
+  "ven-141-166": {
+    "id": "ven-141-166",
+    "name": "Butcher of the Sands",
+    "fullName": "Butcher of the Sands",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "tags": [
+      "Renekton"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Reaction— 1 Power 1 Power , Exhaust: Add 2 Energy . Spend this Energy only to play units or activated abilities of units.",
+    "effectId": "ven-141-166",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 2,
+    "activatedExhausts": true
+  },
+  "ven-142-166": {
+    "id": "ven-142-166",
+    "name": "Dominus",
+    "fullName": "Dominus",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "tags": [
+      "Renekton"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • This turn, double a unit's Might and give it \" 1 Power 1 Power : Ready me.\"",
+    "effectId": "ven-142-166"
+  },
+  "ven-143-166": {
+    "id": "ven-143-166",
+    "name": "Master of Shadows",
+    "fullName": "Master of Shadows",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Zed"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you banish a card you own, empower me. • Action— Disempower me, Exhaust: Discard 1, then draw 1.",
+    "effectId": "ven-143-166",
+    "hasActivated": true,
+    "activatedTiming": "action",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ven-144-166": {
+    "id": "ven-144-166",
+    "name": "Death Mark",
+    "fullName": "Death Mark",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "flowCostEnergy": 1,
+    "flowCostPower": 2,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Zed"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Flow",
+      "Burn"
+    ],
+    "rulesText": "Burn 3. • Play a 0 Might Shadow Clone unit token. • Flow 1 Energy, 1 Power 1 Power",
+    "effectId": "ven-144-166"
+  },
+  "ven-145-166": {
+    "id": "ven-145-166",
+    "name": "Curator of the Sands",
+    "fullName": "Curator of the Sands",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Nasus"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you play a unit, gear, or activated ability with Energy cost 7 Energy or more, you may exhaust me to ready up to 2 runes.",
+    "effectId": "ven-145-166"
+  },
+  "ven-146-166": {
+    "id": "ven-146-166",
+    "name": "Siphoning Strike",
+    "fullName": "Siphoning Strike",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Nasus"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Deal 4 to a unit at a battlefield. If you control 7 or more runes, deal 7 to it instead. When it dies this turn, channel 1 rune exhausted.",
+    "effectId": "ven-146-166"
+  },
+  "ven-147-166": {
+    "id": "ven-147-166",
+    "name": "Eye of Twilight",
+    "fullName": "Eye of Twilight",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "tags": [
+      "Shen"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Action— Exhaust: Give a friendly unit Tank this turn.",
+    "effectId": "ven-147-166",
+    "hasActivated": true,
+    "activatedTiming": "action",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ven-148-166": {
+    "id": "ven-148-166",
+    "name": "Shadow Dash",
+    "fullName": "Shadow Dash",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "flowCostEnergy": 5,
+    "flowCostPower": 2,
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "tags": [
+      "Shen"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Flow"
+    ],
+    "rulesText": "Move an enemy unit to a battlefield where you have units. If you have exactly two units there, they each get +1 Might this turn. • Flow 5 Energy, 1 Power 1 Power",
+    "effectId": "ven-148-166"
+  },
+  "ven-149-166": {
+    "id": "ven-149-166",
+    "name": "Defender of Tomorrow",
+    "fullName": "Defender of Tomorrow",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "empowerCostEnergy": 2,
+    "empowerCostPower": 2,
+    "domains": [
+      "Mind",
+      "Body"
+    ],
+    "tags": [
+      "Jayce"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Empower"
+    ],
+    "rulesText": "Empower 2 Energy, 1 Power 1 Power • 1 Energy , Exhaust: Ready a gear. • Empowered— 1 Energy , Exhaust: Ready 2 gear.",
+    "effectId": "ven-149-166",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ven-150-166": {
+    "id": "ven-150-166",
+    "name": "Acceleration Gate",
+    "fullName": "Acceleration Gate",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Mind",
+      "Body"
+    ],
+    "tags": [
+      "Jayce"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Ready up to 4 units, gear, and/or runes.",
+    "effectId": "ven-150-166"
+  },
+  "ven-151-166": {
+    "id": "ven-151-166",
+    "name": "Soul's Reflection",
+    "fullName": "Soul's Reflection",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "tags": [
+      "Mel"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you empower something else, empower me. • Disempower me, Exhaust: Give a unit at a battlefield -2 Might this turn.",
+    "effectId": "ven-151-166",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ven-152-166": {
+    "id": "ven-152-166",
+    "name": "Rebuttal",
+    "fullName": "Rebuttal",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "tags": [
+      "Mel"
+    ],
+    "energy": 1,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Choose a spell with Energy cost no more than 4 Energy . You may pay 1 Power . If you do, gain control of it and you may make new choices for it. Otherwise, counter it.",
+    "effectId": "ven-152-166"
+  },
+  "ven-153-166": {
+    "id": "ven-153-166",
+    "name": "Matriarch of War",
+    "fullName": "Matriarch of War",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Ambessa"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you empower something else, empower me. • Disempower me, 1 Power , Exhaust: Ready a unit.",
+    "effectId": "ven-153-166",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 1,
+    "activatedExhausts": true
+  },
+  "ven-154-166": {
+    "id": "ven-154-166",
+    "name": "Public Execution",
+    "fullName": "Public Execution",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "flowCostEnergy": 5,
+    "flowCostPower": 2,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Ambessa"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Flow"
+    ],
+    "rulesText": "Choose a friendly unit. Kill an enemy unit with less Might than it. • Flow 5 Energy, 1 Power 1 Power",
+    "effectId": "ven-154-166"
+  },
+  "ven-155-166": {
+    "id": "ven-155-166",
+    "name": "Heart of the Tempest",
+    "fullName": "Heart of the Tempest",
+    "setCode": "ven",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order",
+      "Chaos"
+    ],
+    "tags": [
+      "Yordle",
+      "Kennen"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you play a card from anywhere other than your hand, empower me. • Action— Disempower me, Exhaust: Give a unit Assault 2 this turn.",
+    "effectId": "ven-155-166",
+    "hasActivated": true,
+    "activatedTiming": "action",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ven-156-166": {
+    "id": "ven-156-166",
+    "name": "Lightning Rush",
+    "fullName": "Lightning Rush",
+    "setCode": "ven",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "flowCostEnergy": 2,
+    "flowCostPower": 1,
+    "domains": [
+      "Order",
+      "Chaos"
+    ],
+    "tags": [
+      "Kennen"
+    ],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Flow"
+    ],
+    "rulesText": "Look at the top 3 cards of your Main Deck. You may choose a card from among them and draw it. Put the rest into your trash. • Flow 2 Energy, 1 Power",
+    "effectId": "ven-156-166"
+  },
+  "ven-158-166": {
+    "id": "ven-158-166",
+    "name": "Heisho",
+    "subtitle": "Shell of the World",
+    "fullName": "Heisho, Shell of the World",
+    "setCode": "ven",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Players ignore Deflect while paying for spells and abilities choosing something here.",
+    "effectId": "ven-158-166"
+  },
+  "ven-159-166": {
+    "id": "ven-159-166",
+    "name": "Kinkou Temple",
+    "fullName": "Kinkou Temple",
+    "setCode": "ven",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Units here with Tank have +1 Might.",
+    "effectId": "ven-159-166"
+  },
+  "ven-161-166": {
+    "id": "ven-161-166",
+    "name": "Piltovan Forge",
+    "fullName": "Piltovan Forge",
+    "setCode": "ven",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "While you control this battlefield, the first friendly gear activated ability played each turn costs 1 Energy less.",
+    "effectId": "ven-161-166"
+  },
+  "ven-162-166": {
+    "id": "ven-162-166",
+    "name": "Protective Sands",
+    "fullName": "Protective Sands",
+    "setCode": "ven",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here, if you control 4 or fewer runes, you may pay 1 Energy to draw 1.",
+    "effectId": "ven-162-166"
+  },
+  "ven-163-166": {
+    "id": "ven-163-166",
+    "name": "Risen Altar",
+    "fullName": "Risen Altar",
+    "setCode": "ven",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "empowerCostEnergy": 1,
+    "empowerCostPower": 1,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Empower"
+    ],
+    "rulesText": "Empower costs of your units here cost 1 Energy or 1 Power less.",
+    "effectId": "ven-163-166"
+  },
+  "ven-164-166": {
+    "id": "ven-164-166",
+    "name": "Sandswept Tomb",
+    "fullName": "Sandswept Tomb",
+    "setCode": "ven",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Each spell that chooses one or more units here that are friendly to it costs 1 Power less.",
+    "effectId": "ven-164-166"
+  },
+  "ven-165-166": {
+    "id": "ven-165-166",
+    "name": "Shadow Temple",
+    "fullName": "Shadow Temple",
+    "setCode": "ven",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Burn"
+    ],
+    "rulesText": "When you hold here, Burn 3.",
+    "effectId": "ven-165-166"
+  },
+  "ven-166-166": {
+    "id": "ven-166-166",
+    "name": "Threshold of the Gray",
+    "fullName": "Threshold of the Gray",
+    "setCode": "ven",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When combat starts here, the attacker and defender each Add 1 Energy .",
+    "effectId": "ven-166-166"
   }
 };
 

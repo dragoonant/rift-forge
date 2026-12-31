@@ -25,7 +25,15 @@ export type Keyword =
   | 'Quick-Draw'
   | 'Weaponmaster'
   | 'Repeat'
-  | 'Unique';
+  | 'Unique'
+  | 'Ambush'
+  | 'Hunt'
+  | 'Predict'
+  | 'Empower'
+  | 'Flow'
+  | 'Burn'
+  | 'Deploy'
+  | 'Disarm';
 
 export type LocationId = 'base-0' | 'base-1' | 'bf-0' | 'bf-1';
 
@@ -76,6 +84,13 @@ export interface CardDef {
   equipCostPower?: number;
   repeatCostEnergy?: number;
   repeatCostPower?: number;
+  huntValue?: number;
+  disarmValue?: number;
+  isDeploy?: boolean;
+  empowerCostEnergy?: number;
+  empowerCostPower?: number;
+  flowCostEnergy?: number;
+  flowCostPower?: number;
 }
 
 export interface TournamentInfo {
@@ -147,6 +162,12 @@ export interface BoardUnit {
   playedFromHidden?: boolean;
   usedModesThisTurn?: string[];
   firstMoveTriggerUsed?: boolean;
+  empowered?: boolean;
+  empowerCount?: number;
+  killAtEndOfTurn?: boolean;
+  customTags?: string[];
+  cannotDealCombatDamage?: boolean;
+  grantAssaultEqualShieldTurn?: boolean;
 }
 
 export interface BoardGear {
@@ -156,6 +177,9 @@ export interface BoardGear {
   controller: Seat;
   exhausted: boolean;
   attachedToUnitUid?: string | null;
+  location?: LocationId;
+  isUnitGear?: boolean;
+  unitGearMight?: number;
   isToken?: boolean;
   playedFromHidden?: boolean;
   playedThisTurn?: boolean;
@@ -180,6 +204,7 @@ export interface HiddenCard {
 export interface BattlefieldState {
   index: 0 | 1;
   cardId: string;
+  originalCardId?: string;
   controller: Seat | null;
   contestedBy: Seat | null;
   scoredByThisTurn: [boolean, boolean];
@@ -238,6 +263,26 @@ export interface PlayerState {
   dravenAudaciousScoredTurn?: boolean;
   lucianConquerReadiedTurn?: boolean;
   azirSwappedThisTurn?: boolean;
+  // Sets 3, 4 & 5 (Unleashed, Vendetta, Radiance)
+  xp?: number;
+  legendEmpowered?: boolean;
+  jhinBanishedSpells?: CardInstance[];
+  spellsLockedThisTurn?: boolean;
+  spent4OnSpellThisTurn?: boolean;
+  nextUnitDiscountEnergy?: number;
+  nextUnitDiscountPower?: number;
+  nextUnitDiesEot?: boolean;
+  nextUnitAnyBfAndBuff?: boolean;
+  nextUnitHasAccelerate?: boolean;
+  nextSpellFreeRepeat?: boolean;
+  evelynnHiddenDrawUsed?: boolean;
+  oriannaDiscountUsed?: boolean;
+  piltovanForgeUsed?: boolean;
+  huntersCircleUsed?: boolean;
+  rakelstakeUsed?: boolean;
+  blackRoseUsed?: boolean;
+  delayedBombsEndTurn?: number;
+  delayedBombsBf?: 0 | 1;
 }
 
 export interface ChainItem {
@@ -392,7 +437,7 @@ export type Action =
   | { type: 'RECYCLE_RUNE'; runeUid: string }
   | {
       type: 'PLAY_CARD';
-      sourceZone: 'hand' | 'champion' | 'hidden';
+      sourceZone: 'hand' | 'champion' | 'hidden' | 'trash';
       cardUid: string;
       location?: LocationId;
       accelerate?: boolean;
@@ -401,6 +446,8 @@ export type Action =
       battlefieldIndex?: 0 | 1;
     }
   | { type: 'EQUIP_GEAR'; gearUid: string; unitUid: string }
+  | { type: 'EMPOWER_UNIT'; unitUid: string }
+  | { type: 'EMPOWER_LEGEND' }
   | { type: 'HIDE_CARD'; sourceZone: 'hand' | 'champion'; cardUid: string; battlefieldIndex: 0 | 1 }
   | { type: 'MOVE_UNITS'; unitUids: string[]; destination: LocationId }
   | { type: 'ACTIVATE_LEGEND' }

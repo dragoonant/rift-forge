@@ -31,12 +31,14 @@ export interface PaymentPlan {
   tapRunes: string[];
   tapEnergyGears: string[];
   useDariusLegend: boolean;
+  useDianaLegend: boolean;
   poolDomainPower: number;
   poolAnyPower: number;
   poolSpellPower: number;
   poolGearPower: number;
   useKaisaLegend: boolean;
   useOrnnLegend: boolean;
+  useMordeLegend: boolean;
   tapSealGears: string[];
   tapGoldGears: string[];
   recycleRunes: string[];
@@ -69,12 +71,14 @@ export function solvePayment(
     tapRunes: [],
     tapEnergyGears: [],
     useDariusLegend: false,
+    useDianaLegend: false,
     poolDomainPower: 0,
     poolAnyPower: 0,
     poolSpellPower: 0,
     poolGearPower: 0,
     useKaisaLegend: false,
     useOrnnLegend: false,
+    useMordeLegend: false,
     tapSealGears: [],
     tapGoldGears: [],
     recycleRunes: [],
@@ -116,6 +120,12 @@ export function solvePayment(
   // Darius Legend: [T]: [Reaction], [Legion] — Add [1]
   if (remEnergy > 0 && player.legendCardId === 'ogn-253-298' && !player.legendExhausted && player.cardsPlayedThisTurn > 0) {
     plan.useDariusLegend = true;
+    remEnergy--;
+  }
+
+  // Diana Legend (`unl-197-219`): [Reaction] [T]: Add [1] during showdowns
+  if (remEnergy > 0 && state.showdown !== null && player.legendCardId === 'unl-197-219' && !player.legendExhausted) {
+    plan.useDianaLegend = true;
     remEnergy--;
   }
 
@@ -175,6 +185,17 @@ export function solvePayment(
   }
   if (remPower > 0 && opts?.isGear && player.legendCardId === 'sfd-189-221' && !player.legendExhausted) {
     plan.useOrnnLegend = true;
+    remPower--;
+  }
+  // Mordekaiser Legend (`rad-143-167`): Banish a unit or gear from trash, [T]: Add [A] for units or gear
+  if (
+    remPower > 0 &&
+    !opts?.isSpell &&
+    player.legendCardId === 'rad-143-167' &&
+    !player.legendExhausted &&
+    player.trash.some((c) => CARDS[c.cardId]?.cardType === 'Unit' || CARDS[c.cardId]?.cardType === 'Gear')
+  ) {
+    plan.useMordeLegend = true;
     remPower--;
   }
   // If Renata Glasc already tapped Gold tokens for Energy above, those Gold tokens also provide 1 Any Power each!
@@ -293,8 +314,8 @@ export function executePayment(
     if (g) g.exhausted = true;
   }
 
-  // Darius Legend
-  if (plan.useDariusLegend) {
+  // Darius / Diana Legend
+  if (plan.useDariusLegend || plan.useDianaLegend) {
     player.legendExhausted = true;
   }
 
@@ -308,9 +329,17 @@ export function executePayment(
   pool.spellOnlyPower = Math.max(0, pool.spellOnlyPower - plan.poolSpellPower);
   pool.gearOnlyPower = Math.max(0, (pool.gearOnlyPower || 0) - plan.poolGearPower);
 
-  // Kai'Sa / Ornn Legend
+  // Kai'Sa / Ornn / Mordekaiser Legend
   if (plan.useKaisaLegend || plan.useOrnnLegend) {
     player.legendExhausted = true;
+  }
+  if (plan.useMordeLegend) {
+    player.legendExhausted = true;
+    const tIdx = player.trash.findIndex((c) => CARDS[c.cardId]?.cardType === 'Unit' || CARDS[c.cardId]?.cardType === 'Gear');
+    if (tIdx >= 0) {
+      const [ban] = player.trash.splice(tIdx, 1);
+      player.banishment.push(ban);
+    }
   }
 
   // Spend pool domain power
@@ -358,6 +387,7 @@ export function executePayment(
     plan.poolGearPower +
     (plan.useKaisaLegend ? 1 : 0) +
     (plan.useOrnnLegend ? 1 : 0) +
+    (plan.useMordeLegend ? 1 : 0) +
     plan.poolDomainPower +
     plan.poolAnyPower +
     plan.tapSealGears.length +

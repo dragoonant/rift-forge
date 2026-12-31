@@ -1091,6 +1091,1096 @@ const DECK_SPECS = [
     battlefields: ['sfd-220-221', 'sfd-215-221', 'ogn-293-298'],
     showcaseIds: ['sfd-201-221', 'sfd-088-221', 'sfd-171-221', 'sfd-202-221'],
   },
+
+  // ==================== UNLEASHED SET 3 — 12 CHAMPIONSHIP DECKS ====================
+  {
+    id: 'jhin-virtuoso-encore',
+    name: 'Jhin Virtuoso Encore',
+    tagline: 'Chain 4-Energy burn spells to trigger Virtuoso’s four-shot crescendo and unleash Curtain Call',
+    archetype: 'Big-Spell Tempo',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Open — Kyoto',
+      placement: 'Top 4 — Best Jhin',
+      tier: 'bronze',
+      location: 'Kyoto, Japan • May 2026',
+      pilot: 'FourAct',
+    },
+    legendId: 'unl-181-219',
+    chosenChampionId: 'unl-022a-219', // Jhin, Murderous Artist
+    domains: ['Fury', 'Mind'],
+    cards: {
+      'unl-022a-219': 2, // +1 Champ = 3
+      'unl-089-219': 3, // Jhin, Meticulous Killer
+      'unl-182-219': 3, // Curtain Call (Sig)
+      'ogn-024-298': 3, // Void Seeker
+      'ogn-085-298': 3, // Falling Comet
+      'ogn-014-298': 2, // Sky Splitter
+      'ogn-029-298': 2, // Falling Star
+      'ogn-114-298': 2, // Progress Day
+      'ogn-009-298': 3, // Hextech Ray
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 2, // Smoke Screen
+      'ogn-104-298': 2, // Retreat
+      'ogn-103-298': 3, // Ravenbloom Student
+      'ogn-084-298': 3, // Eager Apprentice
+      'ogn-096-298': 3, // Watchful Sentry
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-089a-298': 6 },
+    battlefields: ['unl-211-219', 'unl-205-219', 'ogn-289-298'],
+    showcaseIds: ['unl-181-219', 'unl-022a-219', 'unl-089-219', 'unl-182-219'],
+  },
+  {
+    id: 'rengar-pridestalker-hunt',
+    name: 'Rengar Pridestalker Hunt',
+    tagline: 'Ambush contested Battlefields at Reaction speed and overwhelm defenders with Primal burst',
+    archetype: 'Ambush Aggro',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Toronto',
+      placement: '1st Place — Champion',
+      tier: 'gold',
+      location: 'Toronto, Canada • May 2026',
+      pilot: 'ApexFang',
+    },
+    legendId: 'unl-183-219',
+    chosenChampionId: 'unl-024a-219', // Rengar, Unseen
+    domains: ['Fury', 'Body'],
+    cards: {
+      'unl-024a-219': 2, // +1 Champ = 3
+      'unl-120a-219': 3, // Rengar, Trophy Hunter (Ambush!)
+      'unl-184-219': 3, // Thrill of the Hunt (Sig)
+      'ogn-001-298': 3, // Blazing Scorcher
+      'ogn-131-298': 3, // Dune Drake
+      'ogn-136-298': 3, // Pit Rookie
+      'sfd-097-221': 3, // Punch First
+      'sfd-003-221': 3, // Blood Rush
+      'ogn-128-298': 3, // Challenge
+      'ogn-129-298': 2, // Confront
+      'ogn-154-298': 2, // Primal Strength
+      'ogn-004-298': 3, // Cleave
+      'ogn-009-298': 3, // Hextech Ray
+      'sfd-022-221': 3, // Long Sword
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-126-298': 6 },
+    battlefields: ['unl-217-219', 'unl-210-219', 'ogn-294-298'],
+    showcaseIds: ['unl-183-219', 'unl-024a-219', 'unl-120a-219', 'unl-184-219'],
+  },
+  {
+    id: 'pyke-bloodharbor-ripper',
+    name: 'Pyke Bloodharbor Ripper',
+    tagline: 'Bounce your ambushers for Gold, hide traps in Bilgewater fog, and chain Death from Below',
+    archetype: 'Gold Tempo',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Berlin',
+      placement: '2nd Place — Finalist',
+      tier: 'silver',
+      location: 'Berlin, Germany • May 2026',
+      pilot: 'HarborList',
+    },
+    legendId: 'unl-185-219',
+    chosenChampionId: 'unl-028a-219', // Pyke, Dockside Butcher
+    domains: ['Fury', 'Chaos'],
+    cards: {
+      'unl-028a-219': 2, // +1 Champ = 3
+      'unl-145-219': 3, // Pyke, Returned
+      'unl-186-219': 3, // Death from Below (Sig)
+      'sfd-130-221': 3, // Treasure Hunter
+      'ogn-168-298': 3, // Fight or Flight
+      'ogn-169-298': 3, // Gust
+      'ogn-172-298': 2, // Rebuke
+      'ogn-174-298': 3, // Stacked Deck
+      'ogn-173-298': 3, // Ride the Wind
+      'ogn-009-298': 3, // Hextech Ray
+      'ogn-005-298': 3, // Disintegrate
+      'ogn-004-298': 3, // Cleave
+      'sfd-022-221': 3, // Long Sword
+      'sfd-133-221': 2, // Boots of Swiftness
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['unl-214-219', 'sfd-220-221', 'ogn-298-298'],
+    showcaseIds: ['unl-185-219', 'unl-028a-219', 'unl-145-219', 'unl-186-219'],
+  },
+  {
+    id: 'vi-enforcer-gauntlets',
+    name: 'Vi Enforcer Gauntlets',
+    tagline: 'Suit up with Hextech Gauntlets, smash through for excess damage, and ready for double conquests',
+    archetype: 'Equipment Bruiser',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Showdown $25K — Chicago',
+      placement: 'Top 4 — Best Vi',
+      tier: 'bronze',
+      location: 'Chicago, IL • Jun 2026',
+      pilot: 'HexKnuckle',
+    },
+    legendId: 'unl-187-219',
+    chosenChampionId: 'unl-030-219', // Vi, Hotheaded
+    domains: ['Fury', 'Order'],
+    cards: {
+      'unl-030-219': 2, // +1 Champ = 3
+      'unl-176a-219': 3, // Vi, Peacekeeper
+      'unl-188-219': 3, // Hextech Gauntlets (Sig Equipment)
+      'unl-154-219': 3, // Crimson Pigeons
+      'ogn-218-298': 3, // Vanguard Captain
+      'ogn-217-298': 3, // Trifarian Gloryseeker
+      'ogn-016-298': 3, // Dangerous Duo
+      'ogn-206-298': 3, // Back to Back
+      'ogn-207-298': 3, // Call to Glory
+      'ogn-213-298': 3, // Hidden Blade
+      'ogn-209-298': 3, // Cull the Weak
+      'sfd-022-221': 3, // Long Sword
+      'ogn-009-298': 2, // Hextech Ray
+      'ogn-004-298': 2, // Cleave
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['unl-217-219', 'sfd-217-221', 'ogn-294-298'],
+    showcaseIds: ['unl-187-219', 'unl-030-219', 'unl-176a-219', 'unl-188-219'],
+  },
+  {
+    id: 'lillia-bashful-sprites',
+    name: 'Lillia Bashful Sprites',
+    tagline: 'Flood the board with ready Tank Sprites while locking out enemy counterplay with Lilting Lullaby',
+    archetype: 'Sprite Tempo',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Open — Seoul',
+      placement: 'Top 8 — Best Lillia',
+      tier: 'best-of',
+      location: 'Seoul, Korea • May 2026',
+      pilot: 'DreamPollen',
+    },
+    legendId: 'unl-189-219',
+    chosenChampionId: 'unl-082a-219', // Lillia, Fae Fawn
+    domains: ['Calm', 'Mind'],
+    cards: {
+      'unl-082a-219': 2, // +1 Champ = 3
+      'unl-058a-219': 3, // Lillia, Protector of Dreams
+      'unl-190-219': 3, // Lilting Lullaby (Sig)
+      'ogn-045-298': 3, // Defy
+      'ogn-058-298': 3, // Discipline
+      'ogn-046-298': 3, // En Garde
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 3, // Smoke Screen
+      'ogn-104-298': 3, // Retreat
+      'ogn-087-298': 3, // Lecturing Yordle
+      'ogn-103-298': 3, // Ravenbloom Student
+      'ogn-096-298': 3, // Watchful Sentry
+      'ogn-084-298': 2, // Eager Apprentice
+      'ogn-063-298': 2, // Spirit's Refuge
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-089a-298': 6 },
+    battlefields: ['unl-208-219', 'unl-216-219', 'ogn-280-298'],
+    showcaseIds: ['unl-189-219', 'unl-082a-219', 'unl-058a-219', 'unl-190-219'],
+  },
+  {
+    id: 'masteryi-wuju-xp',
+    name: 'Master Yi Wuju Mastery',
+    tagline: 'Farm Hunt XP to reach Level 6 & 11, giving your whole army haste and a 12-Might Unstoppable finisher',
+    archetype: 'XP Level Ramp',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Seattle',
+      placement: '1st Place — Champion',
+      tier: 'gold',
+      location: 'Seattle, WA • Jun 2026',
+      pilot: 'WujuXP',
+    },
+    legendId: 'unl-191-219',
+    chosenChampionId: 'unl-113-219', // Master Yi, Tempered
+    domains: ['Calm', 'Body'],
+    cards: {
+      'unl-113-219': 2, // +1 Champ = 3
+      'unl-059-219': 3, // Master Yi, Unstoppable (12M!)
+      'unl-192-219': 3, // Alpha Strike (Sig)
+      'unl-047-219': 3, // Mosstomper (Hunt 2!)
+      'ogn-058-298': 3, // Discipline
+      'ogn-046-298': 3, // En Garde
+      'ogn-045-298': 3, // Defy
+      'ogn-134-298': 3, // Mobilize
+      'ogn-138-298': 2, // Catalyst of Aeons
+      'ogn-128-298': 3, // Challenge
+      'ogn-129-298': 3, // Confront
+      'ogn-154-298': 2, // Primal Strength
+      'ogn-136-298': 3, // Pit Rookie
+      'sfd-108-221': 3, // Warmog's Armor
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-126-298': 6 },
+    battlefields: ['unl-213-219', 'ogn-288-298', 'ogn-283-298'],
+    showcaseIds: ['unl-191-219', 'unl-113-219', 'unl-059-219', 'unl-192-219'],
+  },
+  {
+    id: 'vex-gloomist-hold',
+    name: 'Vex Gloomist Lockdown',
+    tagline: 'Stun incoming attackers, teleport Vex into combat, and draw cards every turn you Hold',
+    archetype: 'Stun Hold Control',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — London',
+      placement: '1st Place — Champion',
+      tier: 'gold',
+      location: 'London, UK • Jun 2026',
+      pilot: 'GloomLock',
+    },
+    legendId: 'unl-193-219',
+    chosenChampionId: 'unl-055a-219', // Vex, Mocking
+    domains: ['Calm', 'Chaos'],
+    cards: {
+      'unl-055a-219': 2, // +1 Champ = 3
+      'unl-150a-219': 3, // Vex, Apathetic
+      'unl-194-219': 3, // Shadow (Sig Unit)
+      'ogn-050-298': 3, // Rune Prison
+      'ogn-051-298': 3, // Solari Shieldbearer
+      'ogn-057-298': 3, // Block
+      'ogn-045-298': 3, // Defy
+      'ogn-058-298': 3, // Discipline
+      'ogn-168-298': 3, // Fight or Flight
+      'ogn-169-298': 3, // Gust
+      'ogn-172-298': 2, // Rebuke
+      'ogn-174-298': 3, // Stacked Deck
+      'ogn-055-298': 3, // Wielder of Water
+      'ogn-063-298': 2, // Spirit's Refuge
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['ogn-279-298', 'ogn-280-298', 'unl-210-219'],
+    showcaseIds: ['unl-193-219', 'unl-055a-219', 'unl-150a-219', 'unl-194-219'],
+  },
+  {
+    id: 'ivern-green-father',
+    name: 'Ivern Brush Menagerie',
+    tagline: 'Transform Battlefields into enchanted Brush and assemble Bird, Cat, Dog & Poro allies for Daisy!',
+    archetype: 'Brush Menagerie',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Open — Sydney',
+      placement: 'Top 8 — Best Ivern',
+      tier: 'best-of',
+      location: 'Sydney, Australia • Jun 2026',
+      pilot: 'DaisyGrove',
+    },
+    legendId: 'unl-195-219',
+    chosenChampionId: 'unl-051a-219', // Ivern, Nurturer
+    domains: ['Calm', 'Order'],
+    cards: {
+      'unl-051a-219': 2, // +1 Champ = 3
+      'unl-177-219': 3, // Ivern, Friend to All
+      'unl-196-219': 3, // Daisy! (Sig Unit)
+      'unl-033-219': 3, // Frisky Hunter (Cat + Bird token!)
+      'unl-047-219': 3, // Mosstomper (Dog)
+      'unl-154-219': 3, // Crimson Pigeons (Bird)
+      'unl-167-219': 3, // Starhound (Dog)
+      'ogn-216-298': 3, // Soaring Scout (Bird)
+      'ogn-210-298': 3, // Daring Poro (Poro)
+      'ogn-058-298': 3, // Discipline
+      'ogn-045-298': 3, // Defy
+      'ogn-206-298': 3, // Back to Back
+      'ogn-207-298': 2, // Call to Glory
+      'ogn-213-298': 2, // Hidden Blade
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['ogn-280-298', 'ogn-275-298', 'sfd-208-221'],
+    showcaseIds: ['unl-195-219', 'unl-051a-219', 'unl-177-219', 'unl-196-219'],
+  },
+  {
+    id: 'diana-lunar-showdown',
+    name: 'Diana Lunar Showdown',
+    tagline: 'Spend free Showdown Energy to Ambush mid-combat, pull foes with Moonfall, and chain spell buffs',
+    archetype: 'Showdown Tempo',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Paris',
+      placement: '2nd Place — Finalist',
+      tier: 'silver',
+      location: 'Paris, France • Jun 2026',
+      pilot: 'CrescentEdge',
+    },
+    legendId: 'unl-197-219',
+    chosenChampionId: 'unl-079-219', // Diana, Lunari
+    domains: ['Mind', 'Chaos'],
+    cards: {
+      'unl-079-219': 2, // +1 Champ = 3
+      'unl-149a-219': 3, // Diana, No Longer Human (Ambush!)
+      'unl-198-219': 3, // Moonfall (Sig)
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 3, // Smoke Screen
+      'ogn-104-298': 3, // Retreat
+      'ogn-085-298': 2, // Falling Comet
+      'ogn-169-298': 3, // Gust
+      'ogn-168-298': 3, // Fight or Flight
+      'ogn-174-298': 3, // Stacked Deck
+      'ogn-173-298': 2, // Ride the Wind
+      'ogn-103-298': 3, // Ravenbloom Student
+      'ogn-084-298': 3, // Eager Apprentice
+      'ogn-096-298': 3, // Watchful Sentry
+    },
+    runes: { 'ogn-089a-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['unl-205-219', 'unl-216-219', 'sfd-215-221'],
+    showcaseIds: ['unl-197-219', 'unl-079-219', 'unl-149a-219', 'unl-198-219'],
+  },
+  {
+    id: 'leblanc-deceiver-clones',
+    name: 'LeBlanc Deceiver Clones',
+    tagline: 'Clone your strongest threats with Mirror Image and negate Temporary expiry with LeBlanc Backline',
+    archetype: 'Clone Midrange',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Madrid',
+      placement: 'Top 4 — Best LeBlanc',
+      tier: 'bronze',
+      location: 'Madrid, Spain • Jun 2026',
+      pilot: 'BlackRoseMirage',
+    },
+    legendId: 'unl-199-219',
+    chosenChampionId: 'unl-172a-219', // LeBlanc, Fragmented
+    domains: ['Mind', 'Order'],
+    cards: {
+      'unl-172a-219': 2, // +1 Champ = 3
+      'unl-090-219': 3, // LeBlanc, Everywhere at Once
+      'unl-200-219': 3, // Mirror Image (Sig)
+      'ogn-096-298': 3, // Watchful Sentry
+      'ogn-211-298': 3, // Faithful Manufactor
+      'ogn-216-298': 3, // Soaring Scout
+      'ogn-239-298': 2, // Machine Evangel
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 3, // Smoke Screen
+      'ogn-104-298': 2, // Retreat
+      'ogn-085-298': 2, // Falling Comet
+      'ogn-209-298': 3, // Cull the Weak
+      'ogn-213-298': 3, // Hidden Blade
+      'ogn-206-298': 2, // Back to Back
+      'ogn-207-298': 2, // Call to Glory
+    },
+    runes: { 'ogn-089a-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['unl-208-219', 'sfd-215-221', 'ogn-291-298'],
+    showcaseIds: ['unl-199-219', 'unl-172a-219', 'unl-090-219', 'unl-200-219'],
+  },
+  {
+    id: 'khazix-voidreaver-evo',
+    name: "Kha'Zix Voidreaver Ambush",
+    tagline: 'Isolate enemy defenders with Void Assault, Ambush for bonus XP, and evolve lethal strikes',
+    archetype: 'Isolation Ambush',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Austin',
+      placement: 'Top 8 — Best Kha’Zix',
+      tier: 'best-of',
+      location: 'Austin, TX • Jun 2026',
+      pilot: 'IsolatedEvo',
+    },
+    legendId: 'unl-201-219',
+    chosenChampionId: 'unl-143-219', // Kha'Zix, Mutating Horror
+    domains: ['Body', 'Chaos'],
+    cards: {
+      'unl-143-219': 2, // +1 Champ = 3
+      'unl-119-219': 3, // Kha'Zix, Evolving Hunter
+      'unl-202-219': 3, // Void Assault (Sig)
+      'ogn-168-298': 3, // Fight or Flight
+      'ogn-169-298': 3, // Gust
+      'ogn-172-298': 2, // Rebuke
+      'ogn-173-298': 3, // Ride the Wind
+      'ogn-174-298': 3, // Stacked Deck
+      'ogn-128-298': 3, // Challenge
+      'ogn-129-298': 3, // Confront
+      'ogn-154-298': 2, // Primal Strength
+      'sfd-097-221': 3, // Punch First
+      'ogn-136-298': 3, // Pit Rookie
+      'ogn-131-298': 3, // Dune Drake
+    },
+    runes: { 'ogn-126-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['unl-210-219', 'unl-213-219', 'ogn-297-298'],
+    showcaseIds: ['unl-201-219', 'unl-143-219', 'unl-119-219', 'unl-202-219'],
+  },
+  {
+    id: 'poppy-keeper-fortress',
+    name: 'Poppy Keeper Fortress',
+    tagline: 'Hold Battlefields to stockpile XP, Ambush with Defender of the Meek, and tuck threats with Keeper’s Verdict',
+    archetype: 'XP Fortress',
+    setCode: 'unl',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Osaka',
+      placement: '2nd Place — Finalist',
+      tier: 'silver',
+      location: 'Osaka, Japan • Jun 2026',
+      pilot: 'HammerHero',
+    },
+    legendId: 'unl-203-219',
+    chosenChampionId: 'unl-116-219', // Poppy, Paragon
+    domains: ['Body', 'Order'],
+    cards: {
+      'unl-116-219': 2, // +1 Champ = 3
+      'unl-178-219': 3, // Poppy, Defender of the Meek
+      'unl-204-219': 3, // Keeper's Verdict (Sig)
+      'ogn-136-298': 3, // Pit Rookie
+      'ogn-137-298': 3, // Stormclaw Ursine
+      'ogn-218-298': 3, // Vanguard Captain
+      'ogn-211-298': 3, // Faithful Manufactor
+      'ogn-206-298': 3, // Back to Back
+      'ogn-207-298': 3, // Call to Glory
+      'ogn-128-298': 3, // Challenge
+      'ogn-129-298': 2, // Confront
+      'ogn-154-298': 2, // Primal Strength
+      'ogn-213-298': 3, // Hidden Blade
+      'ogn-209-298': 3, // Cull the Weak
+    },
+    runes: { 'ogn-126-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['unl-213-219', 'ogn-279-298', 'sfd-210-221'],
+    showcaseIds: ['unl-203-219', 'unl-116-219', 'unl-178-219', 'unl-204-219'],
+  },
+
+  // ==================== VENDETTA SET 4 — 9 CHAMPIONSHIP DECKS ====================
+  {
+    id: 'akali-rogue-assassin',
+    name: 'Akali Rogue Assassin',
+    tagline: 'Empower dash lines, ping foes on every move, and flow Shuriken Flip straight from Trash',
+    archetype: 'Mobility Empower',
+    setCode: 'ven',
+    tournament: {
+      event: 'Riftbound Showdown $25K — Sacramento',
+      placement: '2nd Place — Finalist',
+      tier: 'silver',
+      location: 'Sacramento, CA • Aug 2026',
+      pilot: 'ShroudKama',
+    },
+    legendId: 'ven-139-166',
+    chosenChampionId: 'ven-021-166', // Akali, Deadly Weapon
+    domains: ['Fury', 'Calm'],
+    cards: {
+      'ven-021-166': 2, // +1 Champ = 3
+      'ven-038a-166': 3, // Akali, Silent
+      'ven-140-166': 3, // Shuriken Flip (Sig Flow)
+      'ogn-058-298': 3, // Discipline
+      'ogn-046-298': 3, // En Garde
+      'ogn-045-298': 3, // Defy
+      'ogn-057-298': 2, // Block
+      'ogn-004-298': 3, // Cleave
+      'ogn-009-298': 3, // Hextech Ray
+      'ogn-005-298': 3, // Disintegrate
+      'ogn-024-298': 2, // Void Seeker
+      'sfd-003-221': 3, // Blood Rush
+      'sfd-022-221': 3, // Long Sword
+      'ogn-055-298': 3, // Wielder of Water
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-042-298': 6 },
+    battlefields: ['ven-163-166', 'ven-164-166', 'ogn-297-298'],
+    showcaseIds: ['ven-139-166', 'ven-021-166', 'ven-038a-166', 'ven-140-166'],
+  },
+  {
+    id: 'renekton-sand-butcher',
+    name: 'Renekton Sand Butcher',
+    tagline: 'Pump Renekton past 10 Might to Empower Deflect + Ganking, then double down with Dominus',
+    archetype: 'Fury Overwhelm',
+    setCode: 'ven',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Dallas',
+      placement: 'Top 4 — Best Renekton',
+      tier: 'bronze',
+      location: 'Dallas, TX • Aug 2026',
+      pilot: 'CrocDominus',
+    },
+    legendId: 'ven-141-166',
+    chosenChampionId: 'ven-092a-166', // Renekton, Brute
+    domains: ['Fury', 'Body'],
+    cards: {
+      'ven-092a-166': 2, // +1 Champ = 3
+      'ven-019-166': 3, // Renekton, Rage Fueled
+      'ven-142-166': 3, // Dominus (Sig)
+      'ogn-001-298': 3, // Blazing Scorcher
+      'ogn-131-298': 3, // Dune Drake
+      'ogn-136-298': 3, // Pit Rookie
+      'ogn-137-298': 3, // Stormclaw Ursine
+      'ogn-128-298': 3, // Challenge
+      'ogn-129-298': 2, // Confront
+      'ogn-154-298': 3, // Primal Strength
+      'sfd-097-221': 3, // Punch First
+      'ogn-004-298': 3, // Cleave
+      'ogn-009-298': 3, // Hextech Ray
+      'sfd-022-221': 2, // Long Sword
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-126-298': 6 },
+    battlefields: ['ven-162-166', 'ven-163-166', 'ogn-294-298'],
+    showcaseIds: ['ven-141-166', 'ven-092a-166', 'ven-019-166', 'ven-142-166'],
+  },
+  {
+    id: 'zed-shadow-clones',
+    name: 'Zed Shadow Clones',
+    tagline: 'Burn your deck to fuel Shadow Clones, banish Trash units for Assault 4, and Flow Death Mark',
+    archetype: 'Shadow Clone Aggro',
+    setCode: 'ven',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Cologne',
+      placement: '1st Place — Champion',
+      tier: 'gold',
+      location: 'Cologne, Germany • Aug 2026',
+      pilot: 'UnseenMark',
+    },
+    legendId: 'ven-143-166',
+    chosenChampionId: 'ven-023-166', // Zed, From the Shadows
+    domains: ['Fury', 'Chaos'],
+    cards: {
+      'ven-023-166': 2, // +1 Champ = 3
+      'ven-112-166': 3, // Zed, Without a Sound
+      'ven-144-166': 3, // Death Mark (Sig Burn+Flow)
+      'ogn-003-298': 3, // Chemtech Enforcer
+      'ogn-182-298': 3, // Scrapheap
+      'ogn-008-298': 3, // Get Excited!
+      'ogn-009-298': 3, // Hextech Ray
+      'ogn-004-298': 3, // Cleave
+      'sfd-003-221': 3, // Blood Rush
+      'ogn-168-298': 3, // Fight or Flight
+      'ogn-169-298': 3, // Gust
+      'ogn-174-298': 3, // Stacked Deck
+      'ogn-173-298': 2, // Ride the Wind
+      'sfd-022-221': 2, // Long Sword
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['ven-165-166', 'ven-166-166', 'ogn-298-298'],
+    showcaseIds: ['ven-143-166', 'ven-023-166', 'ven-112-166', 'ven-144-166'],
+  },
+  {
+    id: 'nasus-ascended-sands',
+    name: 'Nasus Ascended Control',
+    tagline: 'Ramp to 7+ Runes for 7-damage Siphoning Strikes and Empower Nasus for bonus Conquest points',
+    archetype: 'Ramp Control',
+    setCode: 'ven',
+    tournament: {
+      event: 'Riftbound Regional Open — Shanghai',
+      placement: '1st Place — Champion',
+      tier: 'gold',
+      location: 'Shanghai, China • Sep 2026',
+      pilot: 'CaneStacker',
+    },
+    legendId: 'ven-145-166',
+    chosenChampionId: 'ven-063-166', // Nasus, Guardian of Knowledge
+    domains: ['Calm', 'Mind'],
+    cards: {
+      'ven-063-166': 2, // +1 Champ = 3
+      'ven-046-166': 3, // Nasus, Ascended
+      'ven-146-166': 3, // Siphoning Strike (Sig)
+      'ogn-045-298': 3, // Defy
+      'ogn-058-298': 3, // Discipline
+      'ogn-050-298': 3, // Rune Prison
+      'ogn-057-298': 2, // Block
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 3, // Smoke Screen
+      'ogn-104-298': 3, // Retreat
+      'ogn-085-298': 3, // Falling Comet
+      'ogn-114-298': 2, // Progress Day
+      'ogn-096-298': 3, // Watchful Sentry
+      'ogn-084-298': 3, // Eager Apprentice
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-089a-298': 6 },
+    battlefields: ['ven-164-166', 'ven-163-166', 'ogn-288-298'],
+    showcaseIds: ['ven-145-166', 'ven-063-166', 'ven-046-166', 'ven-146-166'],
+  },
+  {
+    id: 'shen-kinkou-twilight',
+    name: 'Shen Kinkou Bastion',
+    tagline: 'Grant flash Tank on demand, hold Battlefields in balanced pairs, and score bonus points with Kinkou Leader',
+    archetype: 'Duo Tank Hold',
+    setCode: 'ven',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Tokyo',
+      placement: 'Top 4 — Best Shen',
+      tier: 'bronze',
+      location: 'Tokyo, Japan • Aug 2026',
+      pilot: 'TwilightEye',
+    },
+    legendId: 'ven-147-166',
+    chosenChampionId: 'ven-042-166', // Shen, Scourge of Shadows
+    domains: ['Calm', 'Order'],
+    cards: {
+      'ven-042-166': 2, // +1 Champ = 3
+      'ven-138a-166': 3, // Shen, Leader of the Kinkou Order
+      'ven-148-166': 3, // Shadow Dash (Sig Flow)
+      'ogn-051-298': 3, // Solari Shieldbearer
+      'ogn-055-298': 3, // Wielder of Water
+      'ogn-045-298': 3, // Defy
+      'ogn-058-298': 3, // Discipline
+      'ogn-057-298': 3, // Block
+      'ogn-206-298': 3, // Back to Back
+      'ogn-207-298': 3, // Call to Glory
+      'ogn-213-298': 3, // Hidden Blade
+      'ogn-209-298': 2, // Cull the Weak
+      'ogn-211-298': 3, // Faithful Manufactor
+      'sfd-033-221': 2, // Doran's Shield
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['ven-159-166', 'ogn-279-298', 'ogn-280-298'],
+    showcaseIds: ['ven-147-166', 'ven-042-166', 'ven-138a-166', 'ven-148-166'],
+  },
+  {
+    id: 'jayce-tomorrow-forge',
+    name: 'Jayce Hextech Gate',
+    tagline: 'Ready Gear and units with Defender of Tomorrow and Acceleration Gate for explosive Hextech swings',
+    archetype: 'Hextech Midrange',
+    setCode: 'ven',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Montreal',
+      placement: 'Top 8 — Best Jayce',
+      tier: 'best-of',
+      location: 'Montreal, Canada • Sep 2026',
+      pilot: 'MercuryGate',
+    },
+    legendId: 'ven-149-166',
+    chosenChampionId: 'ven-088-166', // Jayce, Hammer in Hand
+    domains: ['Mind', 'Body'],
+    cards: {
+      'ven-088-166': 2, // +1 Champ = 3
+      'ven-068-166': 3, // Jayce, Brilliant Inventor
+      'ven-150-166': 3, // Acceleration Gate (Sig)
+      'sfd-073-221': 3, // Experimental Hexplate
+      'sfd-086-221': 2, // World Atlas
+      'sfd-108-221': 3, // Warmog's Armor
+      'sfd-115-221': 2, // Trinity Force
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 3, // Smoke Screen
+      'ogn-085-298': 2, // Falling Comet
+      'ogn-128-298': 3, // Challenge
+      'ogn-129-298': 3, // Confront
+      'ogn-134-298': 3, // Mobilize
+      'ogn-084-298': 2, // Eager Apprentice
+      'ogn-136-298': 2, // Pit Rookie
+    },
+    runes: { 'ogn-089a-298': 6, 'ogn-126-298': 6 },
+    battlefields: ['ven-161-166', 'sfd-213-221', 'ogn-288-298'],
+    showcaseIds: ['ven-149-166', 'ven-088-166', 'ven-068-166', 'ven-150-166'],
+  },
+  {
+    id: 'mel-radiant-reflection',
+    name: 'Mel Radiant Reflection',
+    tagline: 'Empower Mel to make spells uncounterable, strip enemy Might, and hijack spells with Rebuttal',
+    archetype: 'Disruption Control',
+    setCode: 'ven',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Amsterdam',
+      placement: 'Top 8 — Best Mel',
+      tier: 'best-of',
+      location: 'Amsterdam, Netherlands • Sep 2026',
+      pilot: 'GoldenAegis',
+    },
+    legendId: 'ven-151-166',
+    chosenChampionId: 'ven-069a-166', // Mel, Newly Awakened
+    domains: ['Mind', 'Chaos'],
+    cards: {
+      'ven-069a-166': 2, // +1 Champ = 3
+      'ven-110a-166': 3, // Mel, Defiant Soul
+      'ven-152-166': 3, // Rebuttal (Sig)
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 3, // Smoke Screen
+      'ogn-104-298': 3, // Retreat
+      'ogn-085-298': 3, // Falling Comet
+      'ogn-114-298': 2, // Progress Day
+      'ogn-169-298': 3, // Gust
+      'ogn-172-298': 2, // Rebuke
+      'ogn-168-298': 3, // Fight or Flight
+      'ogn-174-298': 3, // Stacked Deck
+      'ogn-103-298': 3, // Ravenbloom Student
+      'ogn-096-298': 3, // Watchful Sentry
+    },
+    runes: { 'ogn-089a-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['ven-158-166', 'ven-163-166', 'sfd-215-221'],
+    showcaseIds: ['ven-151-166', 'ven-069a-166', 'ven-110a-166', 'ven-152-166'],
+  },
+  {
+    id: 'ambessa-matriarch-war',
+    name: 'Ambessa Matriarch of War',
+    tagline: 'Empower Noxian warlords for massive Assault swings, ready on command, and execute weaker foes',
+    archetype: 'Martial Midrange',
+    setCode: 'ven',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Atlanta',
+      placement: '2nd Place — Finalist',
+      tier: 'silver',
+      location: 'Atlanta, GA • Sep 2026',
+      pilot: 'MedardaWolf',
+    },
+    legendId: 'ven-153-166',
+    chosenChampionId: 'ven-084a-166', // Ambessa, The Wolf
+    domains: ['Body', 'Order'],
+    cards: {
+      'ven-084a-166': 2, // +1 Champ = 3
+      'ven-136-166': 3, // Ambessa, Respected and Feared
+      'ven-154-166': 3, // Public Execution (Sig Flow)
+      'ogn-136-298': 3, // Pit Rookie
+      'ogn-137-298': 3, // Stormclaw Ursine
+      'ogn-218-298': 3, // Vanguard Captain
+      'ogn-217-298': 3, // Trifarian Gloryseeker
+      'ogn-128-298': 3, // Challenge
+      'ogn-129-298': 2, // Confront
+      'ogn-154-298': 2, // Primal Strength
+      'ogn-206-298': 3, // Back to Back
+      'ogn-207-298': 3, // Call to Glory
+      'ogn-213-298': 3, // Hidden Blade
+      'ogn-209-298': 3, // Cull the Weak
+    },
+    runes: { 'ogn-126-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['ven-163-166', 'ven-166-166', 'sfd-217-221'],
+    showcaseIds: ['ven-153-166', 'ven-084a-166', 'ven-136-166', 'ven-154-166'],
+  },
+  {
+    id: 'kennen-tempest-miracle',
+    name: 'Kennen Tempest Miracle',
+    tagline: 'Play Hidden and Flow spells from outside your hand to Empower Assault 2 bursts every turn',
+    archetype: 'Flow Miracle',
+    setCode: 'ven',
+    tournament: {
+      event: 'Riftbound Showdown $25K — Sacramento',
+      placement: 'Top 4 — Best Kennen',
+      tier: 'bronze',
+      location: 'Sacramento, CA • Aug 2026',
+      pilot: 'StormShuriken',
+    },
+    legendId: 'ven-155-166',
+    chosenChampionId: 'ven-113-166', // Kennen, Storm of Shuriken
+    domains: ['Order', 'Chaos'],
+    cards: {
+      'ven-113-166': 2, // +1 Champ = 3
+      'ven-135a-166': 3, // Kennen, Keeper of Balance
+      'ven-156-166': 3, // Lightning Rush (Sig Flow)
+      'ogn-168-298': 3, // Fight or Flight
+      'ogn-169-298': 3, // Gust
+      'ogn-174-298': 3, // Stacked Deck
+      'ogn-173-298': 3, // Ride the Wind
+      'sfd-130-221': 3, // Treasure Hunter
+      'sfd-155-221': 3, // Honest Broker
+      'sfd-162-221': 3, // Blood Money
+      'ogn-206-298': 3, // Back to Back
+      'ogn-207-298': 2, // Call to Glory
+      'ogn-213-298': 3, // Hidden Blade
+      'ogn-211-298': 2, // Faithful Manufactor
+    },
+    runes: { 'ogn-214-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['ven-165-166', 'ogn-278-298', 'sfd-220-221'],
+    showcaseIds: ['ven-155-166', 'ven-113-166', 'ven-135a-166', 'ven-156-166'],
+  },
+
+  // ==================== RADIANCE SET 5 — 9 CHAMPIONSHIP DECKS (58/58 COMPLETE!) ====================
+  {
+    id: 'ekko-chronobreak-tempo',
+    name: 'Ekko Chronobreak Tempo',
+    tagline: 'Empower time-discounts to cheat threats onto the board and rewind combat with Chronobreak',
+    archetype: 'Chrono Tempo',
+    setCode: 'rad',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — San Jose',
+      placement: 'Top 8 — Best Ekko',
+      tier: 'best-of',
+      location: 'San Jose, CA • Nov 2026',
+      pilot: 'ZDriveZero',
+    },
+    legendId: 'rad-139-167',
+    chosenChampionId: 'rad-061-167', // Ekko, Ingenious
+    domains: ['Fury', 'Mind'],
+    cards: {
+      'rad-061-167': 2, // +1 Champ = 3
+      'rad-021-167': 3, // Ekko, Revolutionary
+      'rad-140-167': 3, // Chronobreak (Sig)
+      'ogn-009-298': 3, // Hextech Ray
+      'ogn-024-298': 3, // Void Seeker
+      'ogn-005-298': 3, // Disintegrate
+      'ogn-004-298': 3, // Cleave
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 3, // Smoke Screen
+      'ogn-104-298': 2, // Retreat
+      'ogn-085-298': 2, // Falling Comet
+      'ogn-103-298': 3, // Ravenbloom Student
+      'ogn-084-298': 3, // Eager Apprentice
+      'ogn-096-298': 3, // Watchful Sentry
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-089a-298': 6 },
+    battlefields: ['rad-162-167', 'rad-165-167', 'ogn-289-298'],
+    showcaseIds: ['rad-139-167', 'rad-061-167', 'rad-021-167', 'rad-140-167'],
+  },
+  {
+    id: 'ziggs-hexplosive-bombs',
+    name: 'Ziggs Hexplosive Burn',
+    tagline: 'Deploy Bomb tokens onto Battlefields, detonate chain reactions, and roast enemies with Bonus Damage',
+    archetype: 'Deploy Bomb Burn',
+    setCode: 'rad',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Denver',
+      placement: 'Top 8 — Best Ziggs',
+      tier: 'best-of',
+      location: 'Denver, CO • Nov 2026',
+      pilot: 'ShortFuse',
+    },
+    legendId: 'rad-141-167',
+    chosenChampionId: 'rad-112-167', // Ziggs, Explosive
+    domains: ['Fury', 'Chaos'],
+    cards: {
+      'rad-112-167': 2, // +1 Champ = 3
+      'rad-023a-167': 3, // Ziggs, Short-Fused
+      'rad-142-167': 3, // Hexplosive Minefield (Sig)
+      'ogn-008-298': 3, // Get Excited!
+      'ogn-009-298': 3, // Hextech Ray
+      'ogn-005-298': 3, // Disintegrate
+      'ogn-024-298': 2, // Void Seeker
+      'ogn-004-298': 3, // Cleave
+      'ogn-003-298': 3, // Chemtech Enforcer
+      'ogn-182-298': 3, // Scrapheap
+      'ogn-168-298': 3, // Fight or Flight
+      'ogn-169-298': 3, // Gust
+      'ogn-174-298': 3, // Stacked Deck
+      'ogn-017-298': 2, // Iron Ballista
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['rad-163-167', 'rad-162-167', 'ogn-296-298'],
+    showcaseIds: ['rad-141-167', 'rad-112-167', 'rad-023a-167', 'rad-142-167'],
+  },
+  {
+    id: 'mordekaiser-iron-revenant',
+    name: 'Mordekaiser Iron Revenant',
+    tagline: 'Fuel Domain Power from your Trash, cheat death via sacrifice, and crush rivals inside Realm of Death',
+    archetype: 'Undying Colossi',
+    setCode: 'rad',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Warsaw',
+      placement: 'Top 4 — Best Mordekaiser',
+      tier: 'bronze',
+      location: 'Warsaw, Poland • Nov 2026',
+      pilot: 'NightfallMace',
+    },
+    legendId: 'rad-143-167',
+    chosenChampionId: 'rad-020a-167', // Mordekaiser, Twice Slain
+    domains: ['Fury', 'Order'],
+    cards: {
+      'rad-020a-167': 2, // +1 Champ = 3
+      'rad-137-167': 3, // Mordekaiser, Dominating
+      'rad-144-167': 3, // Realm of Death (Sig)
+      'ogn-001-298': 3, // Blazing Scorcher
+      'ogn-218-298': 3, // Vanguard Captain
+      'ogn-211-298': 3, // Faithful Manufactor
+      'ogn-239-298': 2, // Machine Evangel
+      'ogn-009-298': 3, // Hextech Ray
+      'ogn-024-298': 2, // Void Seeker
+      'ogn-209-298': 3, // Cull the Weak
+      'ogn-213-298': 3, // Hidden Blade
+      'ogn-206-298': 3, // Back to Back
+      'ogn-207-298': 3, // Call to Glory
+      'sfd-022-221': 3, // Long Sword
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['rad-159-167', 'rad-166-167', 'ogn-294-298'],
+    showcaseIds: ['rad-143-167', 'rad-020a-167', 'rad-137-167', 'rad-144-167'],
+  },
+  {
+    id: 'orianna-clockwork-command',
+    name: 'Orianna Clockwork Command',
+    tagline: 'Deploy The Ball onto Battlefields, animate Gear into attackers, and sweep fights with Shockwave',
+    archetype: 'Gear Control',
+    setCode: 'rad',
+    tournament: {
+      event: 'Riftbound Regional Open — Milan',
+      placement: 'Top 4 — Best Orianna',
+      tier: 'bronze',
+      location: 'Milan, Italy • Nov 2026',
+      pilot: 'ClockworkOrb',
+    },
+    legendId: 'rad-145-167',
+    chosenChampionId: 'rad-042-167', // Orianna, Exquisite
+    domains: ['Calm', 'Mind'],
+    cards: {
+      'rad-042-167': 2, // +1 Champ = 3
+      'rad-068a-167': 3, // Orianna, Mechanical Marvel
+      'rad-146-167': 3, // The Ball (Sig Deploy Gear)
+      'sfd-073-221': 3, // Experimental Hexplate
+      'sfd-086-221': 2, // World Atlas
+      'sfd-033-221': 3, // Doran's Shield
+      'ogn-096-298': 3, // Watchful Sentry
+      'ogn-063-298': 2, // Spirit's Refuge
+      'ogn-045-298': 3, // Defy
+      'ogn-058-298': 3, // Discipline
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 3, // Smoke Screen
+      'ogn-104-298': 3, // Retreat
+      'ogn-085-298': 3, // Falling Comet
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-089a-298': 6 },
+    battlefields: ['rad-163-167', 'sfd-213-221', 'ogn-280-298'],
+    showcaseIds: ['rad-145-167', 'rad-042-167', 'rad-068a-167', 'rad-146-167'],
+  },
+  {
+    id: 'ksante-nazumah-bastion',
+    name: "K'Sante Nazumah Bastion",
+    tagline: 'Double your Shield mid-combat, convert Shield straight into Assault, and slam foes with Ntofo Strikes',
+    archetype: 'Shield-to-Assault',
+    setCode: 'rad',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Boston',
+      placement: '1st Place — Champion',
+      tier: 'gold',
+      location: 'Boston, MA • Nov 2026',
+      pilot: 'AllOutNtofo',
+    },
+    legendId: 'rad-147-167',
+    chosenChampionId: 'rad-045-167', // K'Sante, Dauntless
+    domains: ['Calm', 'Body'],
+    cards: {
+      'rad-045-167': 2, // +1 Champ = 3
+      'rad-086-167': 3, // K'Sante, Courageous
+      'rad-148-167': 3, // Ntofo Strikes (Sig)
+      'ogn-051-298': 3, // Solari Shieldbearer
+      'ogn-055-298': 3, // Wielder of Water
+      'ogn-057-298': 3, // Block
+      'ogn-058-298': 3, // Discipline
+      'ogn-046-298': 3, // En Garde
+      'ogn-045-298': 3, // Defy
+      'ogn-128-298': 3, // Challenge
+      'ogn-129-298': 2, // Confront
+      'ogn-154-298': 2, // Primal Strength
+      'ogn-136-298': 3, // Pit Rookie
+      'sfd-108-221': 3, // Warmog's Armor
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-126-298': 6 },
+    battlefields: ['rad-161-167', 'ogn-279-298', 'ogn-283-298'],
+    showcaseIds: ['rad-147-167', 'rad-045-167', 'rad-086-167', 'rad-148-167'],
+  },
+  {
+    id: 'riven-reforged-exile',
+    name: 'Riven Reforged Exile',
+    tagline: 'Deploy units ready onto your Battlefields, wield Blade of the Exile, and combo exhaust-to-ready turns',
+    archetype: 'Combo Equipment',
+    setCode: 'rad',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Seoul',
+      placement: '2nd Place — Finalist',
+      tier: 'silver',
+      location: 'Seoul, Korea • Nov 2026',
+      pilot: 'BrokenRuneblade',
+    },
+    legendId: 'rad-149-167',
+    chosenChampionId: 'rad-043a-167', // Riven, Broken Blade
+    domains: ['Calm', 'Chaos'],
+    cards: {
+      'rad-043a-167': 2, // +1 Champ = 3
+      'rad-114-167': 3, // Riven, Deserter
+      'rad-150-167': 3, // Blade of the Exile (Sig Equipment)
+      'ogn-058-298': 3, // Discipline
+      'ogn-046-298': 3, // En Garde
+      'ogn-045-298': 3, // Defy
+      'ogn-057-298': 2, // Block
+      'ogn-168-298': 3, // Fight or Flight
+      'ogn-169-298': 3, // Gust
+      'ogn-173-298': 3, // Ride the Wind
+      'ogn-174-298': 3, // Stacked Deck
+      'sfd-133-221': 2, // Boots of Swiftness
+      'ogn-055-298': 3, // Wielder of Water
+      'sfd-130-221': 3, // Treasure Hunter
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['rad-164-167', 'rad-162-167', 'ogn-297-298'],
+    showcaseIds: ['rad-149-167', 'rad-043a-167', 'rad-114-167', 'rad-150-167'],
+  },
+  {
+    id: 'seraphine-starry-encore',
+    name: 'Seraphine Starry Encore',
+    tagline: 'Swarm Recruits, Disarm enemy attackers, and unleash multi-mode Encore symphonies',
+    archetype: 'Encore Swarm',
+    setCode: 'rad',
+    tournament: {
+      event: 'Riftbound Regional Open — Taipei',
+      placement: 'Top 4 — Best Seraphine',
+      tier: 'bronze',
+      location: 'Taipei, Taiwan • Dec 2026',
+      pilot: 'StageEncore',
+    },
+    legendId: 'rad-151-167',
+    chosenChampionId: 'rad-065-167', // Seraphine, Inspiring
+    domains: ['Mind', 'Order'],
+    cards: {
+      'rad-065-167': 2, // +1 Champ = 3
+      'rad-sp5-005': 3, // Seraphine, Not Alone
+      'rad-152-167': 3, // Encore (Sig)
+      'ogn-211-298': 3, // Faithful Manufactor
+      'ogn-239-298': 2, // Machine Evangel
+      'ogn-096-298': 3, // Watchful Sentry
+      'ogn-216-298': 3, // Soaring Scout
+      'ogn-084-298': 3, // Eager Apprentice
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 3, // Smoke Screen
+      'ogn-104-298': 2, // Retreat
+      'ogn-085-298': 2, // Falling Comet
+      'ogn-114-298': 2, // Progress Day
+      'ogn-206-298': 2, // Back to Back
+      'ogn-213-298': 3, // Hidden Blade
+    },
+    runes: { 'ogn-089a-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['rad-159-167', 'rad-165-167', 'ogn-275-298'],
+    showcaseIds: ['rad-151-167', 'rad-065-167', 'rad-sp5-005', 'rad-152-167'],
+  },
+  {
+    id: 'evelynn-agony-ambush',
+    name: 'Evelynn Agony Ambush',
+    tagline: 'Flip Hidden traps to draw and ready Evelynn, Disarm foes, and drop buffed predators anywhere with Last Caress',
+    archetype: 'Hidden Ambush',
+    setCode: 'rad',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Prague',
+      placement: 'Top 8 — Best Evelynn',
+      tier: 'best-of',
+      location: 'Prague, Czechia • Dec 2026',
+      pilot: 'WidowShade',
+    },
+    legendId: 'rad-153-167',
+    chosenChampionId: 'rad-sp3-005', // Evelynn, In Control
+    domains: ['Body', 'Chaos'],
+    cards: {
+      'rad-sp3-005': 2, // +1 Champ = 3
+      'rad-090a-167': 3, // Evelynn, Consuming (Ambush!)
+      'rad-154-167': 3, // Last Caress (Sig)
+      'ogn-168-298': 3, // Fight or Flight
+      'ogn-169-298': 3, // Gust
+      'ogn-172-298': 2, // Rebuke
+      'ogn-174-298': 3, // Stacked Deck
+      'ogn-173-298': 3, // Ride the Wind
+      'ogn-128-298': 3, // Challenge
+      'ogn-129-298': 3, // Confront
+      'ogn-154-298': 2, // Primal Strength
+      'sfd-097-221': 3, // Punch First
+      'ogn-136-298': 3, // Pit Rookie
+      'sfd-130-221': 3, // Treasure Hunter
+    },
+    runes: { 'ogn-126-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['rad-157-167', 'ogn-278-298', 'rad-163-167'],
+    showcaseIds: ['rad-153-167', 'rad-sp3-005', 'rad-090a-167', 'rad-154-167'],
+  },
+  {
+    id: 'jarvaniv-demacian-banner',
+    name: 'Jarvan IV Demacian Standard',
+    tagline: 'Plant Demacian Standards onto Battlefields to pull your squad into combat and crush with Royal Heir',
+    archetype: 'Deploy Vanguard',
+    setCode: 'rad',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Philadelphia',
+      placement: '1st Place — Champion',
+      tier: 'gold',
+      location: 'Philadelphia, PA • Dec 2026',
+      pilot: 'CataclysmJ4',
+    },
+    legendId: 'rad-155-167',
+    chosenChampionId: 'rad-091-167', // Jarvan IV, Martial Paragon
+    domains: ['Body', 'Order'],
+    cards: {
+      'rad-091-167': 2, // +1 Champ = 3
+      'rad-133-167': 3, // Jarvan IV, Royal Heir
+      'rad-156-167': 3, // Demacian Standard (Sig Deploy Gear)
+      'ogn-136-298': 3, // Pit Rookie
+      'ogn-137-298': 3, // Stormclaw Ursine
+      'ogn-218-298': 3, // Vanguard Captain
+      'ogn-211-298': 3, // Faithful Manufactor
+      'ogn-217-298': 3, // Trifarian Gloryseeker
+      'ogn-128-298': 3, // Challenge
+      'ogn-129-298': 2, // Confront
+      'ogn-154-298': 2, // Primal Strength
+      'ogn-206-298': 3, // Back to Back
+      'ogn-207-298': 3, // Call to Glory
+      'ogn-213-298': 3, // Hidden Blade
+    },
+    runes: { 'ogn-126-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['rad-161-167', 'rad-164-167', 'sfd-210-221'],
+    showcaseIds: ['rad-155-167', 'rad-091-167', 'rad-133-167', 'rad-156-167'],
+  },
 ];
 
 // Also include the 6 Domain Seals + iconic deck-builder staples so players have rich Deck Builder variety
@@ -1117,6 +2207,8 @@ const EXTRA_POOL_IDS = [
   'ogs-007-024', 'ogs-008-024', 'ogs-009-024', 'ogs-010-024', 'ogs-011-024', 'ogs-012-024',
   'ogs-013-024', 'ogs-014-024', 'ogs-015-024', 'ogs-016-024', 'ogs-017-024', 'ogs-018-024',
   'ogs-019-024', 'ogs-020-024', 'ogs-021-024', 'ogs-022-024', 'ogs-023-024', 'ogs-024-024',
+  // Ivern Brush Battlefield Token (`unl-t03`)
+  'unl-t03',
 ];
 
 // Collect all unique card codes referenced
@@ -1158,6 +2250,45 @@ function parseKeywords(rawText) {
   if (/^\[Weaponmaster\]/m.test(txt)) kws.push('Weaponmaster');
   if (/^\[Repeat\]/m.test(txt)) kws.push('Repeat');
   if (/^\[Unique\]/m.test(txt)) kws.push('Unique');
+  if (/^\[Ambush\]/m.test(txt)) kws.push('Ambush');
+  if (/^\[Backline\]/m.test(txt)) kws.push('Backline');
+  if (/\[Predict\]/i.test(txt)) kws.push('Predict');
+  if (/^\[Empower\]/m.test(txt)) kws.push('Empower');
+  if (/^\[Flow\]/m.test(txt)) kws.push('Flow');
+  if (/\[Burn \d+\]/i.test(txt)) kws.push('Burn');
+  if (/^\[Deploy\]/m.test(txt)) kws.push('Deploy');
+
+  let huntValue = 0;
+  const huntMatch = txt.match(/^\[Hunt(?:\s+(\d+))?\]/m);
+  if (huntMatch) {
+    kws.push('Hunt');
+    huntValue = huntMatch[1] ? Number(huntMatch[1]) : 1;
+  }
+
+  let disarmValue = 0;
+  const disarmMatch = txt.match(/^\[Disarm(?:\s+(\d+))?\]/m);
+  if (disarmMatch) {
+    kws.push('Disarm');
+    disarmValue = disarmMatch[1] ? Number(disarmMatch[1]) : 1;
+  }
+
+  let empowerCostEnergy = 0;
+  let empowerCostPower = 0;
+  const empMatch = txt.match(/^\[Empower\]\s*([^\n(]+)/m);
+  if (empMatch) {
+    const seg = empMatch[1];
+    empowerCostEnergy = [...seg.matchAll(/\[(\d+)\]/g)].reduce((s, m) => s + Number(m[1]), 0);
+    empowerCostPower = (seg.match(/\[[CA]\]/g) || []).length;
+  }
+
+  let flowCostEnergy = 0;
+  let flowCostPower = 0;
+  const flowMatch = txt.match(/^\[Flow\]\s*([^\n(]+)/m);
+  if (flowMatch) {
+    const seg = flowMatch[1];
+    flowCostEnergy = [...seg.matchAll(/\[(\d+)\]/g)].reduce((s, m) => s + Number(m[1]), 0);
+    flowCostPower = (seg.match(/\[[CA]\]/g) || []).length;
+  }
 
   let equipCostEnergy = 0;
   let equipCostPower = 0;
@@ -1204,6 +2335,12 @@ function parseKeywords(rawText) {
     equipCostPower,
     repeatCostEnergy,
     repeatCostPower,
+    huntValue,
+    disarmValue,
+    empowerCostEnergy,
+    empowerCostPower,
+    flowCostEnergy,
+    flowCostPower,
   };
 }
 
@@ -1250,6 +2387,19 @@ function rewriteRulesText(c) {
       .replace(/\[Weaponmaster\]/g, 'Weaponmaster')
       .replace(/\[Repeat\]/g, 'Repeat')
       .replace(/\[Unique\]/g, 'Unique')
+      .replace(/\[Ambush\]/g, 'Ambush')
+      .replace(/\[Backline\]/g, 'Backline')
+      .replace(/\[Hunt(\s+\d+)?\]/g, (_, n) => `Hunt${n || ''}`)
+      .replace(/\[Level(\s+\d+)\]/g, (_, n) => `Level${n}`)
+      .replace(/\[Predict\]/g, 'Predict')
+      .replace(/\[Empower\]/g, 'Empower')
+      .replace(/\[Empowered\]/g, 'Empowered')
+      .replace(/\[Flow\]/g, 'Flow')
+      .replace(/\[Burn(\s+\d+)?\]/g, (_, n) => `Burn${n || ''}`)
+      .replace(/\[Deploy\]/g, 'Deploy')
+      .replace(/\[Disarm(\s+\d+)?\]/g, (_, n) => `Disarm${n || ''}`)
+      .replace(/\[Buff\]/g, 'Buff')
+      .replace(/\[Stun\]/g, 'Stun')
       .replace(/\[>\]/g, '—')
       .replace(/\s+/g, ' ')
       .trim()
@@ -1300,6 +2450,29 @@ function parseActivated(c) {
     'sfd-050-221': { hasActivated: true, activatedTiming: 'action', activatedCostEnergy: 0, activatedCostPower: 1, activatedExhausts: false }, // Azir, Ascendant
     'sfd-082-221': { hasActivated: true, activatedTiming: 'action', activatedCostEnergy: 0, activatedCostPower: 1, activatedExhausts: false }, // Ezreal, Dashing
     'sfd-088-221': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 1, activatedCostPower: 1, activatedExhausts: false }, // Renata Glasc, Mastermind
+    // Unleashed / Vendetta / Radiance Legends & Units
+    'unl-185-219': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 1, activatedCostPower: 0, activatedExhausts: true }, // Pyke Legend
+    'unl-189-219': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 4, activatedCostPower: 0, activatedExhausts: true }, // Lillia Legend
+    'unl-197-219': { hasActivated: true, activatedTiming: 'reaction', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Diana Legend
+    'unl-201-219': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Kha'Zix Legend
+    'unl-203-219': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Poppy Legend
+    'unl-030-219': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 2, activatedCostPower: 1, activatedExhausts: false }, // Vi, Hotheaded
+    'unl-194-219': { hasActivated: true, activatedTiming: 'action', activatedCostEnergy: 1, activatedCostPower: 1, activatedExhausts: true }, // Shadow
+    'ven-139-166': { hasActivated: true, activatedTiming: 'action', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Akali Legend
+    'ven-141-166': { hasActivated: true, activatedTiming: 'reaction', activatedCostEnergy: 0, activatedCostPower: 2, activatedExhausts: true }, // Renekton Legend
+    'ven-143-166': { hasActivated: true, activatedTiming: 'action', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Zed Legend
+    'ven-147-166': { hasActivated: true, activatedTiming: 'action', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Shen Legend
+    'ven-149-166': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 1, activatedCostPower: 0, activatedExhausts: true }, // Jayce Legend
+    'ven-151-166': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Mel Legend
+    'ven-153-166': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 0, activatedCostPower: 1, activatedExhausts: true }, // Ambessa Legend
+    'ven-155-166': { hasActivated: true, activatedTiming: 'action', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Kennen Legend
+    'ven-092a-166': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 1, activatedCostPower: 0, activatedExhausts: false }, // Renekton, Brute
+    'rad-139-167': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Ekko Legend
+    'rad-141-167': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 1, activatedCostPower: 1, activatedExhausts: true }, // Ziggs Legend
+    'rad-143-167': { hasActivated: true, activatedTiming: 'reaction', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Mordekaiser Legend
+    'rad-147-167': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 1, activatedCostPower: 0, activatedExhausts: true }, // K'Sante Legend
+    'rad-112-167': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 1, activatedCostPower: 0, activatedExhausts: true }, // Ziggs, Explosive
+    'rad-114-167': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: false }, // Riven, Deserter
   };
   return activatedMap[code] || (raw.includes('[T]:') ? { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true } : {});
 }
@@ -1308,11 +2481,27 @@ function parseActivated(c) {
 const cardDefs = {};
 for (const id of [...poolIds].sort()) {
   const c = requireCard(id);
-  const { keywords, assaultValue, shieldValue, deflectValue, equipCostEnergy, equipCostPower, repeatCostEnergy, repeatCostPower } = parseKeywords(c.abilityEffective);
+  const {
+    keywords,
+    assaultValue,
+    shieldValue,
+    deflectValue,
+    equipCostEnergy,
+    equipCostPower,
+    repeatCostEnergy,
+    repeatCostPower,
+    huntValue,
+    disarmValue,
+    empowerCostEnergy,
+    empowerCostPower,
+    flowCostEnergy,
+    flowCostPower,
+  } = parseKeywords(c.abilityEffective);
   const labels = c.cardTypeLabels || [];
   const domains = (c.domains || []).filter((d) => ['Fury', 'Calm', 'Mind', 'Body', 'Chaos', 'Order'].includes(d));
   const act = parseActivated(c);
   const isEquipment = (c.tags || []).includes('Equipment') || keywords.includes('Equip');
+  const isDeploy = keywords.includes('Deploy');
   cardDefs[id] = {
     id,
     name: c.name,
@@ -1324,7 +2513,12 @@ for (const id of [...poolIds].sort()) {
     isChampion: labels.includes('Champion'),
     isSignature: labels.includes('Signature'),
     ...(isEquipment ? { isEquipment: true, equipCostEnergy, equipCostPower } : {}),
+    ...(isDeploy ? { isDeploy: true } : {}),
     ...(keywords.includes('Repeat') ? { repeatCostEnergy, repeatCostPower } : {}),
+    ...(keywords.includes('Empower') ? { empowerCostEnergy, empowerCostPower } : {}),
+    ...(keywords.includes('Flow') ? { flowCostEnergy, flowCostPower } : {}),
+    ...(huntValue ? { huntValue } : {}),
+    ...(disarmValue ? { disarmValue } : {}),
     domains,
     tags: c.tags || [],
     energy: c.energy ?? 0,
@@ -1444,6 +2638,85 @@ export const TOKENS: Record<string, CardDef> = {
     keywords: [],
     rulesText: '3 Might Mech token.',
     effectId: 'tok-mech',
+  },
+  'tok-reflection': {
+    id: 'tok-reflection',
+    name: 'Reflection',
+    fullName: 'Reflection',
+    setCode: 'unl',
+    rarity: 'Token',
+    cardType: 'Unit',
+    isChampion: false,
+    isSignature: false,
+    isToken: true,
+    domains: [],
+    tags: ['Reflection'],
+    energy: 0,
+    power: 0,
+    might: 3,
+    keywords: ['Temporary'],
+    rulesText: 'Temporary — Mirage copy unit token.',
+    effectId: 'tok-reflection',
+  },
+  'tok-bird': {
+    id: 'tok-bird',
+    name: 'Bird',
+    fullName: 'Bird',
+    setCode: 'unl',
+    rarity: 'Token',
+    cardType: 'Unit',
+    isChampion: false,
+    isSignature: false,
+    isToken: true,
+    domains: [],
+    tags: ['Bird'],
+    energy: 0,
+    power: 0,
+    might: 1,
+    keywords: ['Deflect'],
+    deflectValue: 1,
+    rulesText: 'Deflect — 1 Might Bird unit token.',
+    effectId: 'tok-bird',
+  },
+  'tok-shadow-clone': {
+    id: 'tok-shadow-clone',
+    name: 'Shadow Clone',
+    fullName: 'Shadow Clone',
+    setCode: 'ven',
+    rarity: 'Token',
+    cardType: 'Unit',
+    isChampion: false,
+    isSignature: false,
+    isToken: true,
+    domains: [],
+    tags: ['Shadow'],
+    energy: 0,
+    power: 0,
+    might: 1,
+    keywords: ['Assault'],
+    assaultValue: 3,
+    rulesText: 'When I attack, banish a unit from your trash to gain Assault 4 this turn.',
+    effectId: 'tok-shadow-clone',
+  },
+  'tok-bomb': {
+    id: 'tok-bomb',
+    name: 'Bomb',
+    fullName: 'Bomb',
+    setCode: 'rad',
+    rarity: 'Token',
+    cardType: 'Gear',
+    isChampion: false,
+    isSignature: false,
+    isToken: true,
+    isDeploy: true,
+    domains: [],
+    tags: ['Bomb'],
+    energy: 0,
+    power: 0,
+    might: 0,
+    keywords: ['Deploy'],
+    rulesText: 'Deploy — When this dies, deal 2 damage to an enemy unit at this Battlefield and kill your other Bombs there.',
+    effectId: 'tok-bomb',
   },
 };
 `;

@@ -73,6 +73,66 @@ export function playGoldToken(state: GameState, seat: Seat, sourceCardId?: strin
   return gear;
 }
 
+export function gainXp(state: GameState, seat: Seat, amount: number, sourceCardId?: string): void {
+  if (amount <= 0) return;
+  const player = state.players[seat];
+  player.xp = (player.xp || 0) + amount;
+  logEvent(state, seat, 'TRIGGER_FIRE', `${seatLabel(seat)} gained +${amount} XP (now ${player.xp} XP).`, {
+    sourceCardId,
+    amount,
+  });
+}
+
+export function burnCards(state: GameState, seat: Seat, count: number, sourceCardId?: string): number {
+  const player = state.players[seat];
+  let burned = 0;
+  for (let i = 0; i < count; i++) {
+    const c = player.mainDeck.shift();
+    if (!c) break;
+    player.trash.push(c);
+    burned++;
+  }
+  if (burned > 0) {
+    logEvent(state, seat, 'DISCARD', `${seatLabel(seat)} burned ${burned} card${burned > 1 ? 's' : ''} to Trash.`, {
+      sourceCardId,
+      amount: burned,
+    });
+  }
+  return burned;
+}
+
+export function playBombToken(state: GameState, seat: Seat, bfIdx: 0 | 1, sourceCardId?: string): BoardGear {
+  const player = state.players[seat];
+  const loc = bfLoc(bfIdx);
+  const gear: BoardGear = {
+    uid: allocUid(state, 'g'),
+    cardId: 'tok-bomb',
+    owner: seat,
+    controller: seat,
+    exhausted: false,
+    location: loc,
+    isToken: true,
+    playedThisTurn: true,
+  };
+  player.gear.push(gear);
+  logEvent(state, seat, 'TOKEN_PLAY', `${seatLabel(seat)} deployed a Bomb token to ${locLabel(loc)}!`, {
+    sourceCardId,
+    targetCardId: 'tok-bomb',
+    targetLocation: loc,
+  });
+  return gear;
+}
+
+export function notifyEmpower(state: GameState, seat: Seat, sourceCardId?: string): void {
+  const player = state.players[seat];
+  if ((player.legendCardId === 'ven-151-166' || player.legendCardId === 'ven-153-166') && !player.legendEmpowered) {
+    player.legendEmpowered = true;
+    logEvent(state, seat, 'TRIGGER_FIRE', `${CARDS[player.legendCardId].fullName} became Empowered!`, {
+      sourceCardId: sourceCardId ?? player.legendCardId,
+    });
+  }
+}
+
 export function detachEquipmentFromUnit(state: GameState, unitUid: string): void {
   for (const p of state.players) {
     for (const g of p.gear) {
@@ -374,6 +434,15 @@ export function stunUnit(
           amount: 1,
         });
       }
+      // Vex, Mocking (`unl-055a-219`): When you stun an enemy unit at a battlefield, move me there
+      if (u.controller === stunningSeat && u.cardId === 'unl-055a-219' && isBattlefieldLoc(unit.location) && u.location !== unit.location) {
+        u.location = unit.location;
+        logEvent(state, stunningSeat, 'UNIT_MOVE', `Vex, Mocking shifted to ${locLabel(unit.location)}!`, {
+          sourceCardId: u.cardId,
+          targetUid: u.uid,
+          targetLocation: unit.location,
+        });
+      }
     }
   }
   return true;
@@ -555,6 +624,20 @@ export function killUnit(
         return false;
       }
     }
+    // Replacement 3: Mordekaiser, Twice Slain (`rad-020a-167`) — once per turn, sacrifice another friendly unit to heal/exhaust/recall
+    if (unit.cardId === 'rad-020a-167' && !(unit.usedModesThisTurn || []).includes('twice_slain')) {
+      const sac = state.units
+        .filter((u) => u.controller === ownerSeat && u.uid !== unit.uid)
+        .sort((a, b) => queryUnitMight(state, a) - queryUnitMight(state, b))[0];
+      if (sac) {
+        unit.usedModesThisTurn = [...(unit.usedModesThisTurn || []), 'twice_slain'];
+        killUnit(state, sac, { sourceSeat: ownerSeat, sourceCardId: unit.cardId, skipReplacements: true });
+        unit.damage = 0;
+        unit.exhausted = true;
+        recallUnit(state, unit, 'Mordekaiser, Twice Slain');
+        return false;
+      }
+    }
   }
 
   // Snapshot before moving to trash (Core Rules 808.1.d.3)
@@ -579,6 +662,23 @@ export function killUnit(
   if (state.players[oppSeat].legendCardId === 'sfd-203-221' && state.players[oppSeat].legendExhausted) {
     state.players[oppSeat].legendExhausted = false;
     logEvent(state, oppSeat, 'TRIGGER_FIRE', 'Battle Mistress readied when an enemy unit died!', { sourceCardId: 'sfd-203-221' });
+  }
+  // Pyke, Returned (`unl-145-219`): enemy dies while Pyke at BF -> Gold
+  for (const u of state.units) {
+    if (u.controller === oppSeat && u.cardId === 'unl-145-219' && isBattlefieldLoc(u.location) && !(u.usedModesThisTurn || []).includes('pyke_gold')) {
+      u.usedModesThisTurn = [...(u.usedModesThisTurn || []), 'pyke_gold'];
+      playGoldToken(state, oppSeat, 'unl-145-219');
+    }
+    if (u.controller === oppSeat && u.cardId === 'ven-063-166' && u.location === snapLoc && !(u.usedModesThisTurn || []).includes('nasus_rune')) {
+      u.usedModesThisTurn = [...(u.usedModesThisTurn || []), 'nasus_rune'];
+      channelRunes(state, oppSeat, 1, true, 'ven-063-166');
+    }
+  }
+  // Black Rose Sanctum (`rad-159-167`): first non-token friendly unit dying here -> Recruit in Base
+  const snapBfIdx = locToBfIndex(snapLoc);
+  if (!unit.isToken && snapBfIdx !== null && state.battlefields[snapBfIdx].cardId === 'rad-159-167' && !player.blackRoseUsed) {
+    player.blackRoseUsed = true;
+    playToken(state, ownerSeat, 'tok-recruit', baseOf(ownerSeat), false, 'rad-159-167');
   }
 
   logEvent(state, opts?.sourceSeat ?? ownerSeat, 'UNIT_KILL', `${def.fullName} was killed.`, {
@@ -677,6 +777,21 @@ export function killGear(state: GameState, seat: Seat, gearUid: string, sourceCa
   if (g.cardId === 'ogn-182-298') {
     drawCards(state, seat, 1, 'ogn-182-298');
   }
+  // Bomb (`tok-bomb`): deal 2 (+1 if Ziggs Short-Fused) to an enemy at its Battlefield and chain-detonate other Bombs there!
+  if (g.cardId === 'tok-bomb' && g.location && isBattlefieldLoc(g.location)) {
+    const opp = opponentOf(seat);
+    const ziggsBonus = state.units.filter((u) => u.controller === seat && u.cardId === 'rad-023a-167').length;
+    const foes = unitsAt(state, g.location, opp);
+    if (foes.length > 0) {
+      const target = foes[0];
+      const res = dealDamageToUnit(state, target, 2 + ziggsBonus, { sourceSeat: seat, sourceCardId: 'tok-bomb' });
+      if (res.lethal) killUnit(state, target, { sourceSeat: seat, sourceCardId: 'tok-bomb' });
+    }
+    const otherBombs = player.gear.filter((x) => x.cardId === 'tok-bomb' && x.location === g.location).map((x) => x.uid);
+    for (const buid of otherBombs) {
+      killGear(state, seat, buid, 'tok-bomb');
+    }
+  }
   return true;
 }
 
@@ -701,6 +816,15 @@ export function bounceUnit(state: GameState, unit: BoardUnit, sourceSeat: Seat, 
     targetSeat: unit.owner,
     targetLocation: snapLoc,
   });
+  // Ripper's Bay (`unl-214-219`): when a unit here is bounced, owner may pay 1E to channel 1 rune exhausted
+  const bfIdx = locToBfIndex(snapLoc);
+  if (bfIdx !== null && state.battlefields[bfIdx].cardId === 'unl-214-219' && state.players[unit.owner].runeDeck.length > 0) {
+    const pay = solvePayment(state, unit.owner, 1, 0, 'Any');
+    if (pay) {
+      executePayment(state, unit.owner, pay, 'Any');
+      channelRunes(state, unit.owner, 1, true, 'unl-214-219');
+    }
+  }
   return true;
 }
 
@@ -772,7 +896,7 @@ function discardMultipleFromHand(state: GameState, seat: Seat, cardUids: string[
 export function playToken(
   state: GameState,
   seat: Seat,
-  tokenId: 'tok-recruit' | 'tok-sprite' | 'tok-sand-soldier' | 'tok-mech',
+  tokenId: 'tok-recruit' | 'tok-sprite' | 'tok-sand-soldier' | 'tok-mech' | 'tok-reflection' | 'tok-bird' | 'tok-shadow-clone',
   location: LocationId,
   ready = false,
   sourceCardId?: string
@@ -782,6 +906,7 @@ export function playToken(
     ready ||
     player.unitsEnterReadyThisTurn ||
     player.nextUnitEntersReady ||
+    (player.legendCardId === 'unl-191-219' && (player.xp || 0) >= 11) ||
     state.units.some((u) => u.controller === seat && u.cardId === 'sfd-171-221');
   if (player.nextUnitEntersReady) player.nextUnitEntersReady = false;
   const unit: BoardUnit = {
@@ -805,6 +930,10 @@ export function playToken(
     combatRole: 'none',
   };
   state.units.push(unit);
+  // Lillia, Protector of Dreams (`unl-058a-219`): When you play a token unit, +1M this turn
+  for (const u of state.units) {
+    if (u.controller === seat && u.cardId === 'unl-058a-219') u.tempMightTurn += 1;
+  }
   logEvent(
     state,
     seat,
@@ -901,6 +1030,30 @@ export function moveUnits(
     // Treasure Hunter (`sfd-130-221`): When I move, play a Gold gear token exhausted
     if (u.cardId === 'sfd-130-221') {
       playGoldToken(state, u.controller, 'sfd-130-221');
+    }
+    // Jhin, Murderous Artist (`unl-022a-219`): When I move, Add 1E + 1 Any Power
+    if (u.cardId === 'unl-022a-219') {
+      state.players[u.controller].runePool.energy += 1;
+      state.players[u.controller].runePool.anyPower += 1;
+      logEvent(state, u.controller, 'TRIGGER_FIRE', 'Jhin, Murderous Artist added +1 Energy & +1 Power on move!', { sourceCardId: u.cardId });
+    }
+    // Lillia, Fae Fawn (`unl-082a-219`): When I move, play a 3M Temporary Sprite at destination/origin
+    if (u.cardId === 'unl-082a-219') {
+      playToken(state, u.controller, 'tok-sprite', baseOf(u.controller), false, u.cardId);
+    }
+    // Akali, Deadly Weapon (`ven-021-166`): When I move, deal 1 (2 if Empowered) to an enemy at BF moved to
+    if (u.cardId === 'ven-021-166' && destBfIdx !== null) {
+      const foes = unitsAt(state, destination, opponentOf(u.controller));
+      if (foes.length > 0) {
+        const dmg = u.empowered ? 2 : 1;
+        const res = dealDamageToUnit(state, foes[0], dmg, { sourceSeat: u.controller, sourceCardId: u.cardId, sourceUid: u.uid });
+        if (res.lethal) killUnit(state, foes[0], { sourceSeat: u.controller, sourceCardId: u.cardId });
+      }
+    }
+    // Akali, Silent (`ven-038a-166`): When I move to a BF, +2M this turn
+    if (u.cardId === 'ven-038a-166' && destBfIdx !== null) {
+      u.tempMightTurn += 2;
+      logEvent(state, u.controller, 'STAT_MOD', 'Akali, Silent gained +2 Might this turn!', { sourceCardId: u.cardId, targetUid: u.uid, amount: 2 });
     }
 
     // Miss Fortune, Captain (`ogn-162a-298`): First time I move each turn, ready something else exhausted
@@ -1059,6 +1212,103 @@ export function triggerOnPlayUnit(
   if (player.legendCardId === 'ogn-249-298' && !player.legendExhausted && isMighty(state, unit) && player.runeDeck.length > 0) {
     player.legendExhausted = true;
     channelRunes(state, seat, 1, true, 'ogn-249-298');
+  }
+  // Rengar Legend (`unl-183-219`): When you play a unit, give a unit +1 Might this turn
+  if (player.legendCardId === 'unl-183-219') {
+    unit.tempMightTurn += 1;
+  }
+  // Vex, Apathetic (`unl-150a-219`): When an opponent plays a unit while Vex is at a BF, Stun it
+  const oppSeatPlay = opponentOf(seat);
+  if (state.units.some((u) => u.controller === oppSeatPlay && u.cardId === 'unl-150a-219' && isBattlefieldLoc(u.location))) {
+    stunUnit(state, unit, oppSeatPlay, 'unl-150a-219');
+  }
+  // Sets 3-5 Unit Play Triggers
+  if (unit.cardId === 'unl-033-219') {
+    playToken(state, seat, 'tok-bird', unit.location, false, unit.cardId);
+  } else if (unit.cardId === 'unl-051a-219' && player.mainDeck.length > 0) {
+    const top3 = player.mainDeck.splice(0, 3);
+    const pickIdx = top3.findIndex((c) => CARDS[c.cardId]?.cardType === 'Unit');
+    if (pickIdx >= 0) {
+      const [picked] = top3.splice(pickIdx, 1);
+      player.hand.push(picked);
+      if (CARDS[picked.cardId]?.tags.some((t) => ['Bird', 'Cat', 'Dog', 'Poro'].includes(t))) {
+        buffUnit(state, unit, unit.cardId);
+      }
+      logEvent(state, seat, 'DRAW', `Ivern, Nurturer drew ${CARDS[picked.cardId].fullName}!`, { sourceCardId: unit.cardId });
+    }
+    player.mainDeck.push(...top3);
+  } else if (unit.cardId === 'unl-167-219') {
+    const tIdx = player.trash.findIndex((c) => CARDS[c.cardId]?.tags.some((t) => ['Bird', 'Cat', 'Dog', 'Poro'].includes(t)));
+    if (tIdx >= 0) {
+      const [ret] = player.trash.splice(tIdx, 1);
+      player.hand.push(ret);
+      logEvent(state, seat, 'DRAW', `Starhound returned ${CARDS[ret.cardId].fullName} from Trash!`, { sourceCardId: unit.cardId });
+    }
+  } else if (unit.cardId === 'unl-116-219' && state.players[oppSeatPlay].points >= state.victoryScore - 3) {
+    readyUnit(state, unit, unit.cardId);
+    gainXp(state, seat, 3, unit.cardId);
+  } else if (unit.cardId === 'unl-177-219') {
+    const present = new Set<string>();
+    for (const u of state.units) {
+      if (u.controller !== seat) continue;
+      for (const t of [...CARDS[u.cardId].tags, ...(u.customTags ?? [])]) present.add(t);
+    }
+    const missing = ['Bird', 'Cat', 'Dog', 'Poro'].find((t) => !present.has(t)) ?? 'Poro';
+    unit.customTags = [missing];
+  } else if (unit.cardId === 'unl-194-219' && isBattlefieldLoc(unit.location)) {
+    readyUnit(state, unit, unit.cardId);
+  } else if (unit.cardId === 'unl-196-219' || unit.cardId === 'rad-021-167') {
+    readyUnit(state, unit, unit.cardId);
+  } else if (unit.cardId === 'ven-023-166' && player.hand.length > 0) {
+    discardCardFromHand(state, seat, player.hand[0].uid, unit.cardId);
+    playToken(state, seat, 'tok-shadow-clone', baseOf(seat), false, unit.cardId);
+  } else if (unit.cardId === 'ven-068-166') {
+    const ex = state.units.find((u) => u.controller === seat && u.uid !== unit.uid && u.exhausted);
+    if (ex) readyUnit(state, ex, unit.cardId);
+  } else if (unit.cardId === 'ven-069a-166') {
+    drawCards(state, seat, 1, unit.cardId);
+  } else if (unit.cardId === 'ven-113-166') {
+    burnCards(state, seat, 2, unit.cardId);
+  } else if (unit.cardId === 'ven-135a-166') {
+    const foe = state.units.find((u) => u.controller === oppSeatPlay && !u.stunned);
+    const pay = foe ? solvePayment(state, seat, 2, 0, 'Any') : null;
+    if (foe && pay) {
+      executePayment(state, seat, pay, 'Any');
+      stunUnit(state, foe, seat, unit.cardId);
+    }
+  } else if (unit.cardId === 'rad-023a-167') {
+    playBombToken(state, seat, 0, unit.cardId);
+  } else if (unit.cardId === 'rad-sp5-005') {
+    playToken(state, seat, 'tok-recruit', baseOf(seat), false, unit.cardId);
+  } else if (unit.cardId === 'rad-137-167' && player.hand.length > 0) {
+    const foe = state.units.filter((u) => u.controller === oppSeatPlay).sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+    if (foe) {
+      discardCardFromHand(state, seat, player.hand[0].uid, unit.cardId);
+      killUnit(state, foe, { sourceSeat: seat, sourceCardId: unit.cardId });
+    }
+  }
+  if (player.legendCardId === 'rad-149-167' && isBattlefieldLoc(unit.location)) {
+    readyUnit(state, unit, 'rad-149-167'); // Riven Legend: units played to controlled BFs enter ready
+  }
+  if (player.legendCardId === 'unl-191-219' && (player.xp || 0) >= 11) {
+    readyUnit(state, unit, 'unl-191-219'); // Wuju Master Level 11: units enter ready
+  }
+  if (player.nextUnitDiesEot) {
+    player.nextUnitDiesEot = false;
+    unit.killAtEndOfTurn = true;
+  }
+  if (player.nextUnitAnyBfAndBuff) {
+    player.nextUnitAnyBfAndBuff = false;
+    buffUnit(state, unit, 'rad-154-167');
+  }
+  if (player.legendCardId === 'ven-145-166' && !player.legendExhausted && def.energy >= 7) {
+    // Nasus Legend: 7+ Energy unit readies up to 2 runes
+    player.legendExhausted = true;
+    let rd = 0;
+    for (const r of player.runes) {
+      if (rd >= 2) break;
+      if (r.exhausted) { r.exhausted = false; rd++; }
+    }
   }
 
   // Cithria of Cloudfield (`ogn-139-298`): When you play another unit, buff me
@@ -1261,8 +1511,41 @@ export function triggerOnPlayGear(state: GameState, gear: BoardGear): void {
       }
       logEvent(state, seat, 'UNIT_READY', "Shurelya's Requiem readied all friendly units!", { sourceCardId: gear.cardId });
       break;
+    case 'rad-146-167': { // The Ball (Deploy): Deal 2 to enemy units here or Draw 1
+      const loc = gear.location ?? bfLoc(0);
+      gear.location = loc;
+      const foes = unitsAt(state, loc, opponentOf(seat));
+      if (foes.length > 0) {
+        for (const f of [...foes]) {
+          const res = dealDamageToUnit(state, f, 2, { sourceSeat: seat, sourceCardId: gear.cardId });
+          if (res.lethal) killUnit(state, f, { sourceSeat: seat, sourceCardId: gear.cardId });
+        }
+      } else {
+        drawCards(state, seat, 1, gear.cardId);
+      }
+      break;
+    }
+    case 'rad-156-167': // Demacian Standard (Deploy to BF)
+      if (!gear.location) gear.location = bfLoc(0);
+      break;
     default:
       break;
+  }
+
+  // Jayce, Brilliant Inventor (`ven-068-166`): first non-token gear -> ready an exhausted unit or gear
+  if (!gDef.isToken && !player.playedNonTokenGearThisTurn && state.units.some((u) => u.controller === seat && u.cardId === 'ven-068-166')) {
+    const ex = state.units.find((u) => u.controller === seat && u.cardId !== 'ven-068-166' && u.exhausted);
+    if (ex) readyUnit(state, ex, 'ven-068-166');
+  }
+  // Jarvan IV Legend (`rad-155-167`): when you play a Deploy gear, exhaust Legend & pay 1P to move ally to that BF
+  if (gDef.isDeploy && gear.location && player.legendCardId === 'rad-155-167' && !player.legendExhausted) {
+    const ally = unitsAt(state, baseOf(seat), seat)[0];
+    const pay = ally ? solvePayment(state, seat, 0, 1, 'Any') : null;
+    if (ally && pay) {
+      executePayment(state, seat, pay, 'Any');
+      player.legendExhausted = true;
+      moveUnits(state, [ally], gear.location, { exhaust: false, sourceCardId: 'rad-155-167', movingSeat: seat });
+    }
   }
 
   const hasQuickDraw =
@@ -1315,7 +1598,23 @@ export function triggerOnAttackDefend(
   }
 
   // Attacker unit triggers
+  if (bf.cardId === 'ven-166-166') {
+    // Threshold of the Gray: both players Add 1 Energy when combat starts here
+    state.players[attackerSeat].runePool.energy += 1;
+    state.players[defenderSeat].runePool.energy += 1;
+  }
+  // Demacian Standard (`rad-156-167`): When friendly units attack here, give one +2M this turn
+  if (attackers.length > 0 && state.players[attackerSeat].gear.some((g) => g.cardId === 'rad-156-167' && g.location === loc)) {
+    attackers[0].tempMightTurn += 2;
+    logEvent(state, attackerSeat, 'STAT_MOD', `Demacian Standard gave ${CARDS[attackers[0].cardId].fullName} +2 Might!`, { sourceCardId: 'rad-156-167', targetUid: attackers[0].uid, amount: 2 });
+  }
   for (const u of attackers) {
+    // Disarm keyword (`rad-065-167`, `rad-sp3-005`): give an enemy unit here -X Might this turn
+    const disVal = CARDS[u.cardId]?.disarmValue ?? 0;
+    if (disVal > 0 && defenders.length > 0) {
+      defenders[0].tempMightTurn -= disVal;
+      logEvent(state, attackerSeat, 'STAT_MOD', `${CARDS[u.cardId].fullName} Disarmed ${CARDS[defenders[0].cardId].fullName} (-${disVal} Might)!`, { sourceCardId: u.cardId, targetUid: defenders[0].uid });
+    }
     switch (u.cardId) {
       case 'ogn-041-298': // Volibear, Furious: deal 5 damage split among enemy units here
         queueTrigger(state, { controller: attackerSeat, sourceUid: u.uid, sourceCardId: u.cardId, effectId: 'atk-volibear-5', label: 'Volibear, Furious: Deal 5 damage to enemy units here', targetBattlefield: bfIdx });
@@ -1380,6 +1679,68 @@ export function triggerOnAttackDefend(
       case 'ogn-238a-298': // Leona, Determined: stun an enemy unit here
         queueTrigger(state, { controller: attackerSeat, sourceUid: u.uid, sourceCardId: u.cardId, effectId: 'atk-leona-stun', label: 'Leona, Determined: Stun an enemy unit here', targetBattlefield: bfIdx });
         break;
+      case 'unl-176a-219': // Vi, Peacekeeper: stun an enemy here
+        if (defenders.length > 0) stunUnit(state, defenders[0], attackerSeat, u.cardId);
+        break;
+      case 'unl-119-219': // Kha'Zix, Evolving Hunter: spend 3 XP -> deal Might dmg to enemy here
+        if ((state.players[attackerSeat].xp || 0) >= 3 && defenders.length > 0) {
+          state.players[attackerSeat].xp = (state.players[attackerSeat].xp || 0) - 3;
+          const res = dealDamageToUnit(state, defenders[0], queryUnitMight(state, u, 'attacker'), { sourceSeat: attackerSeat, sourceCardId: u.cardId, sourceUid: u.uid });
+          if (res.lethal) killUnit(state, defenders[0], { sourceSeat: attackerSeat, sourceCardId: u.cardId });
+        }
+        break;
+      case 'unl-143-219': // Kha'Zix, Mutating Horror: enemy alone -> +2M & +2 XP
+        if (defenders.length === 1) {
+          u.tempMightTurn += 2;
+          gainXp(state, attackerSeat, 2, u.cardId);
+        }
+        break;
+      case 'tok-shadow-clone': {
+        const ap = state.players[attackerSeat];
+        const tIdx = ap.trash.findIndex((c) => CARDS[c.cardId]?.cardType === 'Unit');
+        if (tIdx >= 0) {
+          const [ban] = ap.trash.splice(tIdx, 1);
+          ap.banishment.push(ban);
+          u.tempAssaultTurn += 4;
+          if (ap.legendCardId === 'ven-143-166') ap.legendEmpowered = true;
+        }
+        break;
+      }
+      case 'ven-019-166': // Renekton, Rage Fueled: <=4 runes -> deal 2 to all enemy units here
+        if (state.players[attackerSeat].runes.length <= 4) {
+          for (const d of [...defenders]) {
+            const res = dealDamageToUnit(state, d, 2, { sourceSeat: attackerSeat, sourceCardId: u.cardId, sourceUid: u.uid });
+            if (res.lethal) killUnit(state, d, { sourceSeat: attackerSeat, sourceCardId: u.cardId });
+          }
+        }
+        break;
+      case 'ven-136-166': // Ambessa, Respected and Feared: Empowered -> kill enemy with less Might
+        if (u.empowered) {
+          const myM = queryUnitMight(state, u, 'attacker');
+          const prey = defenders.find((d) => queryUnitMight(state, d, 'defender') < myM);
+          if (prey) killUnit(state, prey, { sourceSeat: attackerSeat, sourceCardId: u.cardId });
+        }
+        break;
+      case 'rad-045-167': // K'Sante, Dauntless: double Shield of ally here
+        u.tempShieldCombat += Math.max(1, CARDS[u.cardId].shieldValue ?? 1);
+        break;
+      case 'rad-133-167': { // Jarvan IV, Royal Heir: pull an ally from base to this BF
+        const ally = unitsAt(state, baseOf(attackerSeat), attackerSeat)[0];
+        if (ally) {
+          ally.location = loc;
+          ally.combatRole = 'attacker';
+          logEvent(state, attackerSeat, 'UNIT_MOVE', `Jarvan IV rallied ${CARDS[ally.cardId].fullName} into combat!`, { sourceCardId: u.cardId, targetUid: ally.uid, targetLocation: loc });
+        }
+        break;
+      }
+      case 'rad-137-167': { // Mordekaiser, Dominating: discard 1 -> kill strongest enemy here
+        const ap = state.players[attackerSeat];
+        if (ap.hand.length > 0 && defenders.length > 0) {
+          discardCardFromHand(state, attackerSeat, ap.hand[0].uid, u.cardId);
+          killUnit(state, defenders[0], { sourceSeat: attackerSeat, sourceCardId: u.cardId });
+        }
+        break;
+      }
       default:
         break;
     }
@@ -1421,6 +1782,20 @@ export function triggerOnAttackDefend(
   // Reaver's Row (`ogn-285-298`): When you defend here, you may move a friendly unit here to base
   if (bf.cardId === 'ogn-285-298' && defenders.length > 0) {
     queueTrigger(state, { controller: defenderSeat, sourceUid: `bf-${bfIdx}`, sourceCardId: bf.cardId, effectId: 'bf-reavers-row', label: "Reaver's Row: Optionally retreat a defending unit to Base", targetBattlefield: bfIdx });
+  }
+  // Durand Memorial (`rad-161-167`): When you defend here, give a defending unit Tank this combat
+  if (bf.cardId === 'rad-161-167' && defenders.length > 0 && !defenders[0].tempKeywordsTurn.includes('Tank')) {
+    defenders[0].tempKeywordsTurn.push('Tank');
+  }
+  // Kha'Zix, Mutating Horror defending vs lone attacker
+  for (const d of defenders) {
+    if (d.cardId === 'unl-143-219' && attackers.length === 1) {
+      d.tempMightTurn += 2;
+      gainXp(state, defenderSeat, 2, d.cardId);
+    }
+    if (d.cardId === 'rad-045-167') {
+      d.tempShieldCombat += Math.max(1, CARDS[d.cardId].shieldValue ?? 1);
+    }
   }
 }
 
@@ -1514,6 +1889,51 @@ export function triggerOnConquer(
   fireUnitConquerEffects(state, seat, myUnitsHere, bfIdx, excessCombatDamage);
 
   // Battlefield Conquer triggers
+  // Sets 3-5 Conquer triggers (Hunt XP, Vi/Ivern/LeBlanc Legends, Nasus/Zed/Jarvan, Set 3-5 BFs)
+  for (const u of [...myUnitsHere]) {
+    const hv = CARDS[u.cardId]?.huntValue ?? 0;
+    if (hv > 0) gainXp(state, seat, hv, u.cardId);
+    if (u.cardId === 'ven-046-166' && u.empowered) {
+      player.points += 1;
+      logEvent(state, seat, 'SCORE_POINT', 'Nasus, Ascended (Empowered) scored +1 bonus point on Conquer!', { sourceCardId: u.cardId, amount: 1 });
+    }
+    if (u.cardId === 'ven-112-166') {
+      playToken(state, seat, 'tok-shadow-clone', baseOf(seat), false, u.cardId);
+    }
+    if (u.cardId === 'rad-091-167' && player.gear.some((g) => g.location === loc && CARDS[g.cardId]?.isDeploy)) {
+      channelRunes(state, seat, 1, true, u.cardId);
+    }
+  }
+  if (player.legendCardId === 'unl-187-219' && !player.legendExhausted && excessCombatDamage >= 3) {
+    const ex = state.units.find((u) => u.controller === seat && u.exhausted);
+    if (ex) {
+      player.legendExhausted = true;
+      readyUnit(state, ex, 'unl-187-219');
+    }
+  }
+  if (player.legendCardId === 'unl-195-219' && !player.legendExhausted && bf.cardId !== 'unl-t03') {
+    player.legendExhausted = true;
+    bf.originalCardId = bf.originalCardId ?? bf.cardId;
+    bf.cardId = 'unl-t03';
+    logEvent(state, seat, 'TRIGGER_FIRE', 'Green Father transformed the Battlefield into enchanted Brush!', { sourceCardId: 'unl-195-219', battlefieldIndex: bfIdx });
+  }
+  if (player.legendCardId === 'unl-199-219' && !player.legendExhausted && player.hand.length > 0) {
+    player.legendExhausted = true;
+    discardCardFromHand(state, seat, player.hand[0].uid, 'unl-199-219');
+    playToken(state, seat, 'tok-reflection', loc, true, 'unl-199-219');
+  }
+  if (bf.cardId === 'unl-217-219' && excessCombatDamage >= 3) {
+    playToken(state, seat, 'tok-bird', loc, false, bf.cardId);
+  } else if (bf.cardId === 'ven-162-166' && player.runes.length <= 4) {
+    const pay = solvePayment(state, seat, 1, 0, 'Any');
+    if (pay) { executePayment(state, seat, pay, 'Any'); drawCards(state, seat, 1, bf.cardId); }
+  } else if (bf.cardId === 'rad-162-167') {
+    player.nextUnitHasAccelerate = true;
+  } else if (bf.cardId === 'rad-166-167' && player.hand.length > 0 && player.runeDeck.length > 0) {
+    discardCardFromHand(state, seat, player.hand[0].uid, bf.cardId);
+    channelRunes(state, seat, 1, true, bf.cardId);
+  }
+
   switch (bf.cardId) {
     case 'ogn-282-298': // Monastery of Hirana: may spend a buff to draw 1
       if (state.units.some((u) => u.controller === seat && u.buffs > 0)) {
@@ -1640,6 +2060,47 @@ export function triggerOnHold(state: GameState, seat: Seat, bfIdx: 0 | 1): void 
     if (u.cardId === 'sfd-089-221') {
       playToken(state, seat, 'tok-mech', baseOf(seat), false, u.cardId);
     }
+    const hv = CARDS[u.cardId]?.huntValue ?? 0;
+    if (hv > 0) gainXp(state, seat, hv, u.cardId);
+    if (u.cardId === 'ven-042-166' && myUnitsHere.length === 2) {
+      drawCards(state, seat, 1, u.cardId);
+    }
+    if (u.cardId === 'ven-138a-166' && myUnitsHere.length === 2) {
+      player.points += 1;
+      logEvent(state, seat, 'SCORE_POINT', 'Shen, Leader of the Kinkou Order scored +1 bonus point on Hold!', { sourceCardId: u.cardId, amount: 1 });
+    }
+    if (u.cardId === 'rad-086-167') {
+      channelRunes(state, seat, 1, false, u.cardId);
+    }
+    if (u.cardId === 'rad-sp3-005' && bf.hiddenCards.some((h) => h.controller === seat)) {
+      player.points += 1;
+      logEvent(state, seat, 'SCORE_POINT', 'Evelynn, In Control scored +1 bonus point on Hold!', { sourceCardId: u.cardId, amount: 1 });
+    }
+  }
+  // Sets 3-5 Hold triggers (Vex/Poppy Legends, Shadow Temple, Deploy gear enemy-hold cleanup!)
+  if (player.legendCardId === 'unl-193-219' && !player.legendExhausted) {
+    player.legendExhausted = true;
+    drawCards(state, seat, 1, 'unl-193-219');
+  }
+  if (player.legendCardId === 'unl-203-219') {
+    gainXp(state, seat, 1, 'unl-203-219');
+  }
+  if (bf.cardId === 'ven-165-166') {
+    burnCards(state, seat, 3, bf.cardId);
+  }
+  // Deploy Gear rule: When an opponent holds a Battlefield, kill your Deployed Gear there (Bombs explode!)
+  const oppHold = opponentOf(seat);
+  const enemyDeployHere = state.players[oppHold].gear
+    .filter((g) => g.location === loc && CARDS[g.cardId]?.isDeploy)
+    .map((g) => g.uid);
+  for (const guid of enemyDeployHere) {
+    killGear(state, oppHold, guid, bf.cardId);
+  }
+  // Demacian Standard (`rad-156-167`): When you hold here, return to hand
+  const stdIdx = player.gear.findIndex((g) => g.cardId === 'rad-156-167' && g.location === loc);
+  if (stdIdx >= 0) {
+    const [std] = player.gear.splice(stdIdx, 1);
+    player.hand.push({ uid: allocUid(state, 'c'), cardId: std.cardId, owner: std.owner, controller: std.owner });
   }
 }
 
@@ -1647,7 +2108,13 @@ export function triggerOnStartBeginning(state: GameState, seat: Seat): void {
   const player = state.players[seat];
 
   // Core Rules 816: Temporary kills at start of controller's Beginning Phase BEFORE scoring!
-  const temps = state.units.filter((u) => u.controller === seat && queryUnitKeywords(state, u).includes('Temporary'));
+  // LeBlanc, Everywhere at Once (`unl-090-219`): Your Temporary effects at her battlefield don't trigger!
+  const leblancProtectedLocs = new Set(
+    state.units.filter((u) => u.controller === seat && u.cardId === 'unl-090-219' && isBattlefieldLoc(u.location)).map((u) => u.location)
+  );
+  const temps = state.units.filter(
+    (u) => u.controller === seat && queryUnitKeywords(state, u).includes('Temporary') && !leblancProtectedLocs.has(u.location)
+  );
   for (const t of temps) {
     killUnit(state, t, { sourceSeat: seat, sourceCardId: t.cardId });
   }
@@ -1703,6 +2170,19 @@ export function triggerOnEndTurn(state: GameState, seat: Seat): void {
     if (readied > 0) {
       logEvent(state, seat, 'UNIT_READY', `${seatLabel(seat)} readied ${readied} Rune${readied > 1 ? 's' : ''} at End of Turn.`, { amount: readied });
     }
+  }
+  // Kill Ekko-discounted end-of-turn units
+  for (const u of [...state.units]) {
+    if (u.controller === seat && u.killAtEndOfTurn) {
+      killUnit(state, u, { sourceSeat: seat, sourceCardId: 'rad-139-167' });
+    }
+  }
+  // Ziggs Hexplosive Minefield delayed end-of-turn Bombs
+  if ((player.delayedBombsEndTurn || 0) > 0) {
+    const cnt = player.delayedBombsEndTurn || 0;
+    const bfIdx = player.delayedBombsBf ?? 0;
+    player.delayedBombsEndTurn = 0;
+    for (let i = 0; i < cnt; i++) playBombToken(state, seat, bfIdx, 'rad-142-167');
   }
 }
 
@@ -3119,6 +3599,382 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'sfd-106-221': { // Show of Strength: Draw 1 for each Mighty friendly unit
       const mightyCount = state.units.filter((u) => u.controller === seat && isMighty(state, u)).length;
       if (mightyCount > 0) drawCards(state, seat, mightyCount, 'sfd-106-221');
+      return;
+    }
+
+    // ==================== UNLEASHED SET 3 SPELLS & ACTIVATIONS ====================
+    case 'unl-182-219': { // Curtain Call (Jhin Sig): Draw 1 & deal 2 to BF unit or 3 to base unit
+      drawCards(state, seat, 1, 'unl-182-219');
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf);
+      if (foes.length > 0) {
+        const target = foes.sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+        dealSpellDmg(target, isBattlefieldLoc(target.location) ? 2 : 3);
+      }
+      return;
+    }
+    case 'unl-184-219': { // Thrill of the Hunt (Rengar Sig): Blink friendly unit to any BF
+      const ally = state.units.find((u) => u.controller === seat && !isBattlefieldLoc(u.location)) ?? state.units.find((u) => u.controller === seat);
+      if (!ally) return;
+      ally.damage = 0;
+      readyUnit(state, ally, 'unl-184-219');
+      const dest = state.battlefields.find((b) => b.controller !== seat)?.index ?? 0;
+      moveUnits(state, [ally], bfLoc(dest), { exhaust: false, sourceCardId: 'unl-184-219', movingSeat: seat });
+      return;
+    }
+    case 'unl-186-219': { // Death from Below (Pyke Sig): Kill a BF unit
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && isBattlefieldLoc(u.location)), fromBf);
+      if (foes.length === 0) return;
+      const target = foes.sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+      payDeflectIfNeeded(state, seat, target);
+      killUnit(state, target, { sourceSeat: seat, sourceCardId: 'unl-186-219', bySpell: true });
+      return;
+    }
+    case 'unl-190-219': { // Lilting Lullaby (Lillia Sig): Counter a spell & lock spells this turn
+      const sp = [...state.chain].reverse().find((ci) => ci.kind === 'spell' && !ci.countered && ci.uid !== item.uid);
+      if (sp) {
+        sp.countered = true;
+        state.players[sp.controller].spellsLockedThisTurn = true;
+        logEvent(state, seat, 'SPELL_COUNTER', `Lilting Lullaby countered ${CARDS[sp.sourceCardId].fullName}!`, { sourceCardId: 'unl-190-219' });
+      }
+      return;
+    }
+    case 'unl-192-219': { // Alpha Strike (Master Yi Sig): Friendly unit deals Might dmg to BF foes; +1 XP per kill
+      const ally = state.units.filter((u) => u.controller === seat).sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && isBattlefieldLoc(u.location)), fromBf);
+      if (!ally || foes.length === 0) return;
+      let rem = queryUnitMight(state, ally);
+      for (const f of foes) {
+        if (rem <= 0) break;
+        const need = Math.min(rem, Math.max(1, queryUnitMight(state, f) - f.damage));
+        rem -= need;
+        if (dealSpellDmg(f, need)) gainXp(state, seat, 1, 'unl-192-219');
+      }
+      return;
+    }
+    case 'unl-198-219': { // Moonfall (Diana Sig): Pull enemy to friendly BF & give enemy units there -2M
+      const bfIdx = state.battlefields.find((b) => unitsAt(state, bfLoc(b.index), seat).length > 0)?.index ?? 0;
+      const loc = bfLoc(bfIdx);
+      const outsideFoe = state.units.find((u) => u.controller === opp && u.location !== loc);
+      if (outsideFoe) moveUnits(state, [outsideFoe], loc, { exhaust: false, sourceCardId: 'unl-198-219', movingSeat: seat });
+      for (const f of unitsAt(state, loc, opp)) f.tempMightTurn -= 2;
+      return;
+    }
+    case 'unl-200-219': { // Mirror Image (LeBlanc Sig): Play ready Temporary Reflection copying strongest unit
+      const best = [...state.units].sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+      const tok = playToken(state, seat, 'tok-reflection', baseOf(seat), true, 'unl-200-219');
+      if (best) tok.tempMightTurn += Math.max(0, queryUnitMight(state, best) - 3);
+      return;
+    }
+    case 'unl-202-219': { // Void Assault (Kha'Zix Sig): Move friendly unit + enemy unit
+      const ally = state.units.find((u) => u.controller === seat && !isBattlefieldLoc(u.location)) ?? state.units.find((u) => u.controller === seat);
+      const foe = state.units.find((u) => u.controller === opp && isBattlefieldLoc(u.location));
+      if (ally) moveUnits(state, [ally], bfLoc(0), { exhaust: false, sourceCardId: 'unl-202-219', movingSeat: seat });
+      if (foe) moveUnits(state, [foe], baseOf(opp), { exhaust: false, sourceCardId: 'unl-202-219', movingSeat: seat });
+      return;
+    }
+    case 'unl-204-219': { // Keeper's Verdict (Poppy Sig): Tuck enemy BF unit to bottom of Main Deck
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && isBattlefieldLoc(u.location)), fromBf);
+      if (foes.length === 0) return;
+      const target = foes.sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+      payDeflectIfNeeded(state, seat, target);
+      const idx = state.units.findIndex((u) => u.uid === target.uid);
+      if (idx >= 0) {
+        detachEquipmentFromUnit(state, target.uid);
+        state.units.splice(idx, 1);
+        if (!target.isToken) state.players[target.owner].mainDeck.push({ uid: allocUid(state, 'c'), cardId: target.cardId, owner: target.owner, controller: target.owner });
+        logEvent(state, seat, 'RECYCLE', `Keeper's Verdict sent ${CARDS[target.cardId].fullName} to the bottom of Main Deck!`, { sourceCardId: 'unl-204-219' });
+      }
+      return;
+    }
+    case 'act-unl-185-219': { // Pyke Legend: Bounce friendly BF unit -> Gold
+      const ally = state.units.find((u) => u.controller === seat && isBattlefieldLoc(u.location));
+      if (ally) {
+        bounceUnit(state, ally, seat, 'unl-185-219');
+        playGoldToken(state, seat, 'unl-185-219');
+      }
+      return;
+    }
+    case 'act-unl-189-219': { // Lillia Legend: Play ready 3M Sprite token
+      playToken(state, seat, 'tok-sprite', baseOf(seat), true, 'unl-189-219');
+      return;
+    }
+    case 'act-unl-201-219': { // Kha'Zix Legend: Spend 1 XP -> Buff friendly unit
+      if ((player.xp || 0) >= 1) {
+        const ally = state.units.find((u) => u.controller === seat && u.buffs === 0) ?? state.units.find((u) => u.controller === seat);
+        if (ally) {
+          player.xp = (player.xp || 0) - 1;
+          buffUnit(state, ally, 'unl-201-219');
+        }
+      }
+      return;
+    }
+    case 'act-unl-203-219': { // Poppy Legend: Spend 3 XP -> Draw 1
+      if ((player.xp || 0) >= 3) {
+        player.xp = (player.xp || 0) - 3;
+        drawCards(state, seat, 1, 'unl-203-219');
+      }
+      return;
+    }
+    case 'act-unl-030-219': { // Vi, Hotheaded: [2][C]: Double Might this turn
+      const self = getUnit(state, item.sourceUid);
+      const pay = self ? solvePayment(state, seat, 2, 1, 'Fury') : null;
+      if (self && pay) {
+        executePayment(state, seat, pay, 'Fury');
+        self.tempMightTurn += queryUnitMight(state, self);
+      }
+      return;
+    }
+    case 'act-unl-194-219': { // Shadow: [1][A][T] Stun attacking enemy here
+      const self = getUnit(state, item.sourceUid);
+      const foe = self ? unitsAt(state, self.location, opp).find((u) => !u.stunned) : undefined;
+      const pay = foe ? solvePayment(state, seat, 1, 1, 'Any') : null;
+      if (foe && pay) {
+        executePayment(state, seat, pay, 'Any');
+        stunUnit(state, foe, seat, 'unl-194-219');
+      }
+      return;
+    }
+
+    // ==================== VENDETTA SET 4 SPELLS & ACTIVATIONS ====================
+    case 'ven-140-166': { // Shuriken Flip (Akali Sig): Deal 2 to BF foe, move ally
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && isBattlefieldLoc(u.location)), fromBf);
+      if (foes.length > 0) dealSpellDmg(foes[0], 2);
+      const ally = state.units.find((u) => u.controller === seat && !isBattlefieldLoc(u.location));
+      if (ally) moveUnits(state, [ally], bfLoc(0), { exhaust: false, sourceCardId: 'ven-140-166', movingSeat: seat });
+      return;
+    }
+    case 'ven-142-166': { // Dominus (Renekton Sig): Double friendly unit's Might & ready it
+      const ally = state.units.filter((u) => u.controller === seat).sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+      if (ally) {
+        ally.tempMightTurn += queryUnitMight(state, ally);
+        readyUnit(state, ally, 'ven-142-166');
+      }
+      return;
+    }
+    case 'ven-144-166': { // Death Mark (Zed Sig): Burn 3 & play Shadow Clone token
+      burnCards(state, seat, 3, 'ven-144-166');
+      playToken(state, seat, 'tok-shadow-clone', baseOf(seat), false, 'ven-144-166');
+      return;
+    }
+    case 'ven-146-166': { // Siphoning Strike (Nasus Sig): Deal 4 (7 if 7+ runes) to BF unit; channel on kill
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && isBattlefieldLoc(u.location)), fromBf);
+      if (foes.length === 0) return;
+      const dmg = player.runes.length >= 7 ? 7 : 4;
+      const target = foes.sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+      if (dealSpellDmg(target, dmg)) channelRunes(state, seat, 1, true, 'ven-146-166');
+      return;
+    }
+    case 'ven-148-166': { // Shadow Dash (Shen Sig): Pull enemy to friendly BF; if 2 allies there, each +1M
+      const bfIdx = state.battlefields.find((b) => unitsAt(state, bfLoc(b.index), seat).length > 0)?.index ?? 0;
+      const loc = bfLoc(bfIdx);
+      const foe = state.units.find((u) => u.controller === opp && u.location !== loc);
+      if (foe) moveUnits(state, [foe], loc, { exhaust: false, sourceCardId: 'ven-148-166', movingSeat: seat });
+      const allies = unitsAt(state, loc, seat);
+      if (allies.length === 2) {
+        for (const a of allies) a.tempMightTurn += 1;
+      }
+      return;
+    }
+    case 'ven-150-166': { // Acceleration Gate (Jayce Sig): Ready up to 4 units, gear, or runes
+      let rem = 4;
+      for (const u of state.units) { if (rem <= 0) break; if (u.controller === seat && u.exhausted) { readyUnit(state, u, 'ven-150-166'); rem--; } }
+      for (const g of player.gear) { if (rem <= 0) break; if (g.exhausted) { g.exhausted = false; rem--; } }
+      for (const r of player.runes) { if (rem <= 0) break; if (r.exhausted) { r.exhausted = false; rem--; } }
+      return;
+    }
+    case 'ven-152-166': { // Rebuttal (Mel Sig): Counter spell <=4E
+      const sp = [...state.chain].reverse().find((ci) => ci.kind === 'spell' && !ci.countered && ci.uid !== item.uid && (CARDS[ci.sourceCardId]?.energy ?? 99) <= 4);
+      if (sp) {
+        sp.countered = true;
+        logEvent(state, seat, 'SPELL_COUNTER', `Rebuttal countered ${CARDS[sp.sourceCardId].fullName}!`, { sourceCardId: 'ven-152-166' });
+      }
+      return;
+    }
+    case 'ven-154-166': { // Public Execution (Ambessa Sig): Friendly unit kills weaker enemy
+      const maxAllyM = state.units.filter((u) => u.controller === seat).reduce((m, u) => Math.max(m, queryUnitMight(state, u)), 0);
+      const prey = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && queryUnitMight(state, u) < maxAllyM), fromBf);
+      if (prey.length > 0) {
+        const target = prey.sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+        payDeflectIfNeeded(state, seat, target);
+        killUnit(state, target, { sourceSeat: seat, sourceCardId: 'ven-154-166', bySpell: true });
+      }
+      return;
+    }
+    case 'ven-156-166': { // Lightning Rush (Kennen Sig): Look top 3, draw 1, trash rest
+      const top3 = player.mainDeck.splice(0, 3);
+      if (top3.length > 0) {
+        player.hand.push(top3.shift()!);
+        player.trash.push(...top3);
+      }
+      return;
+    }
+    case 'act-ven-139-166': { // Akali Legend: Retreat friendly unit in showdown to base (ready if Empowered)
+      const sdLoc = state.showdown ? bfLoc(state.showdown.battlefieldIndex) : null;
+      const ally = sdLoc ? unitsAt(state, sdLoc, seat)[0] : undefined;
+      if (ally) {
+        moveUnits(state, [ally], baseOf(seat), { exhaust: false, sourceCardId: 'ven-139-166', movingSeat: seat });
+        if (player.legendEmpowered) readyUnit(state, ally, 'ven-139-166');
+      }
+      return;
+    }
+    case 'act-ven-141-166': { // Renekton Legend: Add 2 Energy
+      player.runePool.energy += 2;
+      return;
+    }
+    case 'act-ven-143-166': { // Zed Legend: Disempower -> Discard 1, draw 1
+      if (player.legendEmpowered && player.hand.length > 0) {
+        player.legendEmpowered = false;
+        discardCardFromHand(state, seat, player.hand[0].uid, 'ven-143-166');
+        drawCards(state, seat, 1, 'ven-143-166');
+      }
+      return;
+    }
+    case 'act-ven-147-166': { // Shen Legend: Give friendly unit Tank this turn
+      const ally = state.units.find((u) => u.controller === seat && isBattlefieldLoc(u.location)) ?? state.units.find((u) => u.controller === seat);
+      if (ally && !ally.tempKeywordsTurn.includes('Tank')) ally.tempKeywordsTurn.push('Tank');
+      return;
+    }
+    case 'act-ven-149-166': { // Jayce Legend: Ready 1 gear (2 if Empowered)
+      let rem = player.legendEmpowered ? 2 : 1;
+      for (const g of player.gear) {
+        if (rem <= 0) break;
+        if (g.exhausted) { g.exhausted = false; rem--; }
+      }
+      return;
+    }
+    case 'act-ven-151-166': { // Mel Legend: Disempower -> Give enemy BF unit -2M
+      const foe = state.units.find((u) => u.controller === opp && isBattlefieldLoc(u.location));
+      if (player.legendEmpowered && foe) {
+        player.legendEmpowered = false;
+        foe.tempMightTurn -= 2;
+      }
+      return;
+    }
+    case 'act-ven-153-166': { // Ambessa Legend: Disempower -> Ready a unit
+      const ex = state.units.find((u) => u.controller === seat && u.exhausted);
+      if (player.legendEmpowered && ex) {
+        player.legendEmpowered = false;
+        readyUnit(state, ex, 'ven-153-166');
+      }
+      return;
+    }
+    case 'act-ven-155-166': { // Kennen Legend: Disempower -> Give ally Assault 2
+      const ally = state.units.find((u) => u.controller === seat);
+      if (player.legendEmpowered && ally) {
+        player.legendEmpowered = false;
+        ally.tempAssaultTurn += 2;
+      }
+      return;
+    }
+    case 'act-ven-092a-166': { // Renekton, Brute: [1]: +1M this turn; if 10+M -> Empower!
+      const self = getUnit(state, item.sourceUid);
+      const pay = self ? solvePayment(state, seat, 1, 0, 'Any') : null;
+      if (self && pay) {
+        executePayment(state, seat, pay, 'Any');
+        self.tempMightTurn += 1;
+        if (!self.empowered && queryUnitMight(state, self) >= 10) {
+          self.empowered = true;
+          notifyEmpower(state, seat, self.cardId);
+        }
+      }
+      return;
+    }
+
+    // ==================== RADIANCE SET 5 SPELLS & ACTIVATIONS ====================
+    case 'rad-140-167': { // Chronobreak (Ekko Sig): Blink friendly unit (heal + ready!)
+      const ally = state.units.find((u) => u.controller === seat && (u.damage > 0 || u.exhausted)) ?? state.units.find((u) => u.controller === seat);
+      if (ally) {
+        ally.damage = 0;
+        readyUnit(state, ally, 'rad-140-167');
+        logEvent(state, seat, 'UNIT_READY', `Chronobreak rewound ${CARDS[ally.cardId].fullName} (healed & readied)!`, { sourceCardId: 'rad-140-167', targetUid: ally.uid });
+      }
+      return;
+    }
+    case 'rad-142-167': { // Hexplosive Minefield (Ziggs Sig): Detonate Bombs & queue rebuild at EOT
+      const bombs = player.gear.filter((g) => g.cardId === 'tok-bomb');
+      const cnt = Math.max(1, bombs.length);
+      for (const b of bombs) killGear(state, seat, b.uid, 'rad-142-167');
+      player.delayedBombsEndTurn = (player.delayedBombsEndTurn || 0) + cnt;
+      player.delayedBombsBf = 0;
+      return;
+    }
+    case 'rad-144-167': { // Realm of Death (Mordekaiser Sig): Ally +2M vs Foe -2M fight!
+      const ally = state.units.filter((u) => u.controller === seat).sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf);
+      if (!ally || foes.length === 0) return;
+      const foe = foes.sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+      payDeflectIfNeeded(state, seat, foe);
+      ally.tempMightTurn += 2;
+      foe.tempMightTurn -= 2;
+      const aM = queryUnitMight(state, ally);
+      const fM = queryUnitMight(state, foe);
+      const r1 = dealDamageToUnit(state, foe, aM, { sourceSeat: seat, sourceCardId: 'rad-144-167' });
+      const r2 = dealDamageToUnit(state, ally, fM, { sourceSeat: opp, sourceCardId: 'rad-144-167' });
+      if (r1.lethal) killUnit(state, foe, { sourceSeat: seat, sourceCardId: 'rad-144-167' });
+      if (r2.lethal) killUnit(state, ally, { sourceSeat: opp, sourceCardId: 'rad-144-167' });
+      return;
+    }
+    case 'rad-148-167': { // Ntofo Strikes (K'Sante Sig): Ally gains Shield 2 & deals Shield dmg to foe
+      const ally = state.units.filter((u) => u.controller === seat).sort((a, b) => queryUnitMight(state, b) - queryUnitMight(state, a))[0];
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf);
+      if (!ally) return;
+      ally.tempShieldTurn += 2;
+      if (foes.length > 0) {
+        const sh = (CARDS[ally.cardId].shieldValue ?? 0) + ally.tempShieldTurn + ally.tempShieldCombat;
+        dealSpellDmg(foes[0], Math.max(2, sh));
+      }
+      return;
+    }
+    case 'rad-152-167': { // Encore (Seraphine Sig): Play 2 Recruits + Deal 2 to enemy (or draw 1)
+      playToken(state, seat, 'tok-recruit', baseOf(seat), false, 'rad-152-167');
+      playToken(state, seat, 'tok-recruit', baseOf(seat), false, 'rad-152-167');
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf);
+      if (foes.length > 0) dealSpellDmg(foes[0], 2);
+      else drawCards(state, seat, 1, 'rad-152-167');
+      return;
+    }
+    case 'rad-154-167': { // Last Caress (Evelynn Sig): Next unit plays to any BF & is Buffed
+      player.nextUnitAnyBfAndBuff = true;
+      return;
+    }
+    case 'act-rad-139-167': { // Ekko Legend: Disempower -> Next unit -2E -1P (dies EOT)
+      if (player.legendEmpowered) {
+        player.legendEmpowered = false;
+        player.nextUnitDiscountEnergy = 2;
+        player.nextUnitDiscountPower = 1;
+        player.nextUnitDiesEot = true;
+      }
+      return;
+    }
+    case 'act-rad-141-167': { // Ziggs Legend: Deploy Bomb token to Battlefield
+      const bfIdx = state.battlefields.find((b) => unitsAt(state, bfLoc(b.index), opp).length > 0)?.index ?? 0;
+      playBombToken(state, seat, bfIdx, 'rad-141-167');
+      return;
+    }
+    case 'act-rad-147-167': { // K'Sante Legend: Friendly unit gains Assault equal to Shield this turn
+      const ally = state.units.filter((u) => u.controller === seat).sort((a, b) => (CARDS[b.cardId].shieldValue ?? 0) - (CARDS[a.cardId].shieldValue ?? 0))[0];
+      if (ally) ally.grantAssaultEqualShieldTurn = true;
+      return;
+    }
+    case 'act-rad-112-167': { // Ziggs, Explosive: [1][T] Deploy Bomb token
+      const pay = solvePayment(state, seat, 1, 0, 'Any');
+      if (pay) {
+        executePayment(state, seat, pay, 'Any');
+        const bfIdx = state.battlefields.find((b) => unitsAt(state, bfLoc(b.index), opp).length > 0)?.index ?? 0;
+        playBombToken(state, seat, bfIdx, 'rad-112-167');
+      }
+      return;
+    }
+    case 'act-rad-114-167': { // Riven, Deserter: Exhaust another ally to ready a unit
+      const self = getUnit(state, item.sourceUid);
+      const readyAlly = state.units.find((u) => u.controller === seat && u.uid !== item.sourceUid && !u.exhausted);
+      const exAlly = state.units.find((u) => u.controller === seat && u.exhausted);
+      if (self && readyAlly && exAlly && !(self.usedModesThisTurn || []).includes('riven_ready')) {
+        self.usedModesThisTurn = [...(self.usedModesThisTurn || []), 'riven_ready'];
+        readyAlly.exhausted = true;
+        self.tempMightTurn += 1;
+        readyUnit(state, exAlly, 'rad-114-167');
+      }
       return;
     }
 

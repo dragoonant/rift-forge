@@ -1,6 +1,6 @@
-// Scalable Championship Legend Roster & Live 5-Axis Matchup Telemetry Deck Picker
-// Built to scale cleanly from 16 -> 28 -> 58+ Champion Legends with Set/Domain filters,
-// search, full-bleed Champion splashes/cut-ins, and verified Tournament Pedigree plaques!
+// League-of-Legends-Style 3-Column Draft Legend Select (POC 1)
+// Left Rail: YOUR LEGEND Deck Dossier | Center: Square Champion Face Grid + Filters + Lock-In | Right Rail: OPPONENT Deck Dossier
+// Built to scale effortlessly across all 58+ Champion Legends (Origins -> Proving Grounds -> Spiritforged -> Unleashed -> Vendetta -> Radiance)
 import { useMemo, useState } from 'react';
 import { CARDS } from '../data/cards.ts';
 import { DECKS } from '../data/decks.ts';
@@ -30,6 +30,16 @@ interface DeckMetrics {
 
 const ALL_DOMAINS: Domain[] = ['Fury', 'Calm', 'Mind', 'Body', 'Order', 'Chaos'];
 
+const SET_SHORT: Record<string, string> = {
+  ogn: 'OGN',
+  ogs: 'OGS',
+  sfd: 'SFD',
+  unl: 'UNL',
+  ven: 'VEN',
+  rad: 'RAD',
+  custom: 'CST',
+};
+
 const SET_LABELS: Record<string, string> = {
   ogn: 'Origins',
   ogs: 'Proving Grounds',
@@ -40,22 +50,10 @@ const SET_LABELS: Record<string, string> = {
   custom: 'Custom',
 };
 
-const SET_BADGE: Record<string, string> = {
-  ogn: 'OGN',
-  ogs: 'OGS',
-  sfd: 'SFD',
-  unl: 'UNL',
-  ven: 'VEN',
-  rad: 'RAD',
-  custom: 'CST',
-};
-
-function shortPlacementTag(t?: TournamentInfo): string | null {
-  if (!t) return null;
-  if (t.tier === 'gold') return '1ST';
-  if (t.tier === 'silver') return '2ND';
-  if (t.tier === 'bronze') return 'TOP 4';
-  return 'BEST';
+function shortChampionName(deck: DeckPreset): string {
+  const champ = CARDS[deck.chosenChampionId]?.fullName;
+  if (champ) return champ.split(',')[0].trim();
+  return deck.name.split(' ')[0];
 }
 
 function computeDeckMetrics(deck: DeckPreset): DeckMetrics {
@@ -142,7 +140,7 @@ export function DeckPicker({
   const m0 = useMemo(() => computeDeckMetrics(p0), [p0]);
   const m1 = useMemo(() => computeDeckMetrics(p1), [p1]);
 
-  // Available sets derived dynamically as new sets are added
+  // Dynamic set filter pills as sets expand (OGN -> OGS -> SFD -> UNL -> VEN -> RAD)
   const setTabs = useMemo(() => {
     const counts = new Map<string, number>();
     for (const d of allDecks) {
@@ -150,17 +148,23 @@ export function DeckPicker({
       counts.set(code, (counts.get(code) ?? 0) + 1);
     }
     const order = ['ogn', 'ogs', 'sfd', 'unl', 'ven', 'rad', 'custom'];
-    const tabs: Array<{ id: string; label: string; count: number }> = [
-      { id: 'all', label: 'All Sets', count: allDecks.length },
+    const tabs: Array<{ id: string; label: string; short: string; count: number }> = [
+      { id: 'all', label: 'All', short: 'All', count: allDecks.length },
     ];
     for (const code of order) {
       const count = counts.get(code);
-      if (count) tabs.push({ id: code, label: SET_LABELS[code] ?? code.toUpperCase(), count });
+      if (count) {
+        tabs.push({
+          id: code,
+          label: SET_LABELS[code] ?? code.toUpperCase(),
+          short: SET_SHORT[code] ?? code.toUpperCase(),
+          count,
+        });
+      }
     }
     return tabs;
   }, [allDecks]);
 
-  // Filtered roster list
   const filteredDecks = useMemo(() => {
     const q = search.trim().toLowerCase();
     return allDecks.filter((d) => {
@@ -169,6 +173,7 @@ export function DeckPicker({
       if (domainFilter && !d.domains.includes(domainFilter)) return false;
       if (!q) return true;
       const hay = [
+        shortChampionName(d),
         d.name,
         d.archetype,
         d.tagline,
@@ -185,15 +190,15 @@ export function DeckPicker({
     });
   }, [allDecks, setFilter, domainFilter, search]);
 
-  const cycleDeck = (currentId: string, delta: number, setter: (id: string) => void) => {
-    const list = filteredDecks.length > 0 ? filteredDecks : allDecks;
-    const idx = list.findIndex((d) => d.id === currentId);
-    const nextIdx = idx < 0 ? 0 : (idx + delta + list.length) % list.length;
-    setter(list[nextIdx].id);
-  };
+  const axes: Array<{ label: string; k: keyof DeckMetrics }> = [
+    { label: 'Tempo', k: 'speed' },
+    { label: 'Control', k: 'control' },
+    { label: 'Removal', k: 'removal' },
+    { label: 'Synergy', k: 'synergy' },
+    { label: 'Scale', k: 'lategame' },
+  ];
 
-  const renderTournamentPlaque = (deck: DeckPreset, testId: string) => {
-    const t = deck.tournament;
+  const renderTournamentPlaque = (t: TournamentInfo | undefined, testId: string) => {
     if (!t) return null;
     return (
       <div className={`rf-tourney-plaque is-${t.tier}`} data-testid={testId}>
@@ -210,27 +215,28 @@ export function DeckPicker({
     );
   };
 
-  const renderSanctum = (
+  const renderDraftRail = (
     label: string,
     deck: DeckPreset,
-    side: 'p0' | 'p1',
-    setter: (id: string) => void
+    metrics: DeckMetrics,
+    side: 'p0' | 'p1'
   ) => {
+    const isYou = side === 'p0';
+    const isTarget = pickingSide === side;
     const domColor = DOMAIN_META[deck.domains[0]]?.color ?? '#38bdf8';
     const splashArt = cardArtUrl(deck.chosenChampionId) ?? cardArtUrl(deck.legendId);
     const heroVid = heroVideoUrl(deck.chosenChampionId) ?? heroVideoUrl(deck.legendId);
-    const isTarget = pickingSide === side;
     const setCode = deck.setCode ?? 'ogn';
+    const accent = isYou ? '#38bdf8' : '#fb7185';
 
     return (
-      <div
-        className={`rf-sanctum-bay rf-sanctum-compact ${side === 'p0' ? 'rf-bay-left' : 'rf-bay-right'} ${
-          isTarget ? 'rf-bay-active-target' : ''
-        }`}
-        style={{ ['--bay-dom' as string]: domColor }}
+      <aside
+        className={`rf-lol-rail ${isYou ? 'is-you-rail' : 'is-foe-rail'} ${isTarget ? 'is-active-rail' : ''}`}
+        style={{ ['--bay-dom' as string]: domColor, ['--rail-accent' as string]: accent }}
         onClick={() => setPickingSide(side)}
+        data-testid={`draft-rail-${side}`}
       >
-        {/* Full-bleed atmospheric Champion splash & looping cut-in video backdrop */}
+        {/* Atmospheric Splash & Optional Hero Video */}
         <div className="rf-bay-backdrop" aria-hidden="true">
           {splashArt && <img className="rf-bay-splash" src={splashArt} alt="" draggable={false} />}
           {heroVid && (
@@ -248,94 +254,81 @@ export function DeckPicker({
           <div className="rf-bay-scrim" />
         </div>
 
-        <div className="rf-bay-header">
-          <div className="rf-bay-tag-group">
-            <span className="rf-bay-tag">{label}</span>
-            <span className={`rf-set-chip is-${setCode}`}>{SET_LABELS[setCode] ?? setCode.toUpperCase()}</span>
+        <div className="rf-lol-rail-inner">
+          <div className="rf-lol-rail-head">
+            <span className={`rf-lol-rail-seat ${isYou ? 'is-you' : 'is-foe'}`}>{label}</span>
+            <span className={`rf-set-chip is-${setCode}`}>{SET_SHORT[setCode] ?? setCode.toUpperCase()}</span>
           </div>
-          <div className="rf-bay-domains">
-            {deck.domains.map((d) => (
-              <span key={d} className="rf-dom-pill">
-                <DomainIcon domain={d} size={13} />
-                {d}
-              </span>
-            ))}
-          </div>
-        </div>
 
-        <div className="rf-bay-hero-row">
-          <button
-            type="button"
-            className="rf-nav-arrow"
-            onClick={(e) => {
-              e.stopPropagation();
-              setPickingSide(side);
-              cycleDeck(deck.id, -1, setter);
-            }}
-            aria-label={`Previous ${label}`}
-          >
-            ‹
-          </button>
-
-          <div className="rf-bay-cards rf-bay-cards-compact">
-            <div className="rf-bay-card-main">
+          {/* Interactive Legend + Chosen Champion Cards (hover/hold to zoom!) */}
+          <div className="rf-lol-rail-cards">
+            <div className="rf-lol-card-main">
               <CardFace cardId={deck.legendId} onInspect={onInspect} />
             </div>
-            <div className="rf-bay-card-sub">
+            <div className="rf-lol-card-sub">
               <CardFace cardId={deck.chosenChampionId} onInspect={onInspect} />
             </div>
           </div>
 
-          <div className="rf-bay-info-col">
+          <div className="rf-lol-rail-title-block">
             <h2>{deck.name}</h2>
-            <div className="rf-bay-arch">{deck.archetype}</div>
-            {renderTournamentPlaque(deck, `tourney-badge-${side === 'p0' ? 0 : 1}`)}
-            <p className="rf-bay-tagline">{deck.tagline}</p>
-            <button
-              type="button"
-              className="rf-btn rf-btn-ghost rf-btn-xs"
-              onClick={(e) => {
-                e.stopPropagation();
-                setPeekDeck(deck);
-              }}
-            >
-              Peek 40 + 12 + 3 Cards
-            </button>
+            <div className="rf-lol-rail-subrow">
+              <span className="rf-bay-arch">{deck.archetype}</span>
+              <div className="rf-bay-domains">
+                {deck.domains.map((d) => (
+                  <span key={d} className="rf-dom-pill rf-dom-pill-xs">
+                    <DomainIcon domain={d} size={12} />
+                    {d}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {renderTournamentPlaque(deck.tournament, `tourney-badge-${isYou ? 0 : 1}`)}
+
+          <p className="rf-lol-rail-tagline">{deck.tagline}</p>
+
+          {/* 5-Axis Deck Profile */}
+          <div className="rf-lol-rail-stats">
+            {axes.map((ax) => (
+              <div key={ax.k} className="rf-lol-stat-row">
+                <span className="rf-lol-stat-lbl">{ax.label}</span>
+                <div className="rf-lol-stat-track">
+                  <div
+                    className="rf-lol-stat-fill"
+                    style={{ width: `${Math.max(5, metrics[ax.k])}%`, background: accent }}
+                  />
+                </div>
+                <span className="rf-lol-stat-num">{metrics[ax.k]}</span>
+              </div>
+            ))}
           </div>
 
           <button
             type="button"
-            className="rf-nav-arrow"
+            className="rf-btn rf-btn-ghost rf-btn-sm rf-lol-peek-btn"
             onClick={(e) => {
               e.stopPropagation();
-              setPickingSide(side);
-              cycleDeck(deck.id, 1, setter);
+              setPeekDeck(deck);
             }}
-            aria-label={`Next ${label}`}
           >
-            ›
+            Peek 40 + 12 + 3 Decklist
           </button>
         </div>
-      </div>
+      </aside>
     );
   };
 
-  const axes: Array<{ label: string; k: keyof DeckMetrics }> = [
-    { label: 'Tempo Speed', k: 'speed' },
-    { label: 'Hold Control', k: 'control' },
-    { label: 'Removal', k: 'removal' },
-    { label: 'Synergy', k: 'synergy' },
-    { label: 'Mighty Scale', k: 'lategame' },
-  ];
-
   return (
-    <div className="rf-picker-screen rf-picker-roster-layout">
+    <div className="rf-picker-screen rf-lol-draft-screen">
+      {/* Top Bar */}
       <header className="rf-sub-topbar">
         <button type="button" className="rf-btn rf-btn-ghost" onClick={onBack}>
           ← Back
         </button>
         <h1>
-          Choose Champion Legends <span className="rf-roster-total-pill">{allDecks.length} Decks</span>
+          Choose Your Legend <span className="rf-roster-total-pill">{allDecks.length} Legends</span>
         </h1>
         <div className="rf-picker-quick-tools">
           <button
@@ -362,197 +355,178 @@ export function DeckPicker({
               setP1Id(allDecks[b].id);
             }}
           >
-            Surprise Me
+            Random
           </button>
         </div>
       </header>
 
-      {/* Upper Dual Matchup Showcase + Telemetry & Launch */}
-      <div className="rf-picker-stage">
-        {renderSanctum('YOUR LEGEND', p0, 'p0', setP0Id)}
+      {/* POC 1: Authentic 3-Column League of Legends Draft Stage */}
+      <main className="rf-lol-draft-stage">
+        {renderDraftRail('YOUR LEGEND', p0, m0, 'p0')}
 
-        <section className="rf-matchup-telemetry rf-telemetry-compact">
-          <div className="rf-telemetry-bars">
-            {axes.map((ax) => (
-              <div key={ax.k}>
-                <div className="rf-tel-label">
-                  <span style={{ color: '#38bdf8', fontWeight: 800 }}>{m0[ax.k]}</span>
-                  <strong>{ax.label}</strong>
-                  <span style={{ color: '#fb7185', fontWeight: 800 }}>{m1[ax.k]}</span>
-                </div>
-                <div className="rf-tel-track">
-                  <div className="rf-tel-left" style={{ width: `${Math.max(4, Math.round(m0[ax.k] / 2))}%` }} />
-                  <div className="rf-tel-right" style={{ width: `${Math.max(4, Math.round(m1[ax.k] / 2))}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="rf-diff-block">
-            <div className="rf-bay-tag">AI DIFFICULTY</div>
-            <div className="rf-diff-pills">
-              {(['easy', 'normal', 'hard'] as AiDifficulty[]).map((d) => (
+        {/* Center: Pure Square Champion Face Grid + Filters + Lock In */}
+        <section className="rf-lol-center-stage" data-testid="legend-roster-browser">
+          <div className="rf-lol-filter-bar">
+            <div className="rf-lol-filter-row">
+              <div className="rf-roster-target-toggle">
                 <button
-                  key={d}
                   type="button"
-                  className={`rf-btn rf-btn-sm ${difficulty === d ? 'rf-btn-gold' : 'rf-btn-ghost'}`}
-                  onClick={() => setDifficulty(d)}
-                  data-testid={`diff-${d}`}
+                  className={`rf-roster-seat-btn ${pickingSide === 'p0' ? 'is-active-you' : ''}`}
+                  onClick={() => setPickingSide('p0')}
+                  data-testid="roster-pick-p0"
                 >
-                  {d[0].toUpperCase() + d.slice(1)}
+                  YOU
                 </button>
-              ))}
+                <button
+                  type="button"
+                  className={`rf-roster-seat-btn ${pickingSide === 'p1' ? 'is-active-foe' : ''}`}
+                  onClick={() => setPickingSide('p1')}
+                  data-testid="roster-pick-p1"
+                >
+                  FOE
+                </button>
+              </div>
+
+              <div className="rf-roster-set-tabs" data-testid="roster-set-tabs">
+                {setTabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    className={`rf-roster-tab ${setFilter === tab.id ? 'is-active' : ''}`}
+                    onClick={() => setSetFilter(tab.id)}
+                    data-testid={`set-tab-${tab.id}`}
+                  >
+                    {tab.id === 'all' ? 'All' : tab.short} <span>({tab.count})</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="rf-lol-filter-row">
+              <div className="rf-roster-domains">
+                {ALL_DOMAINS.map((dom) => (
+                  <button
+                    key={dom}
+                    type="button"
+                    className={`rf-roster-dom-btn ${domainFilter === dom ? 'is-active' : ''}`}
+                    style={{ ['--dom-col' as string]: DOMAIN_META[dom]?.color ?? '#38bdf8' }}
+                    onClick={() => setDomainFilter((cur) => (cur === dom ? null : dom))}
+                    aria-label={`Filter by ${dom}`}
+                  >
+                    <DomainIcon domain={dom} size={13} />
+                  </button>
+                ))}
+              </div>
+
+              <input
+                type="search"
+                className="rf-roster-search rf-lol-search"
+                placeholder={`Search ${allDecks.length} Legends, city, pilot...`}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                data-testid="roster-search"
+              />
             </div>
           </div>
 
-          <button
-            type="button"
-            className="rf-btn rf-btn-primary rf-start-match-btn"
-            onClick={() => onStart(p0, p1, difficulty)}
-            data-testid="btn-start-match"
-          >
-            Enter the Rift
-          </button>
+          {/* Scrollable League-Style Square Face Grid */}
+          <div className="rf-lol-face-scroll">
+            <div className="rf-lol-face-grid" data-testid="legend-roster-grid">
+              {filteredDecks.map((d) => {
+                const thumb = cardArtUrl(d.legendId) ?? cardArtUrl(d.chosenChampionId);
+                const isYou = d.id === p0.id;
+                const isFoe = d.id === p1.id;
+                const c1 = DOMAIN_META[d.domains[0]]?.color ?? '#38bdf8';
+                const c2 = DOMAIN_META[d.domains[1]]?.color ?? c1;
+                const labelName = shortChampionName(d);
+
+                return (
+                  <button
+                    key={d.id}
+                    type="button"
+                    className={[
+                      'rf-lol-face-item',
+                      isYou && isFoe ? 'is-both' : isYou ? 'is-you' : isFoe ? 'is-foe' : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                    style={{ ['--dom-a' as string]: c1, ['--dom-b' as string]: c2 }}
+                    onClick={() => (pickingSide === 'p0' ? setP0Id(d.id) : setP1Id(d.id))}
+                    onContextMenu={(e) => {
+                      e.preventDefault();
+                      setP1Id(d.id);
+                    }}
+                    data-testid={`roster-tile-${d.id}`}
+                  >
+                    <div className="rf-lol-face-box">
+                      {thumb ? (
+                        <img src={thumb} alt={labelName} draggable={false} />
+                      ) : (
+                        <div className="rf-roster-tile-fallback">{labelName.slice(0, 2).toUpperCase()}</div>
+                      )}
+                      <span className="rf-lol-face-bar" aria-hidden="true" />
+                      {(isYou || isFoe) && (
+                        <span className={`rf-lol-seat-pill ${isYou && isFoe ? 'is-both' : isYou ? 'is-you' : 'is-foe'}`}>
+                          {isYou && isFoe ? '2P' : isYou ? 'YOU' : 'FOE'}
+                        </span>
+                      )}
+                    </div>
+                    <span className="rf-lol-face-name">{labelName}</span>
+                  </button>
+                );
+              })}
+
+              {filteredDecks.length === 0 && (
+                <div className="rf-roster-empty">
+                  No Champion Legends match that filter.{' '}
+                  <button
+                    type="button"
+                    className="rf-btn rf-btn-ghost rf-btn-xs"
+                    onClick={() => {
+                      setSetFilter('all');
+                      setDomainFilter(null);
+                      setSearch('');
+                    }}
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Anchored Bottom League Lock-In Footer */}
+          <div className="rf-lol-lock-footer">
+            <div className="rf-lol-diff-inline">
+              <span className="rf-bay-tag">AI</span>
+              <div className="rf-diff-pills">
+                {(['easy', 'normal', 'hard'] as AiDifficulty[]).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    className={`rf-btn rf-btn-sm ${difficulty === d ? 'rf-btn-gold' : 'rf-btn-ghost'}`}
+                    onClick={() => setDifficulty(d)}
+                    data-testid={`diff-${d}`}
+                  >
+                    {d[0].toUpperCase() + d.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <button
+              type="button"
+              className="rf-btn rf-btn-primary rf-lol-lock-btn"
+              onClick={() => onStart(p0, p1, difficulty)}
+              data-testid="btn-start-match"
+            >
+              Lock In &amp; Enter Rift
+            </button>
+          </div>
         </section>
 
-        {renderSanctum('OPPONENT LEGEND', p1, 'p1', setP1Id)}
-      </div>
-
-      {/* Lower Scalable Champion Legend Roster Browser (16 -> 28 -> 58+ Legends!) */}
-      <section className="rf-roster-browser" data-testid="legend-roster-browser">
-        <div className="rf-roster-toolbar">
-          <div className="rf-roster-target-toggle">
-            <button
-              type="button"
-              className={`rf-roster-seat-btn ${pickingSide === 'p0' ? 'is-active-you' : ''}`}
-              onClick={() => setPickingSide('p0')}
-              data-testid="roster-pick-p0"
-            >
-              Picking: YOUR LEGEND
-            </button>
-            <button
-              type="button"
-              className={`rf-roster-seat-btn ${pickingSide === 'p1' ? 'is-active-foe' : ''}`}
-              onClick={() => setPickingSide('p1')}
-              data-testid="roster-pick-p1"
-            >
-              Picking: OPPONENT
-            </button>
-          </div>
-
-          <div className="rf-roster-set-tabs" data-testid="roster-set-tabs">
-            {setTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                className={`rf-roster-tab ${setFilter === tab.id ? 'is-active' : ''}`}
-                onClick={() => setSetFilter(tab.id)}
-                data-testid={`set-tab-${tab.id}`}
-              >
-                {tab.label} <span>({tab.count})</span>
-              </button>
-            ))}
-          </div>
-
-          <div className="rf-roster-domains">
-            {ALL_DOMAINS.map((dom) => (
-              <button
-                key={dom}
-                type="button"
-                className={`rf-roster-dom-btn ${domainFilter === dom ? 'is-active' : ''}`}
-                style={{ ['--dom-col' as string]: DOMAIN_META[dom]?.color ?? '#38bdf8' }}
-                onClick={() => setDomainFilter((cur) => (cur === dom ? null : dom))}
-                aria-label={`Filter by ${dom}`}
-              >
-                <DomainIcon domain={dom} size={14} />
-              </button>
-            ))}
-          </div>
-
-          <input
-            type="search"
-            className="rf-roster-search"
-            placeholder="Search Legend, archetype, city..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            data-testid="roster-search"
-          />
-        </div>
-
-        <div className="rf-roster-grid" data-testid="legend-roster-grid">
-          {filteredDecks.map((d) => {
-            const thumb = cardArtUrl(d.legendId) ?? cardArtUrl(d.chosenChampionId);
-            const isYou = d.id === p0.id;
-            const isFoe = d.id === p1.id;
-            const setCode = d.setCode ?? 'ogn';
-            const placeTag = shortPlacementTag(d.tournament);
-            return (
-              <button
-                key={d.id}
-                type="button"
-                className={[
-                  'rf-roster-tile',
-                  isYou ? 'is-selected-you' : '',
-                  isFoe ? 'is-selected-foe' : '',
-                ]
-                  .filter(Boolean)
-                  .join(' ')}
-                style={{ ['--tile-dom' as string]: DOMAIN_META[d.domains[0]]?.color ?? '#38bdf8' }}
-                onClick={() => (pickingSide === 'p0' ? setP0Id(d.id) : setP1Id(d.id))}
-                onContextMenu={(e) => {
-                  e.preventDefault();
-                  setP1Id(d.id);
-                }}
-                data-testid={`roster-tile-${d.id}`}
-              >
-                <div className="rf-roster-tile-art">
-                  {thumb ? (
-                    <img src={thumb} alt="" draggable={false} />
-                  ) : (
-                    <div className="rf-roster-tile-fallback">{d.name.slice(0, 2).toUpperCase()}</div>
-                  )}
-                  <span className={`rf-tile-set is-${setCode}`}>{SET_BADGE[setCode] ?? setCode.toUpperCase()}</span>
-                  {placeTag && (
-                    <span className={`rf-tile-medal is-${d.tournament?.tier ?? 'best-of'}`}>{placeTag}</span>
-                  )}
-                  {(isYou || isFoe) && (
-                    <span className={`rf-tile-seat-tag ${isYou && isFoe ? 'is-both' : isYou ? 'is-you' : 'is-foe'}`}>
-                      {isYou && isFoe ? 'MIRROR' : isYou ? 'YOU' : 'FOE'}
-                    </span>
-                  )}
-                </div>
-                <div className="rf-roster-tile-meta">
-                  <strong className="rf-roster-tile-name">{d.name.split(' ').slice(0, 2).join(' ')}</strong>
-                  <div className="rf-roster-tile-sub">
-                    <span className="rf-roster-tile-doms">
-                      {d.domains.map((dom) => (
-                        <DomainIcon key={dom} domain={dom} size={11} />
-                      ))}
-                    </span>
-                    <span className="rf-roster-tile-arch">{d.archetype}</span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
-          {filteredDecks.length === 0 && (
-            <div className="rf-roster-empty">
-              No Champion Legends match that filter.{' '}
-              <button
-                type="button"
-                className="rf-btn rf-btn-ghost rf-btn-xs"
-                onClick={() => {
-                  setSetFilter('all');
-                  setDomainFilter(null);
-                  setSearch('');
-                }}
-              >
-                Reset Filters
-              </button>
-            </div>
-          )}
-        </div>
-      </section>
+        {renderDraftRail('OPPONENT', p1, m1, 'p1')}
+      </main>
 
       {/* Peek Full Deck Visual Card Grid Modal (Rule 33) */}
       {peekDeck && (

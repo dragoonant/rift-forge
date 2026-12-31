@@ -68,6 +68,38 @@ export function queryUnitKeywords(state: GameState, unit: BoardUnit): Keyword[] 
     // Windswept Hillock: Units here have Ganking.
     kws.add('Ganking');
   }
+  if (bf && bf.cardId === 'unl-208-219' && kws.has('Temporary')) {
+    // Black Flame Altar: Units here with Temporary have Shield.
+    kws.add('Shield');
+  }
+
+  // Unleashed / Vendetta / Radiance unit & Legend keyword grants
+  const xp = player.xp || 0;
+  if (unit.cardId === 'unl-113-219' && xp >= 6) {
+    // Master Yi, Tempered: Level 6 -> Deflect and Ganking
+    kws.add('Deflect');
+    kws.add('Ganking');
+  }
+  if (unit.cardId === 'unl-047-219' && xp >= 3) {
+    // Mosstomper: Level 3 -> Deflect
+    kws.add('Deflect');
+  }
+  if (unit.isToken && state.units.some((u) => u.controller === seat && u.cardId === 'unl-058a-219')) {
+    // Lillia, Protector of Dreams: Your token units have Tank
+    kws.add('Tank');
+  }
+  if (unit.cardId === 'ven-092a-166' && unit.empowered) {
+    // Renekton, Brute: Empowered -> Deflect and Ganking
+    kws.add('Deflect');
+    kws.add('Ganking');
+  }
+  if (unit.cardId === 'ven-136-166' && unit.empowered) {
+    // Ambessa, Respected and Feared: Empowered -> Assault 2
+    kws.add('Assault');
+  }
+  if (unit.grantAssaultEqualShieldTurn && queryShieldValue(state, unit) > 0) {
+    kws.add('Assault');
+  }
 
   // Gear & Legend passive keyword grants (Spiritforged Equipment, Mechs, Sand Soldiers)
   if (unit.buffs > 0 && player.gear.some((g) => g.cardId === 'ogn-063-298')) {
@@ -158,6 +190,12 @@ export function queryAssaultValue(state: GameState, unit: BoardUnit): number {
   if (def.tags.includes('Mech') && state.units.some((u) => u.controller === seat && u.cardId === 'sfd-026-221')) {
     val += 1;
   }
+  if (unit.cardId === 'ven-136-166' && unit.empowered) {
+    val += 2; // Ambessa, Respected and Feared
+  }
+  if (unit.grantAssaultEqualShieldTurn) {
+    val += queryShieldValue(state, unit); // K'Sante Legend
+  }
   return val;
 }
 
@@ -177,6 +215,10 @@ export function queryShieldValue(state: GameState, unit: BoardUnit): number {
   if (def.tags.includes('Mech') && state.players[seat].legendCardId === 'sfd-181-221') {
     val += 1;
   }
+  const bfIdx = locToBfIndex(unit.location);
+  if (bfIdx !== null && state.battlefields[bfIdx].cardId === 'unl-208-219' && (def.keywords.includes('Temporary') || unit.tempKeywordsTurn.includes('Temporary'))) {
+    val += 1; // Black Flame Altar
+  }
   return val;
 }
 
@@ -192,6 +234,13 @@ export function queryDeflectValue(state: GameState, unit: BoardUnit): number {
   if (val === 0 && unit.buffs > 0 && player.gear.some((g) => g.cardId === 'ogn-063-298')) {
     val = 1;
   }
+  const xp = player.xp || 0;
+  if (unit.cardId === 'unl-113-219' && xp >= 6) val += 1;
+  if (unit.cardId === 'unl-047-219' && xp >= 3) val += 1;
+  if (unit.cardId === 'ven-092a-166' && unit.empowered) val += 1;
+  // Heisho, Shell of the World (`ven-158-166`): ignore Deflect here
+  const bfIdx = locToBfIndex(unit.location);
+  if (bfIdx !== null && state.battlefields[bfIdx].cardId === 'ven-158-166') return 0;
   return val;
 }
 
@@ -273,6 +322,50 @@ function queryUnitBaseArithmeticMight(
   if (bf && bf.cardId === 'ogn-294-298') {
     // Trifarian War Camp: Units here have +1 Might
     might += 1;
+  }
+  if (bf && bf.cardId === 'unl-t03') {
+    // Brush Battlefield Token: Bird, Cat, Dog, Poro, and Ivern units here have +1 Might
+    const allTags = [...def.tags, ...(unit.customTags ?? [])];
+    if (allTags.some((t) => ['Bird', 'Cat', 'Dog', 'Poro', 'Ivern'].includes(t))) {
+      might += 1;
+    }
+  }
+  if (bf && bf.cardId === 'unl-210-219' && role === 'defender' && unitsAt(state, unit.location, seat).length === 1) {
+    // Forbidding Waste: While defending alone here, -2 Might
+    might -= 2;
+  }
+  if (bf && bf.cardId === 'ven-159-166' && (def.keywords.includes('Tank') || unit.tempKeywordsTurn.includes('Tank'))) {
+    // Kinkou Temple: Units here with Tank have +1 Might
+    might += 1;
+  }
+  if (bf && bf.cardId === 'rad-164-167' && def.isChampion) {
+    // Packed Amphitheater: Champion units here have +1 Might
+    might += 1;
+  }
+
+  // Unleashed / Vendetta / Radiance unit & Legend static Might modifiers
+  const xp = player.xp || 0;
+  if (player.legendCardId === 'unl-191-219' && xp >= 6) {
+    might += 1; // Wuju Master (UNL Master Yi): Level 6 -> Your units have +1 Might
+  }
+  if (unit.cardId === 'unl-047-219' && xp >= 3) {
+    might += 1; // Mosstomper: Level 3 -> +1 Might
+  }
+  if (unit.cardId === 'unl-154-219' && role === 'attacker' && unitsAt(state, unit.location, seat).length > 1) {
+    might += 2; // Crimson Pigeons: +2 Might while attacking with another unit
+  }
+  if (unit.cardId === 'ven-021-166' && unit.empowered) {
+    might += 1; // Akali, Deadly Weapon: Empowered -> +1 Might
+  }
+  if (unit.cardId === 'ven-084a-166' && unit.empowered) {
+    might += 3; // Ambessa, The Wolf: Empowered -> +3 Might
+  }
+  if (unit.cardId === 'ven-135a-166' && bfIdx !== null && unitsAt(state, unit.location, opp).some((u) => u.stunned)) {
+    might += 2; // Kennen, Keeper of Balance: +2 Might while enemy stunned here
+  }
+  if (unit.cardId === 'rad-sp5-005') {
+    // Seraphine, Not Alone: +1 Might for each other exhausted friendly unit
+    might += state.units.filter((u) => u.controller === seat && u.uid !== unit.uid && u.exhausted).length;
   }
 
   // Friendly unit aura Might boosts
@@ -425,6 +518,55 @@ export function queryCardCost(
     ) {
       energy = Math.max(0, energy - 1);
     }
+
+    // Unleashed / Vendetta / Radiance cost modifiers
+    const xp = player.xp || 0;
+    if (cardId === 'unl-059-219') {
+      // Master Yi, Unstoppable: Level 3 (-2E -1P), Level 6 (-4E -2P), Level 11 (-6E -3P)
+      if (xp >= 11) {
+        energy = Math.max(0, energy - 6);
+        power = Math.max(0, power - 3);
+      } else if (xp >= 6) {
+        energy = Math.max(0, energy - 4);
+        power = Math.max(0, power - 2);
+      } else if (xp >= 3) {
+        energy = Math.max(0, energy - 2);
+        power = Math.max(0, power - 1);
+      }
+    }
+    if (cardId === 'unl-089-219' && player.spent4OnSpellThisTurn) {
+      // Jhin, Meticulous Killer: play for [C] if spent 4+ on a spell this turn
+      energy = 0;
+      power = 1;
+    }
+    if (cardId === 'unl-196-219') {
+      // Daisy!: -1E for each of Bird, Cat, Dog, Poro among friendly units
+      const seen = new Set<string>();
+      for (const u of state.units) {
+        if (u.controller !== seat) continue;
+        const tlist = [...CARDS[u.cardId].tags, ...(u.customTags ?? [])];
+        for (const k of ['Bird', 'Cat', 'Dog', 'Poro']) {
+          if (tlist.includes(k)) seen.add(k);
+        }
+      }
+      energy = Math.max(0, energy - seen.size);
+    }
+    if (cardId === 'unl-178-219' && xp >= 3 && opts?.extraCost) {
+      // Poppy, Defender of the Meek: spend 3 XP -> -3E
+      energy = Math.max(0, energy - 3);
+    }
+    if (def.cardType === 'Unit' && (player.nextUnitDiscountEnergy || 0) > 0) {
+      energy = Math.max(0, energy - (player.nextUnitDiscountEnergy || 0));
+      power = Math.max(0, power - (player.nextUnitDiscountPower || 0));
+    }
+    if (
+      def.cardType === 'Gear' &&
+      !player.oriannaDiscountUsed &&
+      state.units.some((u) => u.controller === seat && u.cardId === 'rad-068a-167' && isBattlefieldLoc(u.location))
+    ) {
+      energy = Math.max(0, energy - 1);
+      power = Math.max(0, power - 1);
+    }
   }
 
   // Optional additional costs (Accelerate, Repeat)
@@ -475,10 +617,29 @@ export function validUnitDeployLocations(state: GameState, seat: Seat, cardId: s
     cardId === 'ogn-176-298' || // Sneaky Deckhand
     cardId === 'ogn-193-298' || // Miss Fortune, Buccaneer
     hasMissFortuneBuccaneer;
+  const def = CARDS[cardId];
+  const isAmbush = Boolean(def?.keywords.includes('Ambush'));
+  const isRengarTrophy = cardId === 'unl-120a-219';
+  const anyBfBuff = Boolean(state.players[seat].nextUnitAnyBfAndBuff);
+
+  // During Showdown/Chain, Ambush units can ONLY deploy directly to legal Ambush Battlefields
+  const inReactionWindow = state.showdown !== null || state.chain.length > 0;
+  if (inReactionWindow && isAmbush) {
+    const ambushLocs: LocationId[] = [];
+    for (const bf of state.battlefields) {
+      const loc = bfLoc(bf.index);
+      if (unitsAt(state, loc, seat).length > 0 || (isRengarTrophy && unitsAt(state, loc, opp).length > 0)) {
+        ambushLocs.push(loc);
+      }
+    }
+    return ambushLocs;
+  }
 
   for (const bf of state.battlefields) {
     const loc = bfLoc(bf.index);
-    if (bf.controller === seat) {
+    if (bf.controller === seat || anyBfBuff) {
+      locs.push(loc);
+    } else if (isAmbush && (unitsAt(state, loc, seat).length > 0 || (isRengarTrophy && unitsAt(state, loc, opp).length > 0))) {
       locs.push(loc);
     } else if (canPlayToOpenBf && unitsAt(state, loc).length === 0) {
       locs.push(loc);
@@ -553,6 +714,11 @@ export function sumCombatMight(
   for (const u of units) {
     if (u.stunned) continue;
     if (u.cardId === 'sfd-082-221') continue; // Ezreal, Dashing: I don't deal combat damage
+    if (u.cardId === 'rad-042-167') {
+      // Orianna, Exquisite: doesn't deal combat damage unless friendly gear is at her battlefield
+      const hasGearHere = state.players[u.controller].gear.some((g) => g.location === u.location || (g.attachedToUnitUid && state.units.some((x) => x.uid === g.attachedToUnitUid && x.location === u.location)));
+      if (!hasGearHere) continue;
+    }
     total += queryUnitMight(state, u, roleOverride);
   }
   return total;

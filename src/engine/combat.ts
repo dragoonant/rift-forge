@@ -3,6 +3,7 @@ import { CARDS } from '../data/cards.ts';
 import {
   dealDamageToUnit,
   drawCards,
+  gainXp,
   killUnit,
   logEvent,
   playGoldToken,
@@ -525,6 +526,9 @@ function finishCombatResolution(state: GameState, excessAtkDmg: number): void {
     if (wPlayer.legendCardId === 'sfd-185-221') {
       drawCards(state, winnerSeat, 1, 'sfd-185-221');
       logEvent(state, winnerSeat, 'TRIGGER_FIRE', 'Glorious Executioner triggered on combat win — drew 1!', { sourceCardId: 'sfd-185-221', amount: 1 });
+    }
+    if (wPlayer.legendCardId === 'unl-201-219') {
+      gainXp(state, winnerSeat, 1, 'unl-201-219');
     }
     const winnersHere = unitsAt(state, loc, winnerSeat);
     for (const u of winnersHere) {

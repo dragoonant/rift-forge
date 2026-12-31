@@ -3,6 +3,7 @@
 // drifting radiant arcane embers, custom Hextech crest lockup, and beveled brass mode plates!
 import { useEffect, useState } from 'react';
 import { CARDS } from '../data/cards.ts';
+import { DECKS } from '../data/decks.ts';
 import type { Domain } from '../engine/types.ts';
 import { RELEASE } from '../release.ts';
 import { PLAYMAT_URL } from './artManifest.ts';
@@ -229,7 +230,7 @@ export function TitleScreen({
             <button type="button" className="rf-mode-plate rf-plate-cyan" onClick={onQuickDuel} data-testid="btn-quick-duel">
               <em className="rf-plate-code">CONDUIT 01</em>
               <strong>Quick Duel vs AI</strong>
-              <small>{savedMatch ? 'Starts new match (replaces save)' : '12 Champion Legends • Easy / Normal / Hard'}</small>
+              <small>{savedMatch ? 'Starts new match (replaces save)' : `${DECKS.length} Champion Legends • All 6 Sets • Easy / Normal / Hard`}</small>
             </button>
 
             <button type="button" className="rf-mode-plate rf-plate-violet" onClick={onOpenDojo} data-testid="btn-tutorial-dojo">
@@ -258,7 +259,7 @@ export function TitleScreen({
               How to Play &amp; Controls
             </button>
             <span className="rf-card-count-note">
-              {Object.keys(CARDS).length} Origins Cards • 12 Champion Legends
+              {Object.keys(CARDS).length} Cards • {DECKS.length} Champion Legends (All 6 Sets)
             </span>
           </div>
         </section>

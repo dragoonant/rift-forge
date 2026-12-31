@@ -56,6 +56,8 @@ const AUTO_PAID_RESOURCE_LEGEND_IDS = new Set([
   'ogn-247-298', // Daughter of the Void (Kai'Sa — auto-used on Spells)
   'ogn-253-298', // Hand of Noxus (Darius — auto-used when Legion active)
   'sfd-189-221', // Fire Below the Mountain (Ornn — auto-used on Gear/Equip!)
+  'unl-197-219', // Scorn of the Moon (Diana — auto-used in Showdowns!)
+  'rad-143-167', // Iron Revenant (Mordekaiser — auto-used from Trash!)
 ]);
 
 // Legion payoff cards that lose huge value if played as the 1st card of a turn when an enabler exists.
@@ -1436,6 +1438,16 @@ function quickActionBonus(state: GameState, seat: Seat, act: Action): number {
       b += 18; // Lucian / Ornn / Jax love equipping!
     }
     return b;
+  }
+
+  // --- 3c. EMPOWER UNIT / LEGEND (Vendetta & Radiance!) ---
+  if (act.type === 'EMPOWER_UNIT') {
+    const u = state.units.find((x) => x.uid === act.unitUid);
+    if (!u || u.empowered) return -80;
+    return 84 + (isBattlefieldLoc(u.location) ? 20 : 0);
+  }
+  if (act.type === 'EMPOWER_LEGEND') {
+    return me.legendEmpowered ? -80 : 62;
   }
 
   // --- 4. ACTIVATE LEGEND ---

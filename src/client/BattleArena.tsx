@@ -732,6 +732,7 @@ export function BattleArena({
     const isSquadSel = groupUids.some((id) => selectedSquad.includes(id));
     const canMove = isHumanTurn && u.controller === 0 && !u.exhausted && !onBoardChoice && !equipPromptGearUid && validStandardMoveDestinations(state, u).length > 0;
     const canAct = isHumanTurn && u.controller === 0 && !equipPromptGearUid && acts.some((a) => a.type === 'ACTIVATE_UNIT' && a.unitUid === u.uid);
+    const canEmpower = isHumanTurn && u.controller === 0 && !equipPromptGearUid && acts.some((a) => a.type === 'EMPOWER_UNIT' && a.unitUid === u.uid);
     const canEquipTarget = Boolean(
       equipPromptGearUid &&
       u.controller === 0 &&
@@ -812,6 +813,18 @@ export function BattleArena({
             }}
           >
             Ability
+          </button>
+        )}
+        {canEmpower && !canAct && !onBoardChoice && !equipPromptGearUid && (
+          <button
+            type="button"
+            className="rf-unit-act-btn rf-gear-equip-btn"
+            onClick={(e) => {
+              e.stopPropagation();
+              safeDispatch({ type: 'EMPOWER_UNIT', unitUid: u.uid });
+            }}
+          >
+            Empower
           </button>
         )}
       </div>

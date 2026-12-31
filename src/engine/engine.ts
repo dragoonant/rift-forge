@@ -18,6 +18,7 @@ import {
   locLabel,
   logEvent,
   moveUnits,
+  notifyEmpower,
   readyUnit,
   recallUnit,
   resolveChainEffect,
@@ -276,6 +277,16 @@ function beginTurn(state: GameState, seat: Seat): void {
     p.dravenAudaciousScoredTurn = false;
     p.lucianConquerReadiedTurn = false;
     p.azirSwappedThisTurn = false;
+    p.spellsLockedThisTurn = false;
+    p.spent4OnSpellThisTurn = false;
+    p.nextUnitDiscountEnergy = 0;
+    p.nextUnitDiscountPower = 0;
+    p.nextUnitDiesEot = false;
+    p.nextUnitAnyBfAndBuff = false;
+    p.nextUnitHasAccelerate = false;
+    p.evelynnHiddenDrawUsed = false;
+    p.oriannaDiscountUsed = false;
+    p.blackRoseUsed = false;
   }
   state.imperialDecreeActive = false;
   for (const bf of state.battlefields) {
@@ -382,6 +393,7 @@ function endTurn(state: GameState): void {
     u.saveFromDeathThisTurn = false;
     u.preventNextDamageThisTurn = false;
     u.recallOnConquerThisTurn = false;
+    u.grantAssaultEqualShieldTurn = false;
     if (u.returnToOwnerEndTurn !== null && u.returnToOwnerEndTurn !== undefined) {
       u.controller = u.returnToOwnerEndTurn;
       u.returnToOwnerEndTurn = null;
@@ -579,6 +591,8 @@ function canPlayCardNow(state: GameState, seat: Seat, cardId: string, fromHidden
   const opp = opponentOf(seat);
   if (state.players[opp].opponentsLockedThisTurn) return false;
 
+  if (def.cardType === 'Spell' && state.players[seat].spellsLockedThisTurn) return false;
+
   const isClosed = state.chain.length > 0;
   const isShowdown = state.showdown !== null;
 
@@ -591,12 +605,16 @@ function canPlayCardNow(state: GameState, seat: Seat, cardId: string, fromHidden
     def.isEquipment && state.units.some((u) => u.controller === seat && u.cardId === 'sfd-054-221')
   );
   const isQuickDraw = def.keywords.includes('Quick-Draw') || hasJaxQuickDraw;
+  const isAmbush = def.keywords.includes('Ambush') && validUnitDeployLocations(state, seat, cardId).length > 0;
+  const isJarvanDeployAction = Boolean(
+    def.isDeploy && state.units.some((u) => u.controller === seat && u.cardId === 'rad-091-167')
+  );
 
   if (isClosed) {
-    return def.keywords.includes('Reaction') || isQuickDraw;
+    return def.keywords.includes('Reaction') || isQuickDraw || isAmbush;
   }
   if (isShowdown) {
-    return def.keywords.includes('Action') || def.keywords.includes('Reaction') || isQuickDraw;
+    return def.keywords.includes('Action') || def.keywords.includes('Reaction') || isQuickDraw || isAmbush || isJarvanDeployAction;
   }
   // Neutral Open: Turn Player only
   return seat === state.turnPlayer && state.phase === 'MAIN';
@@ -677,6 +695,28 @@ function canSpellHaveTargets(state: GameState, seat: Seat, cardId: string, fromH
     case 'ogs-012-024': // Blast of Power
       return targetableBf.length > 0;
     case 'ogs-008-024': // Gentlemen's Duel
+      return allUnits.some((u) => u.controller === seat) && targetableAll.some((u) => u.controller === opp);
+    // Sets 3-5 Counterspells & Targeted Spells
+    case 'unl-190-219': // Lilting Lullaby
+      return state.chain.some((ci) => ci.kind === 'spell' && !ci.countered);
+    case 'ven-152-166': // Rebuttal
+      return state.chain.some((ci) => ci.kind === 'spell' && !ci.countered && (CARDS[ci.sourceCardId]?.energy ?? 99) <= 4);
+    case 'unl-186-219': // Death from Below
+    case 'unl-204-219': // Keeper's Verdict
+    case 'ven-146-166': // Siphoning Strike
+      return targetableBf.some((u) => u.controller === opp);
+    case 'unl-192-219': // Alpha Strike
+      return allUnits.some((u) => u.controller === seat) && targetableBf.some((u) => u.controller === opp);
+    case 'unl-184-219': // Thrill of the Hunt
+    case 'ven-142-166': // Dominus
+    case 'rad-140-167': // Chronobreak
+    case 'rad-148-167': // Ntofo Strikes
+      return allUnits.some((u) => u.controller === seat);
+    case 'ven-154-166': { // Public Execution
+      const maxM = allUnits.filter((u) => u.controller === seat).reduce((m, u) => Math.max(m, queryUnitMight(state, u)), 0);
+      return targetableAll.some((u) => u.controller === opp && queryUnitMight(state, u) < maxM);
+    }
+    case 'rad-144-167': // Realm of Death
       return allUnits.some((u) => u.controller === seat) && targetableAll.some((u) => u.controller === opp);
     case 'ogs-011-024': // Flash
       return state.units.some((u) => u.controller === seat && isBattlefieldLoc(u.location) && state.battlefields[locToBfIndex(u.location)!].cardId !== 'ogn-295-298');
@@ -813,10 +853,34 @@ export function legalActions(state: GameState): Action[] {
           }
         }
       }
+      // Poppy, Defender of the Meek (`unl-178-219`): spend 3 XP -> -3E
+      if (card.cardId === 'unl-178-219' && (player.xp || 0) >= 3) {
+        const exCost = queryCardCost(state, seat, card.cardId, { extraCost: true });
+        if (solvePayment(state, seat, exCost.energy, exCost.power, exCost.powerDomain)) {
+          for (const loc of locs) {
+            actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc, extraCost: true });
+          }
+        }
+      }
+      // Firelights' Hideout (`rad-162-167`): next unit has Accelerate
+      if (player.nextUnitHasAccelerate && !def.keywords.includes('Accelerate')) {
+        const accE = baseCost.energy + 1;
+        const accP = baseCost.power + 1;
+        if (solvePayment(state, seat, accE, accP, baseCost.powerDomain)) {
+          for (const loc of locs) {
+            actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc, accelerate: true });
+          }
+        }
+      }
     } else if (def.cardType === 'Gear') {
       const baseCost = queryCardCost(state, seat, card.cardId);
       if (solvePayment(state, seat, baseCost.energy, baseCost.power, baseCost.powerDomain, { isGear: true, powerDomainsAllowed: baseCost.powerDomains })) {
-        actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid });
+        if (def.isDeploy) {
+          actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: 'bf-0' });
+          actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: 'bf-1' });
+        } else {
+          actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid });
+        }
       }
     } else if (def.cardType === 'Spell') {
       if (!canSpellHaveTargets(state, seat, card.cardId)) continue;
@@ -871,6 +935,20 @@ export function legalActions(state: GameState): Action[] {
     }
   }
 
+  // 3b. Play Flow Spells directly from Trash (Vendetta Set 4!)
+  if (isNeutralOpen && !player.spellsLockedThisTurn) {
+    for (const tc of player.trash) {
+      const tDef = CARDS[tc.cardId];
+      if (!tDef || tDef.cardType !== 'Spell' || !tDef.keywords.includes('Flow')) continue;
+      if (!canSpellHaveTargets(state, seat, tc.cardId)) continue;
+      const fE = tDef.flowCostEnergy ?? 0;
+      const fP = tDef.flowCostPower ?? 1;
+      if (solvePayment(state, seat, fE, fP, 'Any', { isSpell: true })) {
+        actions.push({ type: 'PLAY_CARD', sourceZone: 'trash', cardUid: tc.uid });
+      }
+    }
+  }
+
   // 4. Activated Legend Ability
   const legDef = CARDS[player.legendCardId];
   if (legDef.hasActivated && !player.legendExhausted) {
@@ -901,8 +979,55 @@ export function legalActions(state: GameState): Action[] {
       if (player.legendCardId === 'sfd-199-221') {
         validEffect = (player.enemyTargetsChosenThisTurn || 0) >= 2;
       }
+      // Sets 3-5 Legend Activation Guards
+      if (player.legendCardId === 'unl-185-219') validEffect = state.units.some((u) => u.controller === seat && isBattlefieldLoc(u.location));
+      if (player.legendCardId === 'unl-189-219') {
+        const tempCnt = state.units.filter((u) => u.controller === seat && CARDS[u.cardId].keywords.includes('Temporary')).length;
+        const lCost = Math.max(0, 4 - tempCnt);
+        validEffect = solvePayment(state, seat, lCost, 0, 'Any') !== null;
+      }
+      if (player.legendCardId === 'unl-201-219') validEffect = (player.xp || 0) >= 1 && state.units.some((u) => u.controller === seat);
+      if (player.legendCardId === 'unl-203-219') validEffect = (player.xp || 0) >= 3;
+      if (player.legendCardId === 'ven-139-166') validEffect = Boolean(state.showdown && seat === state.turnPlayer && unitsAt(state, bfLoc(state.showdown.battlefieldIndex), seat).length > 0);
+      if (player.legendCardId === 'ven-143-166') validEffect = Boolean(player.legendEmpowered && player.hand.length > 0);
+      if (player.legendCardId === 'ven-147-166') validEffect = state.units.some((u) => u.controller === seat);
+      if (player.legendCardId === 'ven-149-166') validEffect = player.gear.some((g) => g.exhausted);
+      if (player.legendCardId === 'ven-151-166') validEffect = Boolean(player.legendEmpowered && state.units.some((u) => u.controller === opponentOf(seat) && isBattlefieldLoc(u.location)));
+      if (player.legendCardId === 'ven-153-166') validEffect = Boolean(player.legendEmpowered && state.units.some((u) => u.controller === seat && u.exhausted));
+      if (player.legendCardId === 'ven-155-166') validEffect = Boolean(player.legendEmpowered && state.units.some((u) => u.controller === seat));
+      if (player.legendCardId === 'rad-139-167') validEffect = Boolean(player.legendEmpowered);
+      if (player.legendCardId === 'rad-147-167') validEffect = state.units.some((u) => u.controller === seat);
       if (canAfford && validEffect) {
         actions.push({ type: 'ACTIVATE_LEGEND' });
+      }
+    }
+  }
+
+  // 4b. Empower Legend / Empower Units (Vendetta & Radiance!)
+  if (isNeutralOpen) {
+    if (legDef.keywords.includes('Empower') && !player.legendEmpowered && !player.legendExhausted) {
+      const eE = legDef.empowerCostEnergy ?? 1;
+      const eP = legDef.empowerCostPower ?? 0;
+      if (solvePayment(state, seat, eE, eP, 'Any')) {
+        actions.push({ type: 'EMPOWER_LEGEND' });
+      }
+    }
+    for (const u of state.units) {
+      if (u.controller !== seat || u.empowered) continue;
+      const uDef = CARDS[u.cardId];
+      if (!uDef.keywords.includes('Empower')) continue;
+      if (u.cardId === 'ven-110a-166') {
+        if (player.hand.some((c) => CARDS[c.cardId]?.cardType === 'Spell')) {
+          actions.push({ type: 'EMPOWER_UNIT', unitUid: u.uid });
+        }
+      } else {
+        const bfIdx = locToBfIndex(u.location);
+        const risenDisc = bfIdx !== null && state.battlefields[bfIdx].cardId === 'ven-163-166' ? 1 : 0;
+        const eE = Math.max(0, (uDef.empowerCostEnergy ?? 0) - risenDisc);
+        const eP = uDef.empowerCostPower ?? 0;
+        if (solvePayment(state, seat, eE, eP, uDef.domains[0] ?? 'Any')) {
+          actions.push({ type: 'EMPOWER_UNIT', unitUid: u.uid });
+        }
       }
     }
   }
@@ -960,6 +1085,14 @@ export function legalActions(state: GameState): Action[] {
       } else if (u.cardId === 'sfd-082-221' && isBattlefieldLoc(u.location) && solvePayment(state, seat, 0, 1, 'Mind')) {
         actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
       } else if (u.cardId === 'sfd-088-221' && isBattlefieldLoc(u.location) && solvePayment(state, seat, 1, 1, 'Mind')) {
+        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+      } else if (u.cardId === 'unl-030-219' && solvePayment(state, seat, 2, 1, 'Fury')) {
+        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+      } else if (u.cardId === 'ven-092a-166' && solvePayment(state, seat, 1, 0, 'Any')) {
+        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+      } else if (u.cardId === 'rad-112-167' && !u.exhausted && solvePayment(state, seat, 1, 0, 'Any')) {
+        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+      } else if (u.cardId === 'rad-114-167' && !(u.usedModesThisTurn || []).includes('riven_ready') && state.units.some((x) => x.controller === seat && x.uid !== u.uid && !x.exhausted) && state.units.some((x) => x.controller === seat && x.exhausted)) {
         actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
       }
     }
@@ -1197,6 +1330,7 @@ export function apply(prev: GameState, action: Action): GameState {
   if (action.type === 'PLAY_CARD') {
     let card: CardInstance | null = null;
     let fromHiddenBf: 0 | 1 | undefined = undefined;
+    let fromTrashFlow = false;
 
     if (action.sourceZone === 'hand') {
       const idx = player.hand.findIndex((c) => c.uid === action.cardUid);
@@ -1212,16 +1346,24 @@ export function apply(prev: GameState, action: Action): GameState {
         card = { uid: h.uid, cardId: h.cardId, owner: h.owner, controller: h.controller };
         fromHiddenBf = bf.index;
       }
+    } else if (action.sourceZone === 'trash') {
+      const idx = player.trash.findIndex((c) => c.uid === action.cardUid);
+      if (idx >= 0) {
+        card = player.trash.splice(idx, 1)[0];
+        fromTrashFlow = true;
+      }
     }
     if (!card) return state;
 
     const def = CARDS[card.cardId];
-    const cost = queryCardCost(state, seat, card.cardId, {
-      fromHidden: fromHiddenBf !== undefined,
-      accelerate: action.accelerate,
-      extraCost: action.extraCost,
-      repeat: action.repeat,
-    });
+    const cost = fromTrashFlow
+      ? { energy: def.flowCostEnergy ?? 0, power: def.flowCostPower ?? 1, powerDomain: 'Any' as const, powerDomains: undefined }
+      : queryCardCost(state, seat, card.cardId, {
+          fromHidden: fromHiddenBf !== undefined,
+          accelerate: action.accelerate,
+          extraCost: action.extraCost,
+          repeat: action.repeat,
+        });
 
     // Optional spend-buff free cast for Wallop / Call to Glory
     if (action.extraCost && (card.cardId === 'ogn-146-298' || card.cardId === 'ogn-207-298')) {
@@ -1229,9 +1371,35 @@ export function apply(prev: GameState, action: Action): GameState {
       if (!donor) return state;
       donor.buffs -= 1;
     } else {
+      if (action.extraCost && card.cardId === 'unl-178-219' && (player.xp || 0) >= 3) {
+        player.xp = (player.xp || 0) - 3;
+      }
       const plan = solvePayment(state, seat, cost.energy, cost.power, cost.powerDomain, { isSpell: def.cardType === 'Spell', isGear: def.cardType === 'Gear', powerDomainsAllowed: cost.powerDomains });
       if (!plan) return state;
       executePayment(state, seat, plan, cost.powerDomain, cost.powerDomains);
+    }
+    if (def.cardType === 'Unit') {
+      player.nextUnitDiscountEnergy = 0;
+      player.nextUnitDiscountPower = 0;
+      if (action.accelerate && player.nextUnitHasAccelerate) player.nextUnitHasAccelerate = false;
+    }
+    if (def.cardType === 'Gear' && !player.oriannaDiscountUsed && state.units.some((u) => u.controller === seat && u.cardId === 'rad-068a-167' && isBattlefieldLoc(u.location))) {
+      player.oriannaDiscountUsed = true;
+    }
+    if (action.sourceZone !== 'hand' && player.legendCardId === 'ven-155-166') {
+      player.legendEmpowered = true;
+    }
+    if (fromHiddenBf !== undefined) {
+      if (player.legendCardId === 'rad-153-167' && !player.evelynnHiddenDrawUsed) {
+        player.evelynnHiddenDrawUsed = true;
+        drawCards(state, seat, 1, 'rad-153-167');
+      }
+      for (const u of state.units) {
+        if (u.controller === seat && u.cardId === 'rad-090a-167') {
+          readyUnit(state, u, u.cardId);
+          u.tempMightTurn += 1;
+        }
+      }
     }
 
     // Cruel Patron (`ogn-208-298`): kill a friendly unit as additional cost
@@ -1298,6 +1466,30 @@ export function apply(prev: GameState, action: Action): GameState {
           }
         }
       }
+      for (const u of state.units) {
+        if (u.controller === seat && u.cardId === 'unl-149a-219') u.tempMightTurn += 2;
+      }
+      for (const bf of state.battlefields) {
+        if (bf.cardId === 'unl-205-219') {
+          const allyHere = unitsAt(state, bfLoc(bf.index), seat)[0];
+          if (allyHere) allyHere.tempMightTurn += 1;
+        }
+      }
+      if (cost.energy >= 4) {
+        player.spent4OnSpellThisTurn = true;
+        if (player.legendCardId === 'unl-181-219') {
+          player.jhinBanishedSpells = [...(player.jhinBanishedSpells || []), card];
+          if (player.jhinBanishedSpells.length >= 4) {
+            player.trash.push(...player.jhinBanishedSpells.splice(0, 4));
+            for (let k = 0; k < 4; k++) {
+              const r = player.runeDeck.shift();
+              if (r) { r.exhausted = false; player.runes.push(r); }
+            }
+            drawCards(state, seat, 1, 'unl-181-219');
+            logEvent(state, seat, 'TRIGGER_FIRE', 'Virtuoso reached 4 banished spells — channeled 4 Runes & drew 1!', { sourceCardId: 'unl-181-219' });
+          }
+        }
+      }
     }
 
     const playEventType = fromHiddenBf !== undefined ? 'HIDDEN_REVEAL' : 'CARD_PLAY';
@@ -1347,6 +1539,7 @@ export function apply(prev: GameState, action: Action): GameState {
         owner: seat,
         controller: seat,
         exhausted: false,
+        location: def.isDeploy ? (action.location ?? 'bf-0') : undefined,
         playedFromHidden: fromHiddenBf !== undefined,
         playedThisTurn: true,
       };
@@ -1381,9 +1574,13 @@ export function apply(prev: GameState, action: Action): GameState {
       effectId: def.effectId,
       targetUids: [],
       fromHiddenBattlefield: fromHiddenBf,
+      extraPaid: fromTrashFlow,
       wasLegionActive,
-      snapshotCard: card,
+      snapshotCard: fromTrashFlow ? undefined : card,
     };
+    if (fromTrashFlow) {
+      player.banishment.push(card);
+    }
     state.chain.push(ci);
     if (action.repeat && def.keywords.includes('Repeat')) {
       state.chain.push({ ...ci, uid: allocUid(state, 'ci'), label: `${def.fullName} (Repeat)` });
@@ -1397,6 +1594,55 @@ export function apply(prev: GameState, action: Action): GameState {
     } else {
       resolveTopOfChain(state);
     }
+    runCleanupAndDrain(state);
+    return state;
+  }
+
+  // --- EMPOWER LEGEND / UNIT ---
+  if (action.type === 'EMPOWER_LEGEND') {
+    const legDef = CARDS[player.legendCardId];
+    if (!legDef?.keywords.includes('Empower') || player.legendEmpowered) return state;
+    const plan = solvePayment(state, seat, legDef.empowerCostEnergy ?? 1, legDef.empowerCostPower ?? 0, 'Any');
+    if (!plan) return state;
+    executePayment(state, seat, plan, 'Any');
+    if (player.legendCardId === 'rad-139-167') player.legendExhausted = true;
+    player.legendEmpowered = true;
+    logEvent(state, seat, 'ABILITY_ACTIVATE', `${legDef.fullName} became Empowered!`, { sourceCardId: player.legendCardId });
+    notifyEmpower(state, seat, player.legendCardId);
+    runCleanupAndDrain(state);
+    return state;
+  }
+  if (action.type === 'EMPOWER_UNIT') {
+    const unit = state.units.find((u) => u.uid === action.unitUid && u.controller === seat && !u.empowered);
+    if (!unit) return state;
+    const uDef = CARDS[unit.cardId];
+    if (!uDef?.keywords.includes('Empower')) return state;
+    if (unit.cardId === 'ven-110a-166') {
+      const spIdx = player.hand.findIndex((c) => CARDS[c.cardId]?.cardType === 'Spell');
+      if (spIdx < 0) return state;
+      const [disc] = player.hand.splice(spIdx, 1);
+      player.trash.push(disc);
+      unit.empowered = true;
+      const prey = state.units.find((u) => u.controller === opponentOf(seat) && isBattlefieldLoc(u.location) && queryUnitMight(state, u) <= 3);
+      if (prey) {
+        const idx = state.units.findIndex((x) => x.uid === prey.uid);
+        if (idx >= 0) {
+          state.units.splice(idx, 1);
+          if (!prey.isToken) state.players[prey.owner].banishment.push({ uid: allocUid(state, 'c'), cardId: prey.cardId, owner: prey.owner, controller: prey.owner });
+        }
+      }
+    } else {
+      const bfIdx = locToBfIndex(unit.location);
+      const risenDisc = bfIdx !== null && state.battlefields[bfIdx].cardId === 'ven-163-166' ? 1 : 0;
+      const eE = Math.max(0, (uDef.empowerCostEnergy ?? 0) - risenDisc);
+      const eP = uDef.empowerCostPower ?? 0;
+      const plan = solvePayment(state, seat, eE, eP, uDef.domains[0] ?? 'Any');
+      if (!plan) return state;
+      executePayment(state, seat, plan, uDef.domains[0] ?? 'Any');
+      unit.empowered = true;
+    }
+    logEvent(state, seat, 'ABILITY_ACTIVATE', `${uDef.fullName} became Empowered!`, { sourceCardId: unit.cardId, targetUid: unit.uid });
+    notifyEmpower(state, seat, unit.cardId);
     runCleanupAndDrain(state);
     return state;
   }

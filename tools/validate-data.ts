@@ -6,6 +6,7 @@
 import { BASE_CARDS, CARDS } from '../src/data/cards.ts';
 import { DECKS } from '../src/data/decks.ts';
 import { DEFECTS } from '../src/data/defects.ts';
+import { KEYWORD_GLOSSARY } from '../src/client/keywordGlossary.ts';
 
 const errors: string[] = [];
 
@@ -15,11 +16,23 @@ if (defectIds.length > 0) {
   errors.push(`DEFECTS register is non-empty (${defectIds.length}): ${defectIds.join(', ')}`);
 }
 
-// 2. Validate every card definition
+// 2. Validate every card definition + KB Rule 49 (every keyword MUST be documented in KEYWORD_GLOSSARY!)
+const missingGlossary = new Set<string>();
 for (const [id, c] of Object.entries(BASE_CARDS)) {
   if (c.id !== id) errors.push(`Card key mismatch: ${id} !== ${c.id}`);
   if (!c.fullName) errors.push(`${id}: missing fullName`);
   if (c.cardType === 'Unit' && c.might <= 0) errors.push(`${id}: Unit has non-positive might ${c.might}`);
+  for (const kw of c.keywords) {
+    if (!KEYWORD_GLOSSARY[kw]) missingGlossary.add(kw);
+  }
+}
+for (const kw of missingGlossary) {
+  errors.push(`KB Rule 49 violation: keyword "${kw}" is used on a card but missing from src/client/keywordGlossary.ts`);
+}
+for (const coreTerm of ['Domain Power', 'Energy', 'Equip', 'Equipment', 'Quick-Draw', 'Gold']) {
+  if (!KEYWORD_GLOSSARY[coreTerm]) {
+    errors.push(`KB Rule 49 violation: core term "${coreTerm}" missing from src/client/keywordGlossary.ts`);
+  }
 }
 
 // 3. Validate all 12 decks against Riftbound Core Rules 103

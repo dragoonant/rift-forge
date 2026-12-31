@@ -1477,6 +1477,1540 @@ export const DECKS: DeckPreset[] = [
       "sfd-171-221",
       "sfd-202-221"
     ]
+  },
+  {
+    "id": "jhin-virtuoso-encore",
+    "name": "Jhin Virtuoso Encore",
+    "tagline": "Chain 4-Energy burn spells to trigger Virtuoso’s four-shot crescendo and unleash Curtain Call",
+    "archetype": "Big-Spell Tempo",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Open — Kyoto",
+      "placement": "Top 4 — Best Jhin",
+      "tier": "bronze",
+      "location": "Kyoto, Japan • May 2026",
+      "pilot": "FourAct"
+    },
+    "legendId": "unl-181-219",
+    "chosenChampionId": "unl-022a-219",
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "cards": {
+      "unl-022a-219": 2,
+      "unl-089-219": 3,
+      "unl-182-219": 3,
+      "ogn-024-298": 3,
+      "ogn-085-298": 3,
+      "ogn-014-298": 2,
+      "ogn-029-298": 2,
+      "ogn-114-298": 2,
+      "ogn-009-298": 3,
+      "ogn-095-298": 3,
+      "ogn-093-298": 2,
+      "ogn-104-298": 2,
+      "ogn-103-298": 3,
+      "ogn-084-298": 3,
+      "ogn-096-298": 3
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-089a-298": 6
+    },
+    "battlefields": [
+      "unl-211-219",
+      "unl-205-219",
+      "ogn-289-298"
+    ],
+    "showcaseIds": [
+      "unl-181-219",
+      "unl-022a-219",
+      "unl-089-219",
+      "unl-182-219"
+    ]
+  },
+  {
+    "id": "rengar-pridestalker-hunt",
+    "name": "Rengar Pridestalker Hunt",
+    "tagline": "Ambush contested Battlefields at Reaction speed and overwhelm defenders with Primal burst",
+    "archetype": "Ambush Aggro",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Toronto",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "Toronto, Canada • May 2026",
+      "pilot": "ApexFang"
+    },
+    "legendId": "unl-183-219",
+    "chosenChampionId": "unl-024a-219",
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "cards": {
+      "unl-024a-219": 2,
+      "unl-120a-219": 3,
+      "unl-184-219": 3,
+      "ogn-001-298": 3,
+      "ogn-131-298": 3,
+      "ogn-136-298": 3,
+      "sfd-097-221": 3,
+      "sfd-003-221": 3,
+      "ogn-128-298": 3,
+      "ogn-129-298": 2,
+      "ogn-154-298": 2,
+      "ogn-004-298": 3,
+      "ogn-009-298": 3,
+      "sfd-022-221": 3
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-126-298": 6
+    },
+    "battlefields": [
+      "unl-217-219",
+      "unl-210-219",
+      "ogn-294-298"
+    ],
+    "showcaseIds": [
+      "unl-183-219",
+      "unl-024a-219",
+      "unl-120a-219",
+      "unl-184-219"
+    ]
+  },
+  {
+    "id": "pyke-bloodharbor-ripper",
+    "name": "Pyke Bloodharbor Ripper",
+    "tagline": "Bounce your ambushers for Gold, hide traps in Bilgewater fog, and chain Death from Below",
+    "archetype": "Gold Tempo",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Berlin",
+      "placement": "2nd Place — Finalist",
+      "tier": "silver",
+      "location": "Berlin, Germany • May 2026",
+      "pilot": "HarborList"
+    },
+    "legendId": "unl-185-219",
+    "chosenChampionId": "unl-028a-219",
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "cards": {
+      "unl-028a-219": 2,
+      "unl-145-219": 3,
+      "unl-186-219": 3,
+      "sfd-130-221": 3,
+      "ogn-168-298": 3,
+      "ogn-169-298": 3,
+      "ogn-172-298": 2,
+      "ogn-174-298": 3,
+      "ogn-173-298": 3,
+      "ogn-009-298": 3,
+      "ogn-005-298": 3,
+      "ogn-004-298": 3,
+      "sfd-022-221": 3,
+      "sfd-133-221": 2
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "unl-214-219",
+      "sfd-220-221",
+      "ogn-298-298"
+    ],
+    "showcaseIds": [
+      "unl-185-219",
+      "unl-028a-219",
+      "unl-145-219",
+      "unl-186-219"
+    ]
+  },
+  {
+    "id": "vi-enforcer-gauntlets",
+    "name": "Vi Enforcer Gauntlets",
+    "tagline": "Suit up with Hextech Gauntlets, smash through for excess damage, and ready for double conquests",
+    "archetype": "Equipment Bruiser",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Showdown $25K — Chicago",
+      "placement": "Top 4 — Best Vi",
+      "tier": "bronze",
+      "location": "Chicago, IL • Jun 2026",
+      "pilot": "HexKnuckle"
+    },
+    "legendId": "unl-187-219",
+    "chosenChampionId": "unl-030-219",
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "cards": {
+      "unl-030-219": 2,
+      "unl-176a-219": 3,
+      "unl-188-219": 3,
+      "unl-154-219": 3,
+      "ogn-218-298": 3,
+      "ogn-217-298": 3,
+      "ogn-016-298": 3,
+      "ogn-206-298": 3,
+      "ogn-207-298": 3,
+      "ogn-213-298": 3,
+      "ogn-209-298": 3,
+      "sfd-022-221": 3,
+      "ogn-009-298": 2,
+      "ogn-004-298": 2
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "unl-217-219",
+      "sfd-217-221",
+      "ogn-294-298"
+    ],
+    "showcaseIds": [
+      "unl-187-219",
+      "unl-030-219",
+      "unl-176a-219",
+      "unl-188-219"
+    ]
+  },
+  {
+    "id": "lillia-bashful-sprites",
+    "name": "Lillia Bashful Sprites",
+    "tagline": "Flood the board with ready Tank Sprites while locking out enemy counterplay with Lilting Lullaby",
+    "archetype": "Sprite Tempo",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Open — Seoul",
+      "placement": "Top 8 — Best Lillia",
+      "tier": "best-of",
+      "location": "Seoul, Korea • May 2026",
+      "pilot": "DreamPollen"
+    },
+    "legendId": "unl-189-219",
+    "chosenChampionId": "unl-082a-219",
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "cards": {
+      "unl-082a-219": 2,
+      "unl-058a-219": 3,
+      "unl-190-219": 3,
+      "ogn-045-298": 3,
+      "ogn-058-298": 3,
+      "ogn-046-298": 3,
+      "ogn-095-298": 3,
+      "ogn-093-298": 3,
+      "ogn-104-298": 3,
+      "ogn-087-298": 3,
+      "ogn-103-298": 3,
+      "ogn-096-298": 3,
+      "ogn-084-298": 2,
+      "ogn-063-298": 2
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-089a-298": 6
+    },
+    "battlefields": [
+      "unl-208-219",
+      "unl-216-219",
+      "ogn-280-298"
+    ],
+    "showcaseIds": [
+      "unl-189-219",
+      "unl-082a-219",
+      "unl-058a-219",
+      "unl-190-219"
+    ]
+  },
+  {
+    "id": "masteryi-wuju-xp",
+    "name": "Master Yi Wuju Mastery",
+    "tagline": "Farm Hunt XP to reach Level 6 & 11, giving your whole army haste and a 12-Might Unstoppable finisher",
+    "archetype": "XP Level Ramp",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Seattle",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "Seattle, WA • Jun 2026",
+      "pilot": "WujuXP"
+    },
+    "legendId": "unl-191-219",
+    "chosenChampionId": "unl-113-219",
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "cards": {
+      "unl-113-219": 2,
+      "unl-059-219": 3,
+      "unl-192-219": 3,
+      "unl-047-219": 3,
+      "ogn-058-298": 3,
+      "ogn-046-298": 3,
+      "ogn-045-298": 3,
+      "ogn-134-298": 3,
+      "ogn-138-298": 2,
+      "ogn-128-298": 3,
+      "ogn-129-298": 3,
+      "ogn-154-298": 2,
+      "ogn-136-298": 3,
+      "sfd-108-221": 3
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-126-298": 6
+    },
+    "battlefields": [
+      "unl-213-219",
+      "ogn-288-298",
+      "ogn-283-298"
+    ],
+    "showcaseIds": [
+      "unl-191-219",
+      "unl-113-219",
+      "unl-059-219",
+      "unl-192-219"
+    ]
+  },
+  {
+    "id": "vex-gloomist-hold",
+    "name": "Vex Gloomist Lockdown",
+    "tagline": "Stun incoming attackers, teleport Vex into combat, and draw cards every turn you Hold",
+    "archetype": "Stun Hold Control",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — London",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "London, UK • Jun 2026",
+      "pilot": "GloomLock"
+    },
+    "legendId": "unl-193-219",
+    "chosenChampionId": "unl-055a-219",
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "cards": {
+      "unl-055a-219": 2,
+      "unl-150a-219": 3,
+      "unl-194-219": 3,
+      "ogn-050-298": 3,
+      "ogn-051-298": 3,
+      "ogn-057-298": 3,
+      "ogn-045-298": 3,
+      "ogn-058-298": 3,
+      "ogn-168-298": 3,
+      "ogn-169-298": 3,
+      "ogn-172-298": 2,
+      "ogn-174-298": 3,
+      "ogn-055-298": 3,
+      "ogn-063-298": 2
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "ogn-279-298",
+      "ogn-280-298",
+      "unl-210-219"
+    ],
+    "showcaseIds": [
+      "unl-193-219",
+      "unl-055a-219",
+      "unl-150a-219",
+      "unl-194-219"
+    ]
+  },
+  {
+    "id": "ivern-green-father",
+    "name": "Ivern Brush Menagerie",
+    "tagline": "Transform Battlefields into enchanted Brush and assemble Bird, Cat, Dog & Poro allies for Daisy!",
+    "archetype": "Brush Menagerie",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Open — Sydney",
+      "placement": "Top 8 — Best Ivern",
+      "tier": "best-of",
+      "location": "Sydney, Australia • Jun 2026",
+      "pilot": "DaisyGrove"
+    },
+    "legendId": "unl-195-219",
+    "chosenChampionId": "unl-051a-219",
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "cards": {
+      "unl-051a-219": 2,
+      "unl-177-219": 3,
+      "unl-196-219": 3,
+      "unl-033-219": 3,
+      "unl-047-219": 3,
+      "unl-154-219": 3,
+      "unl-167-219": 3,
+      "ogn-216-298": 3,
+      "ogn-210-298": 3,
+      "ogn-058-298": 3,
+      "ogn-045-298": 3,
+      "ogn-206-298": 3,
+      "ogn-207-298": 2,
+      "ogn-213-298": 2
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "ogn-280-298",
+      "ogn-275-298",
+      "sfd-208-221"
+    ],
+    "showcaseIds": [
+      "unl-195-219",
+      "unl-051a-219",
+      "unl-177-219",
+      "unl-196-219"
+    ]
+  },
+  {
+    "id": "diana-lunar-showdown",
+    "name": "Diana Lunar Showdown",
+    "tagline": "Spend free Showdown Energy to Ambush mid-combat, pull foes with Moonfall, and chain spell buffs",
+    "archetype": "Showdown Tempo",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Paris",
+      "placement": "2nd Place — Finalist",
+      "tier": "silver",
+      "location": "Paris, France • Jun 2026",
+      "pilot": "CrescentEdge"
+    },
+    "legendId": "unl-197-219",
+    "chosenChampionId": "unl-079-219",
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "cards": {
+      "unl-079-219": 2,
+      "unl-149a-219": 3,
+      "unl-198-219": 3,
+      "ogn-095-298": 3,
+      "ogn-093-298": 3,
+      "ogn-104-298": 3,
+      "ogn-085-298": 2,
+      "ogn-169-298": 3,
+      "ogn-168-298": 3,
+      "ogn-174-298": 3,
+      "ogn-173-298": 2,
+      "ogn-103-298": 3,
+      "ogn-084-298": 3,
+      "ogn-096-298": 3
+    },
+    "runes": {
+      "ogn-089a-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "unl-205-219",
+      "unl-216-219",
+      "sfd-215-221"
+    ],
+    "showcaseIds": [
+      "unl-197-219",
+      "unl-079-219",
+      "unl-149a-219",
+      "unl-198-219"
+    ]
+  },
+  {
+    "id": "leblanc-deceiver-clones",
+    "name": "LeBlanc Deceiver Clones",
+    "tagline": "Clone your strongest threats with Mirror Image and negate Temporary expiry with LeBlanc Backline",
+    "archetype": "Clone Midrange",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Madrid",
+      "placement": "Top 4 — Best LeBlanc",
+      "tier": "bronze",
+      "location": "Madrid, Spain • Jun 2026",
+      "pilot": "BlackRoseMirage"
+    },
+    "legendId": "unl-199-219",
+    "chosenChampionId": "unl-172a-219",
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "cards": {
+      "unl-172a-219": 2,
+      "unl-090-219": 3,
+      "unl-200-219": 3,
+      "ogn-096-298": 3,
+      "ogn-211-298": 3,
+      "ogn-216-298": 3,
+      "ogn-239-298": 2,
+      "ogn-095-298": 3,
+      "ogn-093-298": 3,
+      "ogn-104-298": 2,
+      "ogn-085-298": 2,
+      "ogn-209-298": 3,
+      "ogn-213-298": 3,
+      "ogn-206-298": 2,
+      "ogn-207-298": 2
+    },
+    "runes": {
+      "ogn-089a-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "unl-208-219",
+      "sfd-215-221",
+      "ogn-291-298"
+    ],
+    "showcaseIds": [
+      "unl-199-219",
+      "unl-172a-219",
+      "unl-090-219",
+      "unl-200-219"
+    ]
+  },
+  {
+    "id": "khazix-voidreaver-evo",
+    "name": "Kha'Zix Voidreaver Ambush",
+    "tagline": "Isolate enemy defenders with Void Assault, Ambush for bonus XP, and evolve lethal strikes",
+    "archetype": "Isolation Ambush",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Austin",
+      "placement": "Top 8 — Best Kha’Zix",
+      "tier": "best-of",
+      "location": "Austin, TX • Jun 2026",
+      "pilot": "IsolatedEvo"
+    },
+    "legendId": "unl-201-219",
+    "chosenChampionId": "unl-143-219",
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "cards": {
+      "unl-143-219": 2,
+      "unl-119-219": 3,
+      "unl-202-219": 3,
+      "ogn-168-298": 3,
+      "ogn-169-298": 3,
+      "ogn-172-298": 2,
+      "ogn-173-298": 3,
+      "ogn-174-298": 3,
+      "ogn-128-298": 3,
+      "ogn-129-298": 3,
+      "ogn-154-298": 2,
+      "sfd-097-221": 3,
+      "ogn-136-298": 3,
+      "ogn-131-298": 3
+    },
+    "runes": {
+      "ogn-126-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "unl-210-219",
+      "unl-213-219",
+      "ogn-297-298"
+    ],
+    "showcaseIds": [
+      "unl-201-219",
+      "unl-143-219",
+      "unl-119-219",
+      "unl-202-219"
+    ]
+  },
+  {
+    "id": "poppy-keeper-fortress",
+    "name": "Poppy Keeper Fortress",
+    "tagline": "Hold Battlefields to stockpile XP, Ambush with Defender of the Meek, and tuck threats with Keeper’s Verdict",
+    "archetype": "XP Fortress",
+    "setCode": "unl",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Osaka",
+      "placement": "2nd Place — Finalist",
+      "tier": "silver",
+      "location": "Osaka, Japan • Jun 2026",
+      "pilot": "HammerHero"
+    },
+    "legendId": "unl-203-219",
+    "chosenChampionId": "unl-116-219",
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "cards": {
+      "unl-116-219": 2,
+      "unl-178-219": 3,
+      "unl-204-219": 3,
+      "ogn-136-298": 3,
+      "ogn-137-298": 3,
+      "ogn-218-298": 3,
+      "ogn-211-298": 3,
+      "ogn-206-298": 3,
+      "ogn-207-298": 3,
+      "ogn-128-298": 3,
+      "ogn-129-298": 2,
+      "ogn-154-298": 2,
+      "ogn-213-298": 3,
+      "ogn-209-298": 3
+    },
+    "runes": {
+      "ogn-126-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "unl-213-219",
+      "ogn-279-298",
+      "sfd-210-221"
+    ],
+    "showcaseIds": [
+      "unl-203-219",
+      "unl-116-219",
+      "unl-178-219",
+      "unl-204-219"
+    ]
+  },
+  {
+    "id": "akali-rogue-assassin",
+    "name": "Akali Rogue Assassin",
+    "tagline": "Empower dash lines, ping foes on every move, and flow Shuriken Flip straight from Trash",
+    "archetype": "Mobility Empower",
+    "setCode": "ven",
+    "tournament": {
+      "event": "Riftbound Showdown $25K — Sacramento",
+      "placement": "2nd Place — Finalist",
+      "tier": "silver",
+      "location": "Sacramento, CA • Aug 2026",
+      "pilot": "ShroudKama"
+    },
+    "legendId": "ven-139-166",
+    "chosenChampionId": "ven-021-166",
+    "domains": [
+      "Fury",
+      "Calm"
+    ],
+    "cards": {
+      "ven-021-166": 2,
+      "ven-038a-166": 3,
+      "ven-140-166": 3,
+      "ogn-058-298": 3,
+      "ogn-046-298": 3,
+      "ogn-045-298": 3,
+      "ogn-057-298": 2,
+      "ogn-004-298": 3,
+      "ogn-009-298": 3,
+      "ogn-005-298": 3,
+      "ogn-024-298": 2,
+      "sfd-003-221": 3,
+      "sfd-022-221": 3,
+      "ogn-055-298": 3
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-042-298": 6
+    },
+    "battlefields": [
+      "ven-163-166",
+      "ven-164-166",
+      "ogn-297-298"
+    ],
+    "showcaseIds": [
+      "ven-139-166",
+      "ven-021-166",
+      "ven-038a-166",
+      "ven-140-166"
+    ]
+  },
+  {
+    "id": "renekton-sand-butcher",
+    "name": "Renekton Sand Butcher",
+    "tagline": "Pump Renekton past 10 Might to Empower Deflect + Ganking, then double down with Dominus",
+    "archetype": "Fury Overwhelm",
+    "setCode": "ven",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Dallas",
+      "placement": "Top 4 — Best Renekton",
+      "tier": "bronze",
+      "location": "Dallas, TX • Aug 2026",
+      "pilot": "CrocDominus"
+    },
+    "legendId": "ven-141-166",
+    "chosenChampionId": "ven-092a-166",
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "cards": {
+      "ven-092a-166": 2,
+      "ven-019-166": 3,
+      "ven-142-166": 3,
+      "ogn-001-298": 3,
+      "ogn-131-298": 3,
+      "ogn-136-298": 3,
+      "ogn-137-298": 3,
+      "ogn-128-298": 3,
+      "ogn-129-298": 2,
+      "ogn-154-298": 3,
+      "sfd-097-221": 3,
+      "ogn-004-298": 3,
+      "ogn-009-298": 3,
+      "sfd-022-221": 2
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-126-298": 6
+    },
+    "battlefields": [
+      "ven-162-166",
+      "ven-163-166",
+      "ogn-294-298"
+    ],
+    "showcaseIds": [
+      "ven-141-166",
+      "ven-092a-166",
+      "ven-019-166",
+      "ven-142-166"
+    ]
+  },
+  {
+    "id": "zed-shadow-clones",
+    "name": "Zed Shadow Clones",
+    "tagline": "Burn your deck to fuel Shadow Clones, banish Trash units for Assault 4, and Flow Death Mark",
+    "archetype": "Shadow Clone Aggro",
+    "setCode": "ven",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Cologne",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "Cologne, Germany • Aug 2026",
+      "pilot": "UnseenMark"
+    },
+    "legendId": "ven-143-166",
+    "chosenChampionId": "ven-023-166",
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "cards": {
+      "ven-023-166": 2,
+      "ven-112-166": 3,
+      "ven-144-166": 3,
+      "ogn-003-298": 3,
+      "ogn-182-298": 3,
+      "ogn-008-298": 3,
+      "ogn-009-298": 3,
+      "ogn-004-298": 3,
+      "sfd-003-221": 3,
+      "ogn-168-298": 3,
+      "ogn-169-298": 3,
+      "ogn-174-298": 3,
+      "ogn-173-298": 2,
+      "sfd-022-221": 2
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "ven-165-166",
+      "ven-166-166",
+      "ogn-298-298"
+    ],
+    "showcaseIds": [
+      "ven-143-166",
+      "ven-023-166",
+      "ven-112-166",
+      "ven-144-166"
+    ]
+  },
+  {
+    "id": "nasus-ascended-sands",
+    "name": "Nasus Ascended Control",
+    "tagline": "Ramp to 7+ Runes for 7-damage Siphoning Strikes and Empower Nasus for bonus Conquest points",
+    "archetype": "Ramp Control",
+    "setCode": "ven",
+    "tournament": {
+      "event": "Riftbound Regional Open — Shanghai",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "Shanghai, China • Sep 2026",
+      "pilot": "CaneStacker"
+    },
+    "legendId": "ven-145-166",
+    "chosenChampionId": "ven-063-166",
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "cards": {
+      "ven-063-166": 2,
+      "ven-046-166": 3,
+      "ven-146-166": 3,
+      "ogn-045-298": 3,
+      "ogn-058-298": 3,
+      "ogn-050-298": 3,
+      "ogn-057-298": 2,
+      "ogn-095-298": 3,
+      "ogn-093-298": 3,
+      "ogn-104-298": 3,
+      "ogn-085-298": 3,
+      "ogn-114-298": 2,
+      "ogn-096-298": 3,
+      "ogn-084-298": 3
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-089a-298": 6
+    },
+    "battlefields": [
+      "ven-164-166",
+      "ven-163-166",
+      "ogn-288-298"
+    ],
+    "showcaseIds": [
+      "ven-145-166",
+      "ven-063-166",
+      "ven-046-166",
+      "ven-146-166"
+    ]
+  },
+  {
+    "id": "shen-kinkou-twilight",
+    "name": "Shen Kinkou Bastion",
+    "tagline": "Grant flash Tank on demand, hold Battlefields in balanced pairs, and score bonus points with Kinkou Leader",
+    "archetype": "Duo Tank Hold",
+    "setCode": "ven",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Tokyo",
+      "placement": "Top 4 — Best Shen",
+      "tier": "bronze",
+      "location": "Tokyo, Japan • Aug 2026",
+      "pilot": "TwilightEye"
+    },
+    "legendId": "ven-147-166",
+    "chosenChampionId": "ven-042-166",
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "cards": {
+      "ven-042-166": 2,
+      "ven-138a-166": 3,
+      "ven-148-166": 3,
+      "ogn-051-298": 3,
+      "ogn-055-298": 3,
+      "ogn-045-298": 3,
+      "ogn-058-298": 3,
+      "ogn-057-298": 3,
+      "ogn-206-298": 3,
+      "ogn-207-298": 3,
+      "ogn-213-298": 3,
+      "ogn-209-298": 2,
+      "ogn-211-298": 3,
+      "sfd-033-221": 2
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "ven-159-166",
+      "ogn-279-298",
+      "ogn-280-298"
+    ],
+    "showcaseIds": [
+      "ven-147-166",
+      "ven-042-166",
+      "ven-138a-166",
+      "ven-148-166"
+    ]
+  },
+  {
+    "id": "jayce-tomorrow-forge",
+    "name": "Jayce Hextech Gate",
+    "tagline": "Ready Gear and units with Defender of Tomorrow and Acceleration Gate for explosive Hextech swings",
+    "archetype": "Hextech Midrange",
+    "setCode": "ven",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Montreal",
+      "placement": "Top 8 — Best Jayce",
+      "tier": "best-of",
+      "location": "Montreal, Canada • Sep 2026",
+      "pilot": "MercuryGate"
+    },
+    "legendId": "ven-149-166",
+    "chosenChampionId": "ven-088-166",
+    "domains": [
+      "Mind",
+      "Body"
+    ],
+    "cards": {
+      "ven-088-166": 2,
+      "ven-068-166": 3,
+      "ven-150-166": 3,
+      "sfd-073-221": 3,
+      "sfd-086-221": 2,
+      "sfd-108-221": 3,
+      "sfd-115-221": 2,
+      "ogn-095-298": 3,
+      "ogn-093-298": 3,
+      "ogn-085-298": 2,
+      "ogn-128-298": 3,
+      "ogn-129-298": 3,
+      "ogn-134-298": 3,
+      "ogn-084-298": 2,
+      "ogn-136-298": 2
+    },
+    "runes": {
+      "ogn-089a-298": 6,
+      "ogn-126-298": 6
+    },
+    "battlefields": [
+      "ven-161-166",
+      "sfd-213-221",
+      "ogn-288-298"
+    ],
+    "showcaseIds": [
+      "ven-149-166",
+      "ven-088-166",
+      "ven-068-166",
+      "ven-150-166"
+    ]
+  },
+  {
+    "id": "mel-radiant-reflection",
+    "name": "Mel Radiant Reflection",
+    "tagline": "Empower Mel to make spells uncounterable, strip enemy Might, and hijack spells with Rebuttal",
+    "archetype": "Disruption Control",
+    "setCode": "ven",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Amsterdam",
+      "placement": "Top 8 — Best Mel",
+      "tier": "best-of",
+      "location": "Amsterdam, Netherlands • Sep 2026",
+      "pilot": "GoldenAegis"
+    },
+    "legendId": "ven-151-166",
+    "chosenChampionId": "ven-069a-166",
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "cards": {
+      "ven-069a-166": 2,
+      "ven-110a-166": 3,
+      "ven-152-166": 3,
+      "ogn-095-298": 3,
+      "ogn-093-298": 3,
+      "ogn-104-298": 3,
+      "ogn-085-298": 3,
+      "ogn-114-298": 2,
+      "ogn-169-298": 3,
+      "ogn-172-298": 2,
+      "ogn-168-298": 3,
+      "ogn-174-298": 3,
+      "ogn-103-298": 3,
+      "ogn-096-298": 3
+    },
+    "runes": {
+      "ogn-089a-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "ven-158-166",
+      "ven-163-166",
+      "sfd-215-221"
+    ],
+    "showcaseIds": [
+      "ven-151-166",
+      "ven-069a-166",
+      "ven-110a-166",
+      "ven-152-166"
+    ]
+  },
+  {
+    "id": "ambessa-matriarch-war",
+    "name": "Ambessa Matriarch of War",
+    "tagline": "Empower Noxian warlords for massive Assault swings, ready on command, and execute weaker foes",
+    "archetype": "Martial Midrange",
+    "setCode": "ven",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Atlanta",
+      "placement": "2nd Place — Finalist",
+      "tier": "silver",
+      "location": "Atlanta, GA • Sep 2026",
+      "pilot": "MedardaWolf"
+    },
+    "legendId": "ven-153-166",
+    "chosenChampionId": "ven-084a-166",
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "cards": {
+      "ven-084a-166": 2,
+      "ven-136-166": 3,
+      "ven-154-166": 3,
+      "ogn-136-298": 3,
+      "ogn-137-298": 3,
+      "ogn-218-298": 3,
+      "ogn-217-298": 3,
+      "ogn-128-298": 3,
+      "ogn-129-298": 2,
+      "ogn-154-298": 2,
+      "ogn-206-298": 3,
+      "ogn-207-298": 3,
+      "ogn-213-298": 3,
+      "ogn-209-298": 3
+    },
+    "runes": {
+      "ogn-126-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "ven-163-166",
+      "ven-166-166",
+      "sfd-217-221"
+    ],
+    "showcaseIds": [
+      "ven-153-166",
+      "ven-084a-166",
+      "ven-136-166",
+      "ven-154-166"
+    ]
+  },
+  {
+    "id": "kennen-tempest-miracle",
+    "name": "Kennen Tempest Miracle",
+    "tagline": "Play Hidden and Flow spells from outside your hand to Empower Assault 2 bursts every turn",
+    "archetype": "Flow Miracle",
+    "setCode": "ven",
+    "tournament": {
+      "event": "Riftbound Showdown $25K — Sacramento",
+      "placement": "Top 4 — Best Kennen",
+      "tier": "bronze",
+      "location": "Sacramento, CA • Aug 2026",
+      "pilot": "StormShuriken"
+    },
+    "legendId": "ven-155-166",
+    "chosenChampionId": "ven-113-166",
+    "domains": [
+      "Order",
+      "Chaos"
+    ],
+    "cards": {
+      "ven-113-166": 2,
+      "ven-135a-166": 3,
+      "ven-156-166": 3,
+      "ogn-168-298": 3,
+      "ogn-169-298": 3,
+      "ogn-174-298": 3,
+      "ogn-173-298": 3,
+      "sfd-130-221": 3,
+      "sfd-155-221": 3,
+      "sfd-162-221": 3,
+      "ogn-206-298": 3,
+      "ogn-207-298": 2,
+      "ogn-213-298": 3,
+      "ogn-211-298": 2
+    },
+    "runes": {
+      "ogn-214-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "ven-165-166",
+      "ogn-278-298",
+      "sfd-220-221"
+    ],
+    "showcaseIds": [
+      "ven-155-166",
+      "ven-113-166",
+      "ven-135a-166",
+      "ven-156-166"
+    ]
+  },
+  {
+    "id": "ekko-chronobreak-tempo",
+    "name": "Ekko Chronobreak Tempo",
+    "tagline": "Empower time-discounts to cheat threats onto the board and rewind combat with Chronobreak",
+    "archetype": "Chrono Tempo",
+    "setCode": "rad",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — San Jose",
+      "placement": "Top 8 — Best Ekko",
+      "tier": "best-of",
+      "location": "San Jose, CA • Nov 2026",
+      "pilot": "ZDriveZero"
+    },
+    "legendId": "rad-139-167",
+    "chosenChampionId": "rad-061-167",
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "cards": {
+      "rad-061-167": 2,
+      "rad-021-167": 3,
+      "rad-140-167": 3,
+      "ogn-009-298": 3,
+      "ogn-024-298": 3,
+      "ogn-005-298": 3,
+      "ogn-004-298": 3,
+      "ogn-095-298": 3,
+      "ogn-093-298": 3,
+      "ogn-104-298": 2,
+      "ogn-085-298": 2,
+      "ogn-103-298": 3,
+      "ogn-084-298": 3,
+      "ogn-096-298": 3
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-089a-298": 6
+    },
+    "battlefields": [
+      "rad-162-167",
+      "rad-165-167",
+      "ogn-289-298"
+    ],
+    "showcaseIds": [
+      "rad-139-167",
+      "rad-061-167",
+      "rad-021-167",
+      "rad-140-167"
+    ]
+  },
+  {
+    "id": "ziggs-hexplosive-bombs",
+    "name": "Ziggs Hexplosive Burn",
+    "tagline": "Deploy Bomb tokens onto Battlefields, detonate chain reactions, and roast enemies with Bonus Damage",
+    "archetype": "Deploy Bomb Burn",
+    "setCode": "rad",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Denver",
+      "placement": "Top 8 — Best Ziggs",
+      "tier": "best-of",
+      "location": "Denver, CO • Nov 2026",
+      "pilot": "ShortFuse"
+    },
+    "legendId": "rad-141-167",
+    "chosenChampionId": "rad-112-167",
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "cards": {
+      "rad-112-167": 2,
+      "rad-023a-167": 3,
+      "rad-142-167": 3,
+      "ogn-008-298": 3,
+      "ogn-009-298": 3,
+      "ogn-005-298": 3,
+      "ogn-024-298": 2,
+      "ogn-004-298": 3,
+      "ogn-003-298": 3,
+      "ogn-182-298": 3,
+      "ogn-168-298": 3,
+      "ogn-169-298": 3,
+      "ogn-174-298": 3,
+      "ogn-017-298": 2
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "rad-163-167",
+      "rad-162-167",
+      "ogn-296-298"
+    ],
+    "showcaseIds": [
+      "rad-141-167",
+      "rad-112-167",
+      "rad-023a-167",
+      "rad-142-167"
+    ]
+  },
+  {
+    "id": "mordekaiser-iron-revenant",
+    "name": "Mordekaiser Iron Revenant",
+    "tagline": "Fuel Domain Power from your Trash, cheat death via sacrifice, and crush rivals inside Realm of Death",
+    "archetype": "Undying Colossi",
+    "setCode": "rad",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Warsaw",
+      "placement": "Top 4 — Best Mordekaiser",
+      "tier": "bronze",
+      "location": "Warsaw, Poland • Nov 2026",
+      "pilot": "NightfallMace"
+    },
+    "legendId": "rad-143-167",
+    "chosenChampionId": "rad-020a-167",
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "cards": {
+      "rad-020a-167": 2,
+      "rad-137-167": 3,
+      "rad-144-167": 3,
+      "ogn-001-298": 3,
+      "ogn-218-298": 3,
+      "ogn-211-298": 3,
+      "ogn-239-298": 2,
+      "ogn-009-298": 3,
+      "ogn-024-298": 2,
+      "ogn-209-298": 3,
+      "ogn-213-298": 3,
+      "ogn-206-298": 3,
+      "ogn-207-298": 3,
+      "sfd-022-221": 3
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "rad-159-167",
+      "rad-166-167",
+      "ogn-294-298"
+    ],
+    "showcaseIds": [
+      "rad-143-167",
+      "rad-020a-167",
+      "rad-137-167",
+      "rad-144-167"
+    ]
+  },
+  {
+    "id": "orianna-clockwork-command",
+    "name": "Orianna Clockwork Command",
+    "tagline": "Deploy The Ball onto Battlefields, animate Gear into attackers, and sweep fights with Shockwave",
+    "archetype": "Gear Control",
+    "setCode": "rad",
+    "tournament": {
+      "event": "Riftbound Regional Open — Milan",
+      "placement": "Top 4 — Best Orianna",
+      "tier": "bronze",
+      "location": "Milan, Italy • Nov 2026",
+      "pilot": "ClockworkOrb"
+    },
+    "legendId": "rad-145-167",
+    "chosenChampionId": "rad-042-167",
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "cards": {
+      "rad-042-167": 2,
+      "rad-068a-167": 3,
+      "rad-146-167": 3,
+      "sfd-073-221": 3,
+      "sfd-086-221": 2,
+      "sfd-033-221": 3,
+      "ogn-096-298": 3,
+      "ogn-063-298": 2,
+      "ogn-045-298": 3,
+      "ogn-058-298": 3,
+      "ogn-095-298": 3,
+      "ogn-093-298": 3,
+      "ogn-104-298": 3,
+      "ogn-085-298": 3
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-089a-298": 6
+    },
+    "battlefields": [
+      "rad-163-167",
+      "sfd-213-221",
+      "ogn-280-298"
+    ],
+    "showcaseIds": [
+      "rad-145-167",
+      "rad-042-167",
+      "rad-068a-167",
+      "rad-146-167"
+    ]
+  },
+  {
+    "id": "ksante-nazumah-bastion",
+    "name": "K'Sante Nazumah Bastion",
+    "tagline": "Double your Shield mid-combat, convert Shield straight into Assault, and slam foes with Ntofo Strikes",
+    "archetype": "Shield-to-Assault",
+    "setCode": "rad",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Boston",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "Boston, MA • Nov 2026",
+      "pilot": "AllOutNtofo"
+    },
+    "legendId": "rad-147-167",
+    "chosenChampionId": "rad-045-167",
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "cards": {
+      "rad-045-167": 2,
+      "rad-086-167": 3,
+      "rad-148-167": 3,
+      "ogn-051-298": 3,
+      "ogn-055-298": 3,
+      "ogn-057-298": 3,
+      "ogn-058-298": 3,
+      "ogn-046-298": 3,
+      "ogn-045-298": 3,
+      "ogn-128-298": 3,
+      "ogn-129-298": 2,
+      "ogn-154-298": 2,
+      "ogn-136-298": 3,
+      "sfd-108-221": 3
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-126-298": 6
+    },
+    "battlefields": [
+      "rad-161-167",
+      "ogn-279-298",
+      "ogn-283-298"
+    ],
+    "showcaseIds": [
+      "rad-147-167",
+      "rad-045-167",
+      "rad-086-167",
+      "rad-148-167"
+    ]
+  },
+  {
+    "id": "riven-reforged-exile",
+    "name": "Riven Reforged Exile",
+    "tagline": "Deploy units ready onto your Battlefields, wield Blade of the Exile, and combo exhaust-to-ready turns",
+    "archetype": "Combo Equipment",
+    "setCode": "rad",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Seoul",
+      "placement": "2nd Place — Finalist",
+      "tier": "silver",
+      "location": "Seoul, Korea • Nov 2026",
+      "pilot": "BrokenRuneblade"
+    },
+    "legendId": "rad-149-167",
+    "chosenChampionId": "rad-043a-167",
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "cards": {
+      "rad-043a-167": 2,
+      "rad-114-167": 3,
+      "rad-150-167": 3,
+      "ogn-058-298": 3,
+      "ogn-046-298": 3,
+      "ogn-045-298": 3,
+      "ogn-057-298": 2,
+      "ogn-168-298": 3,
+      "ogn-169-298": 3,
+      "ogn-173-298": 3,
+      "ogn-174-298": 3,
+      "sfd-133-221": 2,
+      "ogn-055-298": 3,
+      "sfd-130-221": 3
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "rad-164-167",
+      "rad-162-167",
+      "ogn-297-298"
+    ],
+    "showcaseIds": [
+      "rad-149-167",
+      "rad-043a-167",
+      "rad-114-167",
+      "rad-150-167"
+    ]
+  },
+  {
+    "id": "seraphine-starry-encore",
+    "name": "Seraphine Starry Encore",
+    "tagline": "Swarm Recruits, Disarm enemy attackers, and unleash multi-mode Encore symphonies",
+    "archetype": "Encore Swarm",
+    "setCode": "rad",
+    "tournament": {
+      "event": "Riftbound Regional Open — Taipei",
+      "placement": "Top 4 — Best Seraphine",
+      "tier": "bronze",
+      "location": "Taipei, Taiwan • Dec 2026",
+      "pilot": "StageEncore"
+    },
+    "legendId": "rad-151-167",
+    "chosenChampionId": "rad-065-167",
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "cards": {
+      "rad-065-167": 2,
+      "rad-sp5-005": 3,
+      "rad-152-167": 3,
+      "ogn-211-298": 3,
+      "ogn-239-298": 2,
+      "ogn-096-298": 3,
+      "ogn-216-298": 3,
+      "ogn-084-298": 3,
+      "ogn-095-298": 3,
+      "ogn-093-298": 3,
+      "ogn-104-298": 2,
+      "ogn-085-298": 2,
+      "ogn-114-298": 2,
+      "ogn-206-298": 2,
+      "ogn-213-298": 3
+    },
+    "runes": {
+      "ogn-089a-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "rad-159-167",
+      "rad-165-167",
+      "ogn-275-298"
+    ],
+    "showcaseIds": [
+      "rad-151-167",
+      "rad-065-167",
+      "rad-sp5-005",
+      "rad-152-167"
+    ]
+  },
+  {
+    "id": "evelynn-agony-ambush",
+    "name": "Evelynn Agony Ambush",
+    "tagline": "Flip Hidden traps to draw and ready Evelynn, Disarm foes, and drop buffed predators anywhere with Last Caress",
+    "archetype": "Hidden Ambush",
+    "setCode": "rad",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Prague",
+      "placement": "Top 8 — Best Evelynn",
+      "tier": "best-of",
+      "location": "Prague, Czechia • Dec 2026",
+      "pilot": "WidowShade"
+    },
+    "legendId": "rad-153-167",
+    "chosenChampionId": "rad-sp3-005",
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "cards": {
+      "rad-sp3-005": 2,
+      "rad-090a-167": 3,
+      "rad-154-167": 3,
+      "ogn-168-298": 3,
+      "ogn-169-298": 3,
+      "ogn-172-298": 2,
+      "ogn-174-298": 3,
+      "ogn-173-298": 3,
+      "ogn-128-298": 3,
+      "ogn-129-298": 3,
+      "ogn-154-298": 2,
+      "sfd-097-221": 3,
+      "ogn-136-298": 3,
+      "sfd-130-221": 3
+    },
+    "runes": {
+      "ogn-126-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "rad-157-167",
+      "ogn-278-298",
+      "rad-163-167"
+    ],
+    "showcaseIds": [
+      "rad-153-167",
+      "rad-sp3-005",
+      "rad-090a-167",
+      "rad-154-167"
+    ]
+  },
+  {
+    "id": "jarvaniv-demacian-banner",
+    "name": "Jarvan IV Demacian Standard",
+    "tagline": "Plant Demacian Standards onto Battlefields to pull your squad into combat and crush with Royal Heir",
+    "archetype": "Deploy Vanguard",
+    "setCode": "rad",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Philadelphia",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "Philadelphia, PA • Dec 2026",
+      "pilot": "CataclysmJ4"
+    },
+    "legendId": "rad-155-167",
+    "chosenChampionId": "rad-091-167",
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "cards": {
+      "rad-091-167": 2,
+      "rad-133-167": 3,
+      "rad-156-167": 3,
+      "ogn-136-298": 3,
+      "ogn-137-298": 3,
+      "ogn-218-298": 3,
+      "ogn-211-298": 3,
+      "ogn-217-298": 3,
+      "ogn-128-298": 3,
+      "ogn-129-298": 2,
+      "ogn-154-298": 2,
+      "ogn-206-298": 3,
+      "ogn-207-298": 3,
+      "ogn-213-298": 3
+    },
+    "runes": {
+      "ogn-126-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "rad-161-167",
+      "rad-164-167",
+      "sfd-210-221"
+    ],
+    "showcaseIds": [
+      "rad-155-167",
+      "rad-091-167",
+      "rad-133-167",
+      "rad-156-167"
+    ]
   }
 ];
 
