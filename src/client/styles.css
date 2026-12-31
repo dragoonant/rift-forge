@@ -467,8 +467,15 @@ button {
     box-shadow: 0 0 28px rgba(34, 211, 238, 0.95), 0 0 18px rgba(253, 230, 138, 0.95);
   }
 }
-.rf-legend-ready-pill {
+.rf-legend-action-pills {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
   margin-top: 2px;
+  width: 100%;
+}
+.rf-legend-ready-pill {
   padding: 1px 7px;
   border-radius: 999px;
   border: 1px solid #fde68a;
@@ -481,6 +488,71 @@ button {
   white-space: nowrap;
   cursor: pointer;
   animation: rfLegendPillPulse 1.35s ease-in-out infinite;
+}
+.rf-legend-empower-pill {
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid #f5d0fe;
+  background: linear-gradient(90deg, #7c3aed, #d97706);
+  color: #fffef5;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: pointer;
+  animation: rfLegendPillPulse 1.35s ease-in-out infinite;
+}
+.rf-legend-empowered-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  border: 1px solid #e9d5ff;
+  background: linear-gradient(90deg, rgba(124, 58, 237, 0.92), rgba(180, 83, 9, 0.92));
+  color: #fef08a;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  white-space: nowrap;
+  box-shadow: 0 0 10px rgba(192, 132, 252, 0.65);
+}
+.rf-card.rf-legend-is-empowered {
+  border-color: #d8b4fe !important;
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.72), inset 0 0 10px rgba(250, 204, 21, 0.25);
+}
+.rf-emp-pill {
+  position: absolute;
+  top: 22px;
+  left: 3px;
+  z-index: 6;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #7c3aed, #b45309);
+  border: 1px solid #f5d0fe;
+  color: #fef08a;
+  font-size: 7.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+.rf-st-emp {
+  color: #e9d5ff;
+  font-weight: 800;
+}
+.rf-unit-act-stack {
+  position: absolute;
+  bottom: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.rf-unit-act-stack .rf-unit-act-btn {
+  position: static;
+  transform: none;
 }
 @keyframes rfLegendPillPulse {
   0%, 100% { box-shadow: 0 0 6px rgba(253, 230, 138, 0.6); filter: brightness(1); }

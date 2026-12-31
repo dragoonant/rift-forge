@@ -309,7 +309,7 @@ function beginTurn(state: GameState, seat: Seat): void {
     g.playedThisTurn = false;
   }
   for (const u of state.units) {
-    if (u.controller === seat) u.exhausted = false;
+    if (u.controller === seat) readyUnit(state, u, undefined, true);
   }
 
   // 2. BEGINNING PHASE (Core Rules 315.2)
@@ -387,6 +387,7 @@ function endTurn(state: GameState): void {
     u.tempMightCombat = 0;
     u.tempKeywordsTurn = [];
     u.tempAssaultTurn = 0;
+    u.tempDeflectTurn = 0;
     u.tempShieldTurn = 0;
     u.tempShieldCombat = 0;
     u.killOnDamageThisTurn = false;
@@ -1005,7 +1006,8 @@ export function legalActions(state: GameState): Action[] {
 
   // 4b. Empower Legend / Empower Units (Vendetta & Radiance!)
   if (isNeutralOpen) {
-    if (legDef.keywords.includes('Empower') && !player.legendEmpowered && !player.legendExhausted) {
+    const empowerNeedsReady = player.legendCardId === 'rad-139-167';
+    if (legDef.keywords.includes('Empower') && !player.legendEmpowered && (!empowerNeedsReady || !player.legendExhausted)) {
       const eE = legDef.empowerCostEnergy ?? 1;
       const eP = legDef.empowerCostPower ?? 0;
       if (solvePayment(state, seat, eE, eP, 'Any')) {

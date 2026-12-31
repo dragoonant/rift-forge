@@ -723,6 +723,8 @@ export function BattleArena({
   const canEndTurn = isHumanTurn && acts.some((a) => a.type === 'END_TURN');
   const canPassPriority = isHumanTurn && acts.some((a) => a.type === 'PASS_PRIORITY');
   const canActivateLegend = isHumanTurn && acts.some((a) => a.type === 'ACTIVATE_LEGEND');
+  const canEmpowerLegend = isHumanTurn && acts.some((a) => a.type === 'EMPOWER_LEGEND');
+  const canUseLegend = canActivateLegend || canEmpowerLegend;
 
   const renderVictorySpire = (seat: Seat, pts: number) => (
     <div className={`rf-spire rf-spire-${seat}`} data-testid={`victory-spire-${seat}`}>
@@ -822,29 +824,34 @@ export function BattleArena({
             ⚔ {equipBonus > 0 ? `+${equipBonus}` : attachedGear.length}
           </span>
         )}
-        {canAct && !onBoardChoice && !equipPromptGearUid && (
-          <button
-            type="button"
-            className="rf-unit-act-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              safeDispatch({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
-            }}
-          >
-            Ability
-          </button>
-        )}
-        {canEmpower && !canAct && !onBoardChoice && !equipPromptGearUid && (
-          <button
-            type="button"
-            className="rf-unit-act-btn rf-gear-equip-btn"
-            onClick={(e) => {
-              e.stopPropagation();
-              safeDispatch({ type: 'EMPOWER_UNIT', unitUid: u.uid });
-            }}
-          >
-            Empower
-          </button>
+        {(canAct || canEmpower) && !onBoardChoice && !equipPromptGearUid && (
+          <div className="rf-unit-act-stack">
+            {canAct && (
+              <button
+                type="button"
+                className="rf-unit-act-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  safeDispatch({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+                }}
+              >
+                Ability
+              </button>
+            )}
+            {canEmpower && (
+              <button
+                type="button"
+                className="rf-unit-act-btn rf-gear-equip-btn"
+                data-testid={`unit-empower-${u.uid}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  safeDispatch({ type: 'EMPOWER_UNIT', unitUid: u.uid });
+                }}
+              >
+                Empower
+              </button>
+            )}
+          </div>
         )}
       </div>
     );
@@ -1027,9 +1034,20 @@ export function BattleArena({
           {renderVictorySpire(1, p1.points)}
 
           <div className="rf-legend-pair rf-foe-legends">
-            <div className="rf-zone-mini-card">
+            <div className="rf-zone-mini-card" data-testid="legend-zone-1">
               <div className="rf-zone-tag">FOE LEGEND</div>
-              <CardFace cardId={p1.legendCardId} compact exhausted={p1.legendExhausted} onInspect={onInspect} />
+              <CardFace
+                cardId={p1.legendCardId}
+                compact
+                exhausted={p1.legendExhausted}
+                className={p1.legendEmpowered ? 'rf-legend-is-empowered' : ''}
+                onInspect={onInspect}
+              />
+              {p1.legendEmpowered && (
+                <span className="rf-legend-empowered-tag" data-testid="legend-empowered-pill-1">
+                  ★ EMP
+                </span>
+              )}
             </div>
             <div className="rf-zone-mini-card">
               <div className="rf-zone-tag">CHAMP ZONE</div>
@@ -1045,31 +1063,61 @@ export function BattleArena({
 
           <div className="rf-legend-pair rf-my-legends">
             <div
-              className={`rf-zone-mini-card ${canActivateLegend ? 'rf-legend-ready-slot' : ''}`}
+              className={`rf-zone-mini-card ${canUseLegend ? 'rf-legend-ready-slot' : ''}`}
               data-testid="legend-zone-0"
-              onClick={() => canActivateLegend && safeDispatch({ type: 'ACTIVATE_LEGEND' })}
+              onClick={() => {
+                if (canActivateLegend) safeDispatch({ type: 'ACTIVATE_LEGEND' });
+                else if (canEmpowerLegend) safeDispatch({ type: 'EMPOWER_LEGEND' });
+              }}
             >
               <div className="rf-zone-tag">YOUR LEGEND</div>
               <CardFace
                 cardId={p0.legendCardId}
                 compact
                 exhausted={p0.legendExhausted}
-                playable={canActivateLegend}
-                className={canActivateLegend ? 'rf-legend-ability-ready' : ''}
+                playable={canUseLegend}
+                className={[
+                  canUseLegend ? 'rf-legend-ability-ready' : '',
+                  p0.legendEmpowered ? 'rf-legend-is-empowered' : '',
+                ]
+                  .filter(Boolean)
+                  .join(' ')}
                 onInspect={onInspect}
               />
-              {canActivateLegend && (
-                <button
-                  type="button"
-                  className="rf-legend-ready-pill"
-                  data-testid="legend-ready-badge"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    safeDispatch({ type: 'ACTIVATE_LEGEND' });
-                  }}
-                >
-                  READY
-                </button>
+              {(p0.legendEmpowered || canActivateLegend || canEmpowerLegend) && (
+                <div className="rf-legend-action-pills">
+                  {p0.legendEmpowered && (
+                    <span className="rf-legend-empowered-tag" data-testid="legend-empowered-pill-0">
+                      ★ EMP
+                    </span>
+                  )}
+                  {canActivateLegend && (
+                    <button
+                      type="button"
+                      className="rf-legend-ready-pill"
+                      data-testid="legend-ready-badge"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        safeDispatch({ type: 'ACTIVATE_LEGEND' });
+                      }}
+                    >
+                      READY
+                    </button>
+                  )}
+                  {canEmpowerLegend && (
+                    <button
+                      type="button"
+                      className="rf-legend-empower-pill"
+                      data-testid="legend-empower-badge"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        safeDispatch({ type: 'EMPOWER_LEGEND' });
+                      }}
+                    >
+                      EMPOWER
+                    </button>
+                  )}
+                </div>
               )}
             </div>
 
@@ -1767,8 +1815,8 @@ export function BattleArena({
                 };
                 if (opt.cardId && CARDS[opt.cardId]) {
                   return (
-                    <div key={opt.id} className="rf-choice-card-slot">
-                      <CardFace cardId={opt.cardId} selected={isSel} onInspect={onInspect} onClick={toggle} />
+                    <div key={opt.id} className="rf-choice-card-slot" onClick={toggle}>
+                      <CardFace cardId={opt.cardId} selected={isSel} onInspect={onInspect} />
                       <div className="rf-choice-cap">{opt.label}</div>
                     </div>
                   );

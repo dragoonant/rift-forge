@@ -242,6 +242,7 @@ export function CardFace({
       {unit && unit.buffs > 0 && (
         <div className="rf-buff-pill">+{unit.buffs}</div>
       )}
+      {unit && unit.empowered && <div className="rf-emp-pill">★ EMP</div>}
       {unit && unit.stunned && <div className="rf-stun-tag">STUN</div>}
       {def.isChampion && !compact && <div className="rf-champ-ribbon">CHAMPION</div>}
       {def.isSignature && !compact && <div className="rf-sig-ribbon">SIGNATURE</div>}

@@ -364,6 +364,20 @@ export function readyUnit(
       targetLocation: unit.location,
     });
   }
+  // Jayce, Hammer in Hand (`ven-088-166`): When I become ready (Awaken Phase OR card effect), choose Assault 2 / Deflect 2 / Ganking this turn
+  if (wasExhausted && unit.cardId === 'ven-088-166') {
+    queueTrigger(state, {
+      controller: unit.controller,
+      sourceUid: unit.uid,
+      sourceCardId: 'ven-088-166',
+      effectId: 'trig-jayce-hammer-ready',
+      label: 'Jayce, Hammer in Hand — Ready Trigger',
+    });
+  }
+  // Irelia, Fervent (`sfd-057-221`): When you choose or ready me, give me +1 Might this turn
+  if (wasExhausted && !fromAwaken && unit.cardId === 'sfd-057-221') {
+    unit.tempMightTurn += 1;
+  }
   // Pirate's Haven: When you ready a friendly unit, give it +1 Might this turn
   if (wasExhausted && !fromAwaken) {
     const havens = state.players[unit.controller].gear.filter((g) => g.cardId === 'ogn-143-298');
@@ -3977,6 +3991,25 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       }
       return;
     }
+    case 'trig-jayce-hammer-ready': {
+      const self = getUnit(state, item.sourceUid);
+      if (!self) return;
+      requestChoice(state, {
+        kind: 'choose_mode',
+        seat,
+        sourceCardId: 'ven-088-166',
+        prompt: 'Jayce, Hammer in Hand — Choose one to give him this turn',
+        min: 1,
+        max: 1,
+        options: [
+          { id: 'assault', label: 'Assault 2 (+2 Might while attacking)', zone: 'mode' },
+          { id: 'deflect', label: 'Deflect 2 (Opponents pay +2 Power to target)', zone: 'mode' },
+          { id: 'ganking', label: 'Ganking (Can move directly between Battlefields)', zone: 'mode' },
+        ],
+        resume: { op: 'jayce_hammer_mode', selfUid: self.uid, sourceCardId: 'ven-088-166' },
+      });
+      return;
+    }
 
     default:
       break;
@@ -4568,6 +4601,37 @@ export function resumePendingChoice(
       if (donor && self && spendBuff(state, donor)) {
         buffUnit(state, self, srcId);
         readyUnit(state, self, srcId);
+      }
+      return;
+    }
+    case 'jayce_hammer_mode': {
+      const self = getUnit(state, String(r.selfUid));
+      if (!self) return;
+      const pick = selectedIds[0];
+      if (pick === 'assault') {
+        self.tempAssaultTurn += 2;
+        logEvent(state, seat, 'STAT_MOD', `${CARDS[self.cardId].fullName} gained Assault 2 this turn.`, {
+          sourceCardId: self.cardId,
+          targetCardId: self.cardId,
+          targetUid: self.uid,
+          targetLocation: self.location,
+        });
+      } else if (pick === 'deflect') {
+        self.tempDeflectTurn = (self.tempDeflectTurn ?? 0) + 2;
+        logEvent(state, seat, 'STAT_MOD', `${CARDS[self.cardId].fullName} gained Deflect 2 this turn.`, {
+          sourceCardId: self.cardId,
+          targetCardId: self.cardId,
+          targetUid: self.uid,
+          targetLocation: self.location,
+        });
+      } else if (pick === 'ganking') {
+        if (!self.tempKeywordsTurn.includes('Ganking')) self.tempKeywordsTurn.push('Ganking');
+        logEvent(state, seat, 'STAT_MOD', `${CARDS[self.cardId].fullName} gained Ganking this turn.`, {
+          sourceCardId: self.cardId,
+          targetCardId: self.cardId,
+          targetUid: self.uid,
+          targetLocation: self.location,
+        });
       }
       return;
     }

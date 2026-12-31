@@ -6,6 +6,9 @@ import {
   deployUnitFromCard,
   HANDLED_CARD_IDS,
   legalActions,
+  queryAssaultValue,
+  queryDeflectValue,
+  queryUnitKeywords,
   queryUnitMight,
 } from '../src/engine/index.ts';
 import { BASE_CARDS } from '../src/data/cards.ts';
@@ -92,6 +95,105 @@ describe('Per-Card & Legend Behaviour Tests (All 12 Origins Legends)', () => {
     expect(saved!.location).toBe('base-0');
     expect(saved!.buffs).toBe(0);
     expect(s2.players[0].legendExhausted).toBe(true);
+  });
+
+  it('Jayce, Hammer in Hand triggers on Awaken Phase ready and grants chosen Assault 2 / Deflect 2 / Ganking', () => {
+    const modes: Array<{ pick: 'assault' | 'deflect' | 'ganking'; check: (s: ReturnType<typeof createGame>, uid: string) => void }> = [
+      {
+        pick: 'assault',
+        check: (s, uid) => {
+          const u = s.units.find((x) => x.uid === uid)!;
+          expect(queryUnitKeywords(s, u)).toContain('Assault');
+          expect(queryAssaultValue(s, u)).toBe(2);
+        },
+      },
+      {
+        pick: 'deflect',
+        check: (s, uid) => {
+          const u = s.units.find((x) => x.uid === uid)!;
+          expect(queryUnitKeywords(s, u)).toContain('Deflect');
+          expect(queryDeflectValue(s, u)).toBe(2);
+        },
+      },
+      {
+        pick: 'ganking',
+        check: (s, uid) => {
+          const u = s.units.find((x) => x.uid === uid)!;
+          expect(queryUnitKeywords(s, u)).toContain('Ganking');
+        },
+      },
+    ];
+
+    for (const { pick, check } of modes) {
+      const s0 = createGame({
+        seed: 21,
+        p0DeckId: 'jayce-tomorrow-forge',
+        p1DeckId: 'jinx-zaun-rush',
+        firstPlayer: 0,
+        skipMulligan: true,
+      });
+      // Deploy Jayce, Hammer in Hand (enters exhausted)
+      const jayce = deployUnitFromCard(
+        s0,
+        0,
+        { uid: `jayce-${pick}`, cardId: 'ven-088-166', owner: 0, controller: 0 },
+        'base-0',
+        false
+      );
+      expect(jayce.exhausted).toBe(true);
+      // End P0 turn, end P1 turn -> P0 Awaken Phase readies Jayce -> choice prompt opens!
+      const s1 = apply(s0, { type: 'END_TURN' });
+      const s2 = apply(s1, { type: 'END_TURN' });
+      expect(s2.pendingChoice).not.toBeNull();
+      expect(s2.pendingChoice!.sourceCardId).toBe('ven-088-166');
+      expect(s2.pendingChoice!.options.map((o) => o.id)).toEqual(['assault', 'deflect', 'ganking']);
+
+      const s3 = apply(s2, { type: 'CHOOSE', choiceId: s2.pendingChoice!.id, selectedIds: [pick] });
+      check(s3, jayce.uid);
+
+      // End P0 turn -> temporary bonus expires cleanly
+      const s4 = apply(s3, { type: 'END_TURN' });
+      const after = s4.units.find((x) => x.uid === jayce.uid)!;
+      expect(after.tempAssaultTurn).toBe(0);
+      expect(after.tempDeflectTurn ?? 0).toBe(0);
+      expect(after.tempKeywordsTurn).toEqual([]);
+    }
+  });
+
+  it('Defender of Tomorrow can Empower even while exhausted and then readies 2 exhausted gears', () => {
+    const s0 = createGame({
+      seed: 22,
+      p0DeckId: 'jayce-tomorrow-forge',
+      p1DeckId: 'jinx-zaun-rush',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    // Give 5 runes (2 Energy + 2 Power to Empower + 1 Energy to Activate)
+    s0.players[0].runes = [
+      { uid: 'rm1', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+      { uid: 'rm2', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+      { uid: 'rb1', cardId: 'ogn-126-298', domain: 'Body', exhausted: false },
+      { uid: 'rb2', cardId: 'ogn-126-298', domain: 'Body', exhausted: false },
+      { uid: 'rm3', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+    ];
+    s0.players[0].gear = [
+      { uid: 'g1', cardId: 'ogn-017-298', owner: 0, controller: 0, exhausted: true, playedThisTurn: false },
+      { uid: 'g2', cardId: 'ogn-017-298', owner: 0, controller: 0, exhausted: true, playedThisTurn: false },
+    ];
+    // Verify Empower is legal even when Defender of Tomorrow is already exhausted
+    s0.players[0].legendExhausted = true;
+    expect(legalActions(s0).some((a) => a.type === 'EMPOWER_LEGEND')).toBe(true);
+
+    // Reset to unexhausted, Empower -> does NOT exhaust Defender of Tomorrow -> then Activate readies BOTH gears!
+    s0.players[0].legendExhausted = false;
+    const s1 = apply(s0, { type: 'EMPOWER_LEGEND' });
+    expect(s1.players[0].legendEmpowered).toBe(true);
+    expect(s1.players[0].legendExhausted).toBe(false);
+    expect(legalActions(s1).some((a) => a.type === 'ACTIVATE_LEGEND')).toBe(true);
+
+    const s2 = apply(s1, { type: 'ACTIVATE_LEGEND' });
+    expect(s2.players[0].legendExhausted).toBe(true);
+    expect(s2.players[0].gear.every((g) => !g.exhausted)).toBe(true);
   });
 
   it('every one of the 12 Origins decks creates cleanly and produces legal opening actions', () => {

@@ -163,6 +163,7 @@ export function queryUnitKeywords(state: GameState, unit: BoardUnit): Keyword[] 
 
   // Granted Assault / Shield values imply having the keyword
   if (unit.tempAssaultTurn > 0) kws.add('Assault');
+  if ((unit.tempDeflectTurn ?? 0) > 0) kws.add('Deflect');
   if (unit.tempShieldTurn > 0 || unit.tempShieldCombat > 0) kws.add('Shield');
 
   // Unused opp ref check
@@ -224,7 +225,7 @@ export function queryShieldValue(state: GameState, unit: BoardUnit): number {
 
 export function queryDeflectValue(state: GameState, unit: BoardUnit): number {
   const def = CARDS[unit.cardId];
-  let val = def.deflectValue ?? 0;
+  let val = (def.deflectValue ?? 0) + (unit.tempDeflectTurn ?? 0);
   const player = state.players[unit.controller];
   // Fiora, Victorious gains Deflect 1 while Mighty (check before Spirit's Refuge "if they didn't already")
   if (unit.cardId === 'ogn-232-298' && queryUnitBaseArithmeticMight(state, unit, false) >= 5) {

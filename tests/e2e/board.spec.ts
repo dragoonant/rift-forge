@@ -456,4 +456,90 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     expect(errors).toEqual([]);
     await ctx.close();
   });
+
+  test('Defender of Tomorrow Empower button & Jayce, Hammer in Hand Awaken modal work in browser', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').click();
+
+    // Pick Jayce (Defender of Tomorrow) for YOU
+    await page.getByTestId('set-tab-ven').click();
+    await page.getByTestId('roster-tile-jayce-tomorrow-forge').click();
+    await page.getByTestId('btn-start-match').click();
+    await passCoinFlip(page, false);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
+    await mullBtn.click();
+
+    // Wait for save, then seed 4 runes (enough to Empower Defender of Tomorrow) + exhausted Jayce, Hammer in Hand
+    await page.waitForTimeout(450);
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.players[0].legendEmpowered = false;
+      save.state.players[0].legendExhausted = false;
+      save.state.players[0].runes = [
+        { uid: 'r1', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+        { uid: 'r2', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+        { uid: 'r3', cardId: 'ogn-126-298', domain: 'Body', exhausted: false },
+        { uid: 'r4', cardId: 'ogn-126-298', domain: 'Body', exhausted: false },
+      ];
+      save.state.units = [
+        {
+          uid: 'jayce-u1',
+          cardId: 'ven-088-166',
+          owner: 0,
+          controller: 0,
+          location: 'base-0',
+          exhausted: true,
+          damage: 0,
+          buffs: 0,
+          stunned: false,
+          movedThisTurn: 0,
+          isToken: false,
+          tempMightTurn: 0,
+          tempMightCombat: 0,
+          tempKeywordsTurn: [],
+          tempAssaultTurn: 0,
+          tempDeflectTurn: 0,
+          tempShieldTurn: 0,
+          tempShieldCombat: 0,
+          combatRole: 'none',
+        },
+      ];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').click();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    // 1. EMPOWER button appears on Defender of Tomorrow -> clicking it shows ★ EMP badge!
+    const empBtn = page.getByTestId('legend-empower-badge');
+    await expect(empBtn).toBeVisible();
+    await empBtn.click();
+    await expect(page.getByTestId('legend-empowered-pill-0')).toBeVisible();
+
+    // 2. End turn -> after AI's turn, P0 Awaken Phase readies exhausted Jayce -> 3-option modal appears!
+    await page.getByTestId('btn-end-turn').click();
+    const choiceModal = page.getByTestId('choice-modal');
+    await expect(choiceModal).toBeVisible({ timeout: 15_000 });
+    await expect(choiceModal).toContainText('Jayce, Hammer in Hand');
+    await expect(choiceModal).toContainText('Assault 2');
+    await expect(choiceModal).toContainText('Deflect 2');
+    await expect(choiceModal).toContainText('Ganking');
+    await choiceModal.getByText('Deflect 2').click();
+    await page.getByTestId('choice-confirm-btn').click();
+    await expect(choiceModal).toBeHidden();
+
+    expect(errors).toEqual([]);
+  });
 });

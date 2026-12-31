@@ -150,6 +150,7 @@ export interface BoardUnit {
   tempMightCombat: number;
   tempKeywordsTurn: Keyword[];
   tempAssaultTurn: number;
+  tempDeflectTurn?: number;
   tempShieldTurn: number;
   tempShieldCombat: number;
   combatRole: 'none' | 'attacker' | 'defender';

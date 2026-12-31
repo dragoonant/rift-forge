@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.8.1',
-  title: 'Mobile Draft & Rotation Fix',
+  version: '0.8.2',
+  title: 'Jayce Ready & Empower Legend',
 } as const;
