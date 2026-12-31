@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.4.0',
-  title: 'Hextech Steamworks & Cut-Ins',
+  version: '0.4.1',
+  title: 'Mulligan Turn-Order Badge',
 } as const;

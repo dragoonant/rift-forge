@@ -16,7 +16,7 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     // Rule 42: Release badge visible above fold
     const badge = page.getByTestId('release-version-badge');
     await expect(badge).toBeVisible();
-    await expect(badge).toContainText('v0.4.0');
+    await expect(badge).toContainText('v0.4.1');
 
     // Rule 24: userSelect === none on body
     const userSelect = await page.evaluate(() => getComputedStyle(document.body).userSelect);
@@ -42,6 +42,9 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
       }
     }
     await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullOrder = page.getByTestId('mulligan-turn-order');
+    await expect(mullOrder).toBeVisible({ timeout: 10_000 });
+    await expect(mullOrder).toContainText(/GOING (FIRST|SECOND)/);
     const mullBtn = page.getByTestId('choice-confirm-btn');
     await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
     await mullBtn.click();

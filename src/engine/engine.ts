@@ -214,13 +214,16 @@ function promptNextMulligan(state: GameState): void {
   for (const s of order) {
     if (!state.players[s].mulliganDone) {
       const hand = state.players[s].hand;
+      const isFirst = s === state.firstPlayer;
       state.pendingChoice = {
         id: allocUid(state, 'ch'),
         kind: 'mulligan',
         seat: s,
         sourceCardId: state.players[s].legendCardId,
         prompt: 'Opening Mulligan — Select up to 2 cards to set aside, draw replacements, then recycle them',
-        detail: 'Confirm with 0 cards to keep your opening 4.',
+        detail: isFirst
+          ? 'You are GOING FIRST (2 Runes on Turn 1). Confirm with 0 cards to keep your opening 4.'
+          : 'You are GOING SECOND (3 Runes on Turn 1). Confirm with 0 cards to keep your opening 4.',
         min: 0,
         max: Math.min(2, hand.length),
         options: hand.map((c) => ({

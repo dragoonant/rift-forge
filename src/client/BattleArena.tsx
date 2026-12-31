@@ -1375,6 +1375,16 @@ export function BattleArena({
           <div className="rf-choice-modal">
             <div className="rf-modal-head">
               <div>
+                {modalChoice.kind === 'mulligan' && (
+                  <div
+                    className={`rf-mulligan-order-pill ${state.firstPlayer === 0 ? 'is-first' : 'is-second'}`}
+                    data-testid="mulligan-turn-order"
+                  >
+                    <span className="rf-mulligan-order-glyph">{state.firstPlayer === 0 ? '◈' : '✦'}</span>
+                    <strong>{state.firstPlayer === 0 ? 'GOING FIRST' : 'GOING SECOND'}</strong>
+                    <span>{state.firstPlayer === 0 ? '• 2 Runes on Turn 1' : '• 3 Runes on Turn 1'}</span>
+                  </div>
+                )}
                 <h3>{modalChoice.prompt}</h3>
                 {modalChoice.detail && <small>{modalChoice.detail}</small>}
               </div>

@@ -1403,6 +1403,36 @@ button.rf-pile-stack:hover .rf-stack-body {
   to { opacity: 1; }
 }
 
+/* --- 11. OPENING MULLIGAN TURN-ORDER BADGE --- */
+.rf-mulligan-order-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  border: 1.5px solid #38bdf8;
+  background: linear-gradient(90deg, rgba(14, 116, 144, 0.42), rgba(8, 22, 46, 0.92));
+  color: #e0f2fe;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.28);
+}
+.rf-mulligan-order-pill.is-second {
+  border-color: #f0cc6b;
+  background: linear-gradient(90deg, rgba(180, 125, 28, 0.42), rgba(32, 20, 8, 0.92));
+  color: #fef3c7;
+  box-shadow: 0 0 14px rgba(240, 204, 107, 0.3);
+}
+.rf-mulligan-order-pill strong {
+  font-weight: 900;
+  color: #ffffff;
+}
+.rf-mulligan-order-glyph {
+  font-size: 13px;
+  color: #f0cc6b;
+}
+
 /* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   .rf-hx-gear,
