@@ -305,4 +305,205 @@ describe('Tactical AI Decision & Card Value Theory Tests', () => {
     const act = chooseAiAction(s0, 1, 'hard');
     expect(act.type).toBe('MOVE_UNITS');
   });
+
+  it('holds back Call to Glory (+3M) in Main Phase, initiates assault into 5M defender, and springs it in Showdown to Conquer', () => {
+    let s = createGame({
+      seed: 201,
+      p0DeckId: 'darius-noxian-legion',
+      p1DeckId: 'viktor-arcane-swarm',
+      firstPlayer: 1,
+      skipMulligan: true,
+      fixedBattlefields: ['ogn-291-298', 'ogn-280-298'],
+    });
+    s.players[0].hand = [];
+    s.players[0].championZone = null;
+    s.players[1].championZone = null;
+    // Give AI 4 ready Runes + Call to Glory (+3M Reaction) in hand
+    while (s.players[1].runes.length < 4 && s.players[1].runeDeck.length > 0) {
+      const r = s.players[1].runeDeck.shift()!;
+      r.exhausted = false;
+      s.players[1].runes.push(r);
+    }
+    s.players[1].hand = [{ uid: 'h-ctg', cardId: 'ogn-207-298', owner: 1, controller: 1 }];
+    // Opponent defends BF-0 with 5M Darius and BF-1 with 8M Tryndamere
+    deployUnitFromCard(s, 0, { uid: 'foe-5m', cardId: 'ogn-027-298', owner: 0, controller: 0 }, 'bf-0', false);
+    deployUnitFromCard(s, 0, { uid: 'foe-8m', cardId: 'ogn-034-298', owner: 0, controller: 0 }, 'bf-1', false);
+    s.battlefields[0].controller = 0;
+    s.battlefields[1].controller = 0;
+    // AI has a ready 3M unit (ogn-036-298 Vi, empty trash so no trash pump) in Base
+    s.players[1].trash = [];
+    deployUnitFromCard(s, 1, { uid: 'atk-3m', cardId: 'ogn-036-298', owner: 1, controller: 1 }, 'base-1', true);
+
+    // Step 1: Must NOT waste Call to Glory in Main — must initiate assault onto bf-0!
+    const act1 = chooseAiAction(s, 1, 'hard');
+    expect(act1.type).toBe('MOVE_UNITS');
+    if (act1.type === 'MOVE_UNITS') {
+      expect(act1.destination).toBe('bf-0');
+    }
+    s = apply(s, act1);
+
+    // Step 2: Advance opponent Showdown pass -> AI must spring Call to Glory inside the Showdown to win!
+    let castTrickInShowdown = false;
+    for (let i = 0; i < 8 && s.showdown; i++) {
+      const seat = activeSeat(s);
+      const act = seat === 1 ? chooseAiAction(s, 1, 'hard') : { type: 'PASS_PRIORITY' as const };
+      if (seat === 1 && act.type === 'PLAY_CARD' && act.cardUid === 'h-ctg') {
+        castTrickInShowdown = true;
+      }
+      s = apply(s, act);
+    }
+    expect(castTrickInShowdown).toBe(true);
+    expect(s.battlefields[0].controller).toBe(1); // Conquered BF-0!
+  });
+
+  it('uses Smoke Screen (-4M) defensively in Showdown to blow out a 5M attacker and keep its Hold', () => {
+    let s = createGame({
+      seed: 202,
+      p0DeckId: 'darius-noxian-legion',
+      p1DeckId: 'ahri-spirit-control',
+      firstPlayer: 0,
+      skipMulligan: true,
+      fixedBattlefields: ['ogn-280-298', 'ogn-291-298'],
+    });
+    s.players[0].hand = [];
+    s.players[0].championZone = null;
+    s.players[1].championZone = null;
+    // Give AI 4 ready Runes (ensuring Mind Rune for Smoke Screen) + Smoke Screen in hand
+    while (s.players[1].runes.length < 4 && s.players[1].runeDeck.length > 0) {
+      const r = s.players[1].runeDeck.shift()!;
+      r.exhausted = false;
+      s.players[1].runes.push(r);
+    }
+    if (!s.players[1].runes.some((r) => r.domain === 'Mind')) {
+      s.players[1].runes[0].domain = 'Mind';
+    }
+    s.players[1].hand = [{ uid: 'h-smoke', cardId: 'ogn-093-298', owner: 1, controller: 1 }];
+    // AI holds Grove (BF-0) with a 3M defender; human assaults with 5M Darius
+    deployUnitFromCard(s, 1, { uid: 'def-3m', cardId: 'ogn-036-298', owner: 1, controller: 1 }, 'bf-0', false);
+    s.battlefields[0].controller = 1;
+    const atk = deployUnitFromCard(s, 0, { uid: 'atk-5m', cardId: 'ogn-027-298', owner: 0, controller: 0 }, 'base-0', true);
+
+    // Human initiates assault onto BF-0
+    s = apply(s, { type: 'MOVE_UNITS', unitUids: [atk.uid], destination: 'bf-0' });
+
+    let castSmoke = false;
+    for (let i = 0; i < 8 && s.showdown; i++) {
+      const seat = activeSeat(s);
+      const act = seat === 1 ? chooseAiAction(s, 1, 'hard') : { type: 'PASS_PRIORITY' as const };
+      if (seat === 1 && act.type === 'PLAY_CARD' && act.cardUid === 'h-smoke') {
+        castSmoke = true;
+      }
+      s = apply(s, act);
+    }
+    expect(castSmoke).toBe(true);
+    expect(s.battlefields[0].controller).toBe(1); // Kept Grove Hold!
+  });
+
+  it('prioritizes capturing high-value Hold Battlefield (Grove of the God-Willow) over a generic Battlefield', () => {
+    const s0 = createGame({
+      seed: 203,
+      p0DeckId: 'darius-noxian-legion',
+      p1DeckId: 'ahri-spirit-control',
+      firstPlayer: 1,
+      skipMulligan: true,
+      fixedBattlefields: ['ogn-291-298', 'ogn-280-298'], // BF-0 Candlelit Sanctum vs BF-1 Grove (Hold: Draw 1!)
+    });
+    s0.players[1].hand = [];
+    s0.players[1].championZone = null;
+    deployUnitFromCard(s0, 1, { uid: 'u-1', cardId: 'ogn-027-298', owner: 1, controller: 1 }, 'base-1', true);
+
+    const act = chooseAiAction(s0, 1, 'hard');
+    expect(act.type).toBe('MOVE_UNITS');
+    if (act.type === 'MOVE_UNITS') {
+      expect(act.destination).toBe('bf-1'); // Captures Grove of the God-Willow!
+    }
+  });
+
+  it('respects Fortified Position (+2 Shield for defenders) and refuses to suicide 5M into a 4M (+2 Shield = 6M) defender', () => {
+    const s0 = createGame({
+      seed: 204,
+      p0DeckId: 'darius-noxian-legion',
+      p1DeckId: 'jinx-zaun-rush',
+      firstPlayer: 1,
+      skipMulligan: true,
+      fixedBattlefields: ['ogn-279-298', 'ogn-291-298'], // BF-0 is Fortified Position!
+    });
+    s0.players[1].hand = [];
+    s0.players[1].championZone = null;
+    s0.battlefields[0].controller = 0;
+    s0.battlefields[1].controller = 0;
+    deployUnitFromCard(s0, 0, { uid: 'foe-4m', cardId: 'ogn-012-298', owner: 0, controller: 0 }, 'bf-0', false);
+    deployUnitFromCard(s0, 0, { uid: 'foe-8m', cardId: 'ogn-034-298', owner: 0, controller: 0 }, 'bf-1', false);
+    deployUnitFromCard(s0, 1, { uid: 'my-5m', cardId: 'ogn-027-298', owner: 1, controller: 1 }, 'base-1', true);
+
+    const act = chooseAiAction(s0, 1, 'hard');
+    expect(act.type).toBe('END_TURN'); // Sees Fortified Position makes 4M defender 6M!
+  });
+
+  it('counters opponent Void Seeker on the Chain using Defy to save its Battlefield defender', () => {
+    let s = createGame({
+      seed: 205,
+      p0DeckId: 'kaisa-void-arcana',
+      p1DeckId: 'ahri-spirit-control',
+      firstPlayer: 0,
+      skipMulligan: true,
+      fixedBattlefields: ['ogn-280-298', 'ogn-291-298'],
+    });
+    while (s.players[0].runes.length < 4 && s.players[0].runeDeck.length > 0) {
+      const r = s.players[0].runeDeck.shift()!;
+      r.exhausted = false;
+      s.players[0].runes.push(r);
+    }
+    while (s.players[1].runes.length < 3 && s.players[1].runeDeck.length > 0) {
+      const r = s.players[1].runeDeck.shift()!;
+      r.exhausted = false;
+      s.players[1].runes.push(r);
+    }
+    if (!s.players[1].runes.some((r) => r.domain === 'Calm')) {
+      s.players[1].runes[0].domain = 'Calm';
+    }
+    s.players[0].hand = [{ uid: 'h-vs', cardId: 'ogn-024-298', owner: 0, controller: 0 }];
+    s.players[1].hand = [{ uid: 'h-defy', cardId: 'ogn-045-298', owner: 1, controller: 1 }];
+    deployUnitFromCard(s, 1, { uid: 'def-4m', cardId: 'ogn-066a-298', owner: 1, controller: 1 }, 'bf-0', false);
+    s.battlefields[0].controller = 1;
+
+    // Human casts Void Seeker -> Chain opens -> AI gets Reaction priority!
+    s = apply(s, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'h-vs' });
+    expect(s.chain.length).toBeGreaterThan(0);
+    expect(activeSeat(s)).toBe(1);
+
+    const act = chooseAiAction(s, 1, 'hard');
+    expect(act.type).toBe('PLAY_CARD');
+    if (act.type === 'PLAY_CARD') {
+      expect(act.cardUid).toBe('h-defy'); // Counters Void Seeker with Defy!
+    }
+  });
+
+  it('deploys a fresh unit directly onto its controlled Grove Battlefield to fortify against enemy Base threat', () => {
+    const s0 = createGame({
+      seed: 206,
+      p0DeckId: 'darius-noxian-legion',
+      p1DeckId: 'darius-noxian-legion',
+      firstPlayer: 1,
+      skipMulligan: true,
+      fixedBattlefields: ['ogn-280-298', 'ogn-291-298'], // BF-0 is Grove (Hold: Draw 1!)
+    });
+    while (s0.players[1].runes.length < 5 && s0.players[1].runeDeck.length > 0) {
+      const r = s0.players[1].runeDeck.shift()!;
+      r.exhausted = false;
+      s0.players[1].runes.push(r);
+    }
+    s0.players[1].championZone = null;
+    s0.players[1].hand = [{ uid: 'h-4m', cardId: 'ogn-012-298', owner: 1, controller: 1 }]; // 4M unit
+    // AI holds Grove with a lone exhausted 2M unit; human has a 5M Darius waiting in Base!
+    deployUnitFromCard(s0, 1, { uid: 'lone-2m', cardId: 'ogn-010-298', owner: 1, controller: 1 }, 'bf-0', false);
+    s0.battlefields[0].controller = 1;
+    deployUnitFromCard(s0, 0, { uid: 'foe-threat', cardId: 'ogn-027-298', owner: 0, controller: 0 }, 'base-0', false);
+
+    const act = chooseAiAction(s0, 1, 'hard');
+    expect(act.type).toBe('PLAY_CARD');
+    if (act.type === 'PLAY_CARD') {
+      expect(act.location).toBe('bf-0'); // Fortifies Grove directly instead of leaving it to die!
+    }
+  });
 });

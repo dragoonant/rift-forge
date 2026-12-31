@@ -880,9 +880,17 @@ export function legalActions(state: GameState): Action[] {
         byDest.set(dest, list);
       }
     }
-    // Add coordinated full-squad move action whenever 2+ ready units can move to the same Battlefield
+    // Add coordinated multi-unit squad moves (pairs + full squad) whenever 2+ ready units can move to a Battlefield
     for (const [dest, uids] of byDest.entries()) {
       if (uids.length >= 2 && isBattlefieldLoc(dest)) {
+        // Pair subsets (when 3..5 ready units) unlock split-lane Double Conquers (Core Rules 144.3)
+        if (uids.length >= 3 && uids.length <= 5) {
+          for (let i = 0; i < uids.length; i++) {
+            for (let j = i + 1; j < uids.length; j++) {
+              actions.push({ type: 'MOVE_UNITS', unitUids: [uids[i], uids[j]], destination: dest });
+            }
+          }
+        }
         actions.push({ type: 'MOVE_UNITS', unitUids: uids, destination: dest });
       }
     }
