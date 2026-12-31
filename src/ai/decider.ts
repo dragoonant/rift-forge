@@ -82,6 +82,9 @@ const DAMAGE_SPELL_IDS = new Set([
   'ogn-248-298', // Icathian Rain (6x2 dmg)
   'ogn-127-298', // Cannon Barrage (2 to all foes in combat)
   'ogn-268-298', // Bullet Time (X dmg to all foes at BF)
+  'ogs-002-024', // Firestorm (3 to all foes at BF)
+  'ogs-003-024', // Incinerate (2 dmg at BF)
+  'ogs-022-024', // Final Spark, Lux (8 dmg)
 ]);
 
 // Pure temporary combat tricks (expire at end of turn/combat) — HOLD BACK for Showdowns / winning assaults!
@@ -99,6 +102,7 @@ const TEMP_COMBAT_TRICK_IDS = new Set([
   'ogn-207-298', // Call to Glory (Reaction: +3M)
   'ogn-266-298', // Siphon Power (Reaction: +1 allies / -1 foes at BF)
   'ogn-233-298', // Grand Strategem (Action: +5M to all allies)
+  'ogs-024-024', // Decisive Strike, Garen (Action: +2M to all allies)
 ]);
 
 // Counterspells and defensive rescue Reactions — hold open Runes when controlling a key Battlefield!
@@ -115,6 +119,9 @@ const REACTIVE_ANSWER_IDS = new Set([
   'ogn-206-298', // Back to Back
   'ogn-207-298', // Call to Glory
   'ogn-266-298', // Siphon Power
+  'ogs-011-024', // Flash (Reaction retreat up to 2 allies to Base)
+  'ogs-020-024', // Highlander, Yi (Reaction save unit from death)
+  'ogs-003-024', // Incinerate (Action 2 dmg)
 ]);
 
 // Approximate Might swing a Showdown Action/Reaction card provides when cast during a Battlefield Assault!

@@ -211,6 +211,16 @@ function queryUnitBaseArithmeticMight(
     // Dr. Mundo, Expert: +1 for each card in your trash
     might += player.trash.length;
   }
+  if (unit.cardId === 'ogs-004-024' && player.runes.length >= 8) {
+    // Master Yi, Meditative: While you have 8+ runes, +4 Might
+    might += 4;
+  }
+  if (player.legendCardId === 'ogs-019-024' && role === 'defender' && bfIdx !== null) {
+    // Wuju Bladesman (Master Yi Legend): While a friendly unit defends alone, +2 Might
+    if (unitsAt(state, unit.location, seat).length === 1) {
+      might += 2;
+    }
+  }
 
   // Battlefield static Might aura
   if (bf && bf.cardId === 'ogn-294-298') {
@@ -221,8 +231,8 @@ function queryUnitBaseArithmeticMight(
   // Friendly unit aura Might boosts
   for (const other of state.units) {
     if (other.controller !== seat || other.uid === unit.uid || other.location !== unit.location) continue;
-    if (other.cardId === 'ogn-243-298') {
-      // Darius, Executioner: Other friendly units here have +1 Might
+    if (other.cardId === 'ogn-243-298' || other.cardId === 'ogs-013-024') {
+      // Darius, Executioner / Garen, Commander: Other friendly units here have +1 Might
       might += 1;
     }
     if (other.cardId === 'ogn-151-298' && unit.buffs > 0 && bfIdx !== null) {

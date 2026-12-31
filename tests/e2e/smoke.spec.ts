@@ -16,7 +16,7 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     // Rule 42: Release badge visible above fold
     const badge = page.getByTestId('release-version-badge');
     await expect(badge).toBeVisible();
-    await expect(badge).toContainText('v0.5.2');
+    await expect(badge).toContainText('v0.6.0');
 
     // Rule 24: userSelect === none on body
     const userSelect = await page.evaluate(() => getComputedStyle(document.body).userSelect);
@@ -24,9 +24,16 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
 
     await page.screenshot({ path: path.join(OUT, 'title-desktop.png') });
 
-    // Open Deck Picker
+    // Open Deck Picker — verify overhauled scalable Championship Legend Roster & Tournament Pedigrees
     await page.getByTestId('btn-quick-duel').click();
     await expect(page.getByTestId('btn-start-match')).toBeVisible();
+    await expect(page.getByTestId('legend-roster-browser')).toBeVisible();
+    await expect(page.getByTestId('tourney-badge-0')).toBeVisible();
+    await expect(page.getByTestId('tourney-badge-1')).toBeVisible();
+    await expect(page.getByTestId('set-tab-ogs')).toBeVisible();
+    await page.getByTestId('set-tab-ogs').click();
+    await expect(page.getByTestId('roster-tile-annie-dark-child')).toBeVisible();
+    await page.getByTestId('set-tab-all').click();
     await page.screenshot({ path: path.join(OUT, 'picker-desktop.png') });
 
     // Enter match -> Hextech Coin Flip -> Mulligan modal appears -> Keep Opening 4

@@ -9,6 +9,7 @@ export function emptyRunePool(): RunePool {
     energy: 0,
     power: { Fury: 0, Calm: 0, Mind: 0, Body: 0, Chaos: 0, Order: 0 },
     anyPower: 0,
+    spellOnlyEnergy: 0,
     spellOnlyPower: 0,
   };
 }
@@ -17,11 +18,14 @@ export function clearRunePool(pool: RunePool): void {
   pool.energy = 0;
   for (const d of ALL_DOMAINS) pool.power[d] = 0;
   pool.anyPower = 0;
+  pool.spellOnlyEnergy = 0;
   pool.spellOnlyPower = 0;
 }
 
 export interface PaymentPlan {
   poolEnergy: number;
+  poolSpellEnergy: number;
+  tapLuxUnits: string[];
   tapRunes: string[];
   tapEnergyGears: string[];
   useDariusLegend: boolean;
@@ -55,6 +59,8 @@ export function solvePayment(
   const pool = player.runePool;
   const plan: PaymentPlan = {
     poolEnergy: 0,
+    poolSpellEnergy: 0,
+    tapLuxUnits: [],
     tapRunes: [],
     tapEnergyGears: [],
     useDariusLegend: false,
@@ -68,6 +74,22 @@ export function solvePayment(
 
   // --- STEP 1: ENERGY ---
   let remEnergy = Math.max(0, energyCost);
+  // Spell-only energy in pool first when playing a Spell
+  if (opts?.isSpell && (pool.spellOnlyEnergy || 0) > 0) {
+    const takeSpellE = Math.min(remEnergy, pool.spellOnlyEnergy);
+    plan.poolSpellEnergy = takeSpellE;
+    remEnergy -= takeSpellE;
+  }
+  // Ready Lux, Crownguard (`ogs-014-024`): [T]: [Reaction] — Add [2] spell-only energy
+  if (opts?.isSpell && remEnergy > 0) {
+    for (const u of state.units) {
+      if (remEnergy <= 0) break;
+      if (u.controller === seat && !u.exhausted && u.cardId === 'ogs-014-024') {
+        plan.tapLuxUnits.push(u.uid);
+        remEnergy = Math.max(0, remEnergy - 2);
+      }
+    }
+  }
   const fromPoolE = Math.min(remEnergy, pool.energy);
   plan.poolEnergy = fromPoolE;
   remEnergy -= fromPoolE;
@@ -205,6 +227,15 @@ export function executePayment(
 ): void {
   const player = state.players[seat];
   const pool = player.runePool;
+
+  // Spend spell-only energy & tap Lux, Crownguard units (each yields +2 spell-only Energy; leftover stays in pool)
+  if (plan.tapLuxUnits.length > 0) {
+    for (const uuid of plan.tapLuxUnits) {
+      const u = state.units.find((x) => x.uid === uuid);
+      if (u) u.exhausted = true;
+    }
+  }
+  pool.spellOnlyEnergy = Math.max(0, (pool.spellOnlyEnergy || 0) - plan.poolSpellEnergy);
 
   // Spend pool energy
   pool.energy = Math.max(0, pool.energy - plan.poolEnergy);

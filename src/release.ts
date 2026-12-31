@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.5.2',
-  title: 'Runeterra Regional Soundtrack',
+  version: '0.6.0',
+  title: 'Proving Grounds & Roster UI',
 } as const;

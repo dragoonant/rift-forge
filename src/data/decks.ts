@@ -7,6 +7,14 @@ export const DECKS: DeckPreset[] = [
     "name": "Kai'Sa Void Arcana",
     "tagline": "Spell-powered burn, tempo Reactions, and lethal Icathian barrages",
     "archetype": "Spell Tempo",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Open — Guangzhou",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "Guangzhou, China • Sep 2025",
+      "pilot": "FoxSad"
+    },
     "legendId": "ogn-247-298",
     "chosenChampionId": "ogn-039-298",
     "domains": [
@@ -54,6 +62,14 @@ export const DECKS: DeckPreset[] = [
     "name": "Volibear Storm Titans",
     "tagline": "Channel bonus Runes off Mighty bruisers and crush Battlefields with Freljord colossi",
     "archetype": "Mighty Ramp",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "Best-Of Volibear (47th / 1,100+)",
+      "tier": "best-of",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "Malakx"
+    },
     "legendId": "ogn-249-298",
     "chosenChampionId": "ogn-041-298",
     "domains": [
@@ -100,6 +116,14 @@ export const DECKS: DeckPreset[] = [
     "name": "Jinx Zaun Blitz",
     "tagline": "Empty your hand fast for bonus draws, discard-fuelled rockets, and relentless aggression",
     "archetype": "Discard Aggro",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "Best-Of Jinx (#1 Jinx)",
+      "tier": "best-of",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "Eric"
+    },
     "legendId": "ogn-251-298",
     "chosenChampionId": "ogn-030-298",
     "domains": [
@@ -145,6 +169,14 @@ export const DECKS: DeckPreset[] = [
     "name": "Darius Noxian Legion",
     "tagline": "Trigger multi-card Legion chains, flood the frontline, and execute with Noxian Guillotine",
     "archetype": "Legion Midrange",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "Best-Of Darius (Top 64)",
+      "tier": "best-of",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "Puyshpii"
+    },
     "legendId": "ogn-253-298",
     "chosenChampionId": "ogn-027-298",
     "domains": [
@@ -190,6 +222,14 @@ export const DECKS: DeckPreset[] = [
     "name": "Ahri Spirit Control",
     "tagline": "Weaken every attacker, guard Battlefields with Hidden Fox-Fire, and score double Holds",
     "archetype": "Hold Control",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Open — Guangzhou",
+      "placement": "Top 64 & Best-Of Ahri",
+      "tier": "best-of",
+      "location": "Guangzhou, China • Aug 2025",
+      "pilot": "Kale"
+    },
     "legendId": "ogn-255-298",
     "chosenChampionId": "ogn-119a-298",
     "domains": [
@@ -236,6 +276,14 @@ export const DECKS: DeckPreset[] = [
     "name": "Lee Sin Martial Focus",
     "tagline": "Stack +1 Might Buffs, unlock Shielded Tanks, and ready brawlers mid-Showdown",
     "archetype": "Buff Tempo",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "Best-Of Lee Sin (Top 64)",
+      "tier": "best-of",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "LMJeffJones"
+    },
     "legendId": "ogn-257-298",
     "chosenChampionId": "ogn-078-298",
     "domains": [
@@ -282,6 +330,14 @@ export const DECKS: DeckPreset[] = [
     "name": "Yasuo Wind Tempest",
     "tagline": "Weave across Battlefields with free movement, Ganking strikes, and tempo bounces",
     "archetype": "Mobility Tempo",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "Best-Of Yasuo (50th / 1,100+)",
+      "tier": "best-of",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "Ghael Winds"
+    },
     "legendId": "ogn-259-298",
     "chosenChampionId": "ogn-205-298",
     "domains": [
@@ -328,6 +384,14 @@ export const DECKS: DeckPreset[] = [
     "name": "Leona Solari Dawn",
     "tagline": "Stun enemy threats, fuel Radiant Dawn buffs, and lock Battlefields behind Tanks",
     "archetype": "Stun Lockdown",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "Best-Of Leona (#1 Leona)",
+      "tier": "best-of",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "Frodan"
+    },
     "legendId": "ogn-261-298",
     "chosenChampionId": "ogn-238a-298",
     "domains": [
@@ -374,6 +438,14 @@ export const DECKS: DeckPreset[] = [
     "name": "Teemo Bandle Ambush",
     "tagline": "Plant cheap Hidden traps at Battlefields, spring Yordle Reactions, and out-value foes",
     "archetype": "Hidden Ambush",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "Best-Of Teemo (36th / 1,100+)",
+      "tier": "best-of",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "Gorica"
+    },
     "legendId": "ogn-263-298",
     "chosenChampionId": "ogn-197-298",
     "domains": [
@@ -420,6 +492,13 @@ export const DECKS: DeckPreset[] = [
     "name": "Viktor Arcane Swarm",
     "tagline": "Deploy endless Recruit tokens, harvest Deathknell value, and swing with Grand Strategem",
     "archetype": "Token Swarm",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound City Challenge — Shanghai",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "Shanghai, China • Nov 2025"
+    },
     "legendId": "ogn-265-298",
     "chosenChampionId": "ogn-246-298",
     "domains": [
@@ -466,6 +545,13 @@ export const DECKS: DeckPreset[] = [
     "name": "Miss Fortune Bilgewater Raid",
     "tagline": "Deploy straight to open Battlefields, Gank across arenas, and unleash Bullet Time volleys",
     "archetype": "Ganking Raiders",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "Top 64 & Best-Of Miss Fortune",
+      "tier": "best-of",
+      "location": "Houston, TX • Dec 2025"
+    },
     "legendId": "ogn-267-298",
     "chosenChampionId": "ogn-162a-298",
     "domains": [
@@ -512,6 +598,13 @@ export const DECKS: DeckPreset[] = [
     "name": "Sett Arena Boss",
     "tagline": "Save buffed brawlers from death, smash with Showstopper, and dominate contested pits",
     "archetype": "Pit Bruisers",
+    "setCode": "ogn",
+    "tournament": {
+      "event": "Riftbound Regional Open — Hangzhou",
+      "placement": "Top 64 & Best-Of Sett",
+      "tier": "best-of",
+      "location": "Hangzhou, China • Nov 2025"
+    },
     "legendId": "ogn-269-298",
     "chosenChampionId": "ogn-164a-298",
     "domains": [
@@ -552,6 +645,220 @@ export const DECKS: DeckPreset[] = [
       "ogn-164a-298",
       "ogn-240-298",
       "ogn-270-298"
+    ]
+  },
+  {
+    "id": "annie-dark-child",
+    "name": "Annie Dark Child Tempo",
+    "tagline": "Ready 2 Runes every end step to hold up Flash & burn tricks, then slam Tibbers to sweep Battlefields",
+    "archetype": "Burn Tempo",
+    "setCode": "ogs",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "Dhawally"
+    },
+    "legendId": "ogs-017-024",
+    "chosenChampionId": "ogs-010-024",
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "cards": {
+      "ogs-010-024": 2,
+      "ogs-001-024": 2,
+      "ogs-018-024": 2,
+      "ogn-036-298": 2,
+      "ogn-039-298": 2,
+      "ogn-027-298": 2,
+      "ogn-013-298": 3,
+      "ogn-185-298": 3,
+      "ogn-176-298": 3,
+      "ogs-003-024": 3,
+      "ogs-002-024": 2,
+      "ogs-011-024": 3,
+      "ogn-009-298": 3,
+      "ogn-008-298": 2,
+      "ogn-169-298": 3,
+      "ogn-168-298": 2
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "ogn-296-298",
+      "ogn-298-298",
+      "ogn-285-298"
+    ],
+    "showcaseIds": [
+      "ogs-017-024",
+      "ogs-010-024",
+      "ogs-001-024",
+      "ogs-018-024"
+    ]
+  },
+  {
+    "id": "masteryi-wuju-ramp",
+    "name": "Master Yi Wuju Ramp",
+    "tagline": "Defend Battlefields solo with +2 Might Wuju protection, ramp past 8 Runes, and close with Honed Yi",
+    "archetype": "Ramp Midrange",
+    "setCode": "ogs",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "2nd Place — Finalist",
+      "tier": "silver",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "Blargh1111"
+    },
+    "legendId": "ogs-019-024",
+    "chosenChampionId": "ogs-009-024",
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "cards": {
+      "ogs-009-024": 2,
+      "ogs-004-024": 2,
+      "ogs-020-024": 2,
+      "ogs-005-024": 2,
+      "ogs-008-024": 2,
+      "ogn-134-298": 3,
+      "ogn-138-298": 3,
+      "ogn-045-298": 3,
+      "ogn-043-298": 3,
+      "ogn-058-298": 3,
+      "ogn-050-298": 2,
+      "ogn-064-298": 2,
+      "ogn-077-298": 2,
+      "ogn-055-298": 2,
+      "ogn-137-298": 2,
+      "ogn-148-298": 2,
+      "ogn-158a-298": 2
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-126-298": 6
+    },
+    "battlefields": [
+      "ogn-280-298",
+      "ogn-282-298",
+      "ogn-284-298"
+    ],
+    "showcaseIds": [
+      "ogs-019-024",
+      "ogs-009-024",
+      "ogs-004-024",
+      "ogs-020-024"
+    ]
+  },
+  {
+    "id": "lux-final-spark",
+    "name": "Lux Final Spark Control",
+    "tagline": "Ramp spells with Crownguard, chain 5+ cost haymakers for free card draw, and obliterate threats with Final Spark",
+    "archetype": "Big-Spell Control",
+    "setCode": "ogs",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "Best-Of Lux (#1 Lux)",
+      "tier": "best-of",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "ryanempire"
+    },
+    "legendId": "ogs-021-024",
+    "chosenChampionId": "ogs-014-024",
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "cards": {
+      "ogs-014-024": 2,
+      "ogs-006-024": 2,
+      "ogs-022-024": 2,
+      "ogs-012-024": 3,
+      "ogs-015-024": 2,
+      "ogn-085-298": 3,
+      "ogn-105-298": 3,
+      "ogn-114-298": 2,
+      "ogn-083-298": 2,
+      "ogn-209-298": 3,
+      "ogn-213-298": 2,
+      "ogn-211-298": 3,
+      "ogn-216-298": 3,
+      "ogn-096-298": 2,
+      "ogn-222-298": 2,
+      "ogn-239-298": 2,
+      "ogn-234-298": 1
+    },
+    "runes": {
+      "ogn-089a-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "ogn-276-298",
+      "ogn-293-298",
+      "ogn-295-298"
+    ],
+    "showcaseIds": [
+      "ogs-021-024",
+      "ogs-014-024",
+      "ogs-006-024",
+      "ogs-022-024"
+    ]
+  },
+  {
+    "id": "garen-demacian-vanguard",
+    "name": "Garen Demacian Vanguard",
+    "tagline": "Flood Battlefields with 4+ Vanguard units to trigger Might of Demacia draws and cleave foes with Decisive Strike",
+    "archetype": "Vanguard Swarm",
+    "setCode": "ogs",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Houston",
+      "placement": "Best-Of Garen (#1 Garen)",
+      "tier": "best-of",
+      "location": "Houston, TX • Dec 2025",
+      "pilot": "RiftboundTee"
+    },
+    "legendId": "ogs-023-024",
+    "chosenChampionId": "ogs-013-024",
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "cards": {
+      "ogs-013-024": 2,
+      "ogs-007-024": 2,
+      "ogs-024-024": 3,
+      "ogs-015-024": 3,
+      "ogs-016-024": 2,
+      "ogs-008-024": 2,
+      "ogn-134-298": 3,
+      "ogn-128-298": 2,
+      "ogn-211-298": 3,
+      "ogn-222-298": 3,
+      "ogn-216-298": 3,
+      "ogn-218-298": 3,
+      "ogn-219-298": 2,
+      "ogn-206-298": 2,
+      "ogn-213-298": 2,
+      "ogn-234-298": 2
+    },
+    "runes": {
+      "ogn-126-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "ogn-276-298",
+      "ogn-284-298",
+      "ogn-288-298"
+    ],
+    "showcaseIds": [
+      "ogs-023-024",
+      "ogs-013-024",
+      "ogs-007-024",
+      "ogs-024-024"
     ]
   }
 ];

@@ -1952,3 +1952,471 @@ button.rf-pile-stack:hover .rf-stack-body {
     padding: 0 3px;
   }
 }
+
+/* --- 13. OVERHAULED SCALABLE CHAMPIONSHIP LEGEND SELECT (16 -> 28 -> 58+ LEGENDS) --- */
+.rf-picker-roster-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 100dvh;
+  padding-bottom: 14px;
+}
+.rf-roster-total-pill {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  vertical-align: middle;
+  color: #bae6fd;
+  background: rgba(14, 116, 144, 0.35);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+.rf-picker-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(210px, 19vw, 265px) minmax(0, 1fr);
+  gap: 10px;
+  padding: 0 14px;
+  align-items: stretch;
+}
+.rf-sanctum-compact {
+  padding: 10px 12px !important;
+  gap: 8px !important;
+  cursor: pointer;
+  transition: border-color 0.18s ease, box-shadow 0.2s ease;
+}
+.rf-bay-active-target.rf-bay-left {
+  box-shadow: 0 0 0 1.5px rgba(56, 189, 248, 0.8), 0 0 22px rgba(56, 189, 248, 0.26);
+}
+.rf-bay-active-target.rf-bay-right {
+  box-shadow: 0 0 0 1.5px rgba(251, 113, 133, 0.8), 0 0 22px rgba(251, 113, 133, 0.26);
+}
+.rf-bay-tag-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rf-set-chip {
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  background: rgba(10, 24, 48, 0.85);
+  color: #fde68a;
+}
+.rf-set-chip.is-ogs {
+  border-color: rgba(56, 189, 248, 0.6);
+  color: #bae6fd;
+}
+.rf-set-chip.is-sfd {
+  border-color: rgba(244, 114, 182, 0.65);
+  color: #fbcfe8;
+}
+
+.rf-bay-hero-row {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rf-bay-cards-compact {
+  flex-shrink: 0;
+  gap: 6px !important;
+}
+.rf-bay-cards-compact .rf-bay-card-main {
+  width: clamp(92px, 8.8vw, 128px);
+}
+.rf-bay-cards-compact .rf-bay-card-sub {
+  width: clamp(74px, 7.2vw, 102px);
+}
+.rf-bay-info-col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  align-items: flex-start;
+  text-align: left;
+}
+.rf-bay-info-col h2 {
+  margin: 0;
+  font-size: clamp(15px, 1.45vw, 20px);
+  line-height: 1.15;
+  color: #fff9e6;
+}
+.rf-bay-tagline {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #cbd5e1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Verified Tournament Pedigree Plaque */
+.rf-tourney-plaque {
+  width: 100%;
+  padding: 6px 9px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, rgba(16, 30, 56, 0.92), rgba(8, 17, 34, 0.86));
+  border: 1px solid rgba(212, 175, 55, 0.48);
+  border-left: 3px solid #e8c872;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.42);
+}
+.rf-tourney-plaque.is-gold {
+  border-color: rgba(250, 204, 21, 0.72);
+  border-left-color: #facc15;
+  background: linear-gradient(90deg, rgba(66, 42, 8, 0.9), rgba(14, 20, 38, 0.9));
+}
+.rf-tourney-plaque.is-silver {
+  border-color: rgba(148, 163, 184, 0.65);
+  border-left-color: #e2e8f0;
+  background: linear-gradient(90deg, rgba(30, 41, 59, 0.92), rgba(12, 20, 38, 0.9));
+}
+.rf-tourney-plaque.is-best-of {
+  border-color: rgba(56, 189, 248, 0.55);
+  border-left-color: #38bdf8;
+}
+.rf-tourney-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 11px;
+  line-height: 1.25;
+}
+.rf-tourney-medal {
+  color: #facc15;
+  font-size: 12px;
+}
+.rf-tourney-plaque.is-silver .rf-tourney-medal {
+  color: #e2e8f0;
+}
+.rf-tourney-plaque.is-best-of .rf-tourney-medal {
+  color: #67e8f9;
+}
+.rf-tourney-place {
+  color: #fef3c7;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+.rf-tourney-pilot {
+  font-size: 10.5px;
+  color: #93c5fd;
+  font-weight: 700;
+}
+.rf-tourney-event {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-top: 1px;
+}
+.rf-tourney-loc {
+  font-size: 10px;
+  color: #94a3b8;
+  letter-spacing: 0.03em;
+}
+.rf-peek-tourney {
+  margin: 3px 0 4px;
+  font-size: 12px;
+  color: #fde68a;
+}
+
+.rf-telemetry-compact {
+  padding: 10px 12px !important;
+  gap: 10px !important;
+  justify-content: space-between;
+}
+.rf-diff-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+/* Lower Scalable Champion Roster Browser */
+.rf-roster-browser {
+  margin: 0 14px;
+  padding: 10px 12px 12px;
+  border-radius: 12px;
+  background: rgba(7, 15, 30, 0.9);
+  border: 1px solid rgba(212, 175, 55, 0.32);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.1), 0 10px 28px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+  min-height: 0;
+}
+.rf-roster-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rf-roster-target-toggle {
+  display: inline-flex;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+.rf-roster-seat-btn {
+  padding: 5px 10px;
+  border: none;
+  background: rgba(12, 24, 46, 0.85);
+  color: #94a3b8;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+}
+.rf-roster-seat-btn.is-active-you {
+  background: linear-gradient(180deg, #0284c7, #0369a1);
+  color: #f0f9ff;
+}
+.rf-roster-seat-btn.is-active-foe {
+  background: linear-gradient(180deg, #dc2626, #991b1b);
+  color: #fff1f2;
+}
+.rf-roster-set-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.rf-roster-tab {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(12, 24, 46, 0.78);
+  color: #cbd5e1;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.rf-roster-tab span {
+  opacity: 0.72;
+  font-weight: 700;
+}
+.rf-roster-tab.is-active {
+  border-color: #e8c872;
+  background: linear-gradient(180deg, rgba(180, 128, 30, 0.45), rgba(24, 34, 58, 0.95));
+  color: #fff9e6;
+}
+.rf-roster-domains {
+  display: inline-flex;
+  gap: 4px;
+}
+.rf-roster-dom-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+  background: rgba(10, 22, 42, 0.85);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.rf-roster-dom-btn.is-active {
+  border-color: var(--dom-col);
+  box-shadow: 0 0 12px var(--dom-col);
+  transform: scale(1.08);
+}
+.rf-roster-search {
+  margin-left: auto;
+  min-width: 190px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(6, 14, 28, 0.92);
+  color: #f8fafc;
+  font-size: 12px;
+}
+.rf-roster-search:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+.rf-roster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 8px;
+  max-height: clamp(220px, 34dvh, 420px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.rf-roster-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(148, 163, 184, 0.28);
+  background: rgba(10, 20, 38, 0.92);
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.rf-roster-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--tile-dom);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+}
+.rf-roster-tile.is-selected-you {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 1px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.45);
+}
+.rf-roster-tile.is-selected-foe {
+  border-color: #fb7185;
+  box-shadow: 0 0 0 1px #fb7185, 0 0 14px rgba(251, 113, 133, 0.45);
+}
+.rf-roster-tile-art {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  background: #081426;
+  overflow: hidden;
+}
+.rf-roster-tile-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+.rf-roster-tile-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rf-font-display);
+  font-size: 20px;
+  font-weight: 800;
+  color: #fde68a;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--tile-dom) 45%, #0a1830), #060d1c);
+}
+.rf-tile-set {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  background: rgba(6, 14, 28, 0.86);
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  color: #fde68a;
+}
+.rf-tile-set.is-ogs {
+  border-color: rgba(56, 189, 248, 0.65);
+  color: #bae6fd;
+}
+.rf-tile-set.is-sfd {
+  border-color: rgba(244, 114, 182, 0.7);
+  color: #fbcfe8;
+}
+.rf-tile-medal {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  background: rgba(6, 14, 28, 0.9);
+  border: 1px solid rgba(56, 189, 248, 0.65);
+  color: #67e8f9;
+}
+.rf-tile-medal.is-gold {
+  background: linear-gradient(180deg, #eab308, #a16207);
+  border-color: #fef08a;
+  color: #fffbeb;
+}
+.rf-tile-medal.is-silver {
+  background: linear-gradient(180deg, #94a3b8, #475569);
+  border-color: #f1f5f9;
+  color: #ffffff;
+}
+.rf-tile-seat-tag {
+  position: absolute;
+  bottom: 4px;
+  right: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 8px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.rf-tile-seat-tag.is-you {
+  background: #0284c7;
+  color: #fff;
+}
+.rf-tile-seat-tag.is-foe {
+  background: #dc2626;
+  color: #fff;
+}
+.rf-tile-seat-tag.is-both {
+  background: linear-gradient(90deg, #0284c7, #dc2626);
+  color: #fff;
+}
+.rf-roster-tile-meta {
+  padding: 5px 7px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rf-roster-tile-name {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fffaf0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rf-roster-tile-sub {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.rf-roster-tile-doms {
+  display: inline-flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.rf-roster-tile-arch {
+  font-size: 9.5px;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rf-roster-empty {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 20px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+@media (max-width: 1160px) {
+  .rf-picker-stage {
+    grid-template-columns: 1fr;
+  }
+  .rf-roster-search {
+    margin-left: 0;
+    flex: 1;
+  }
+}

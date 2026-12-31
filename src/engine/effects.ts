@@ -313,12 +313,14 @@ export function dealDamageToUnit(
   }
 
   let amount = rawAmount + (opts.bonusDamage ?? 0);
-  // Void Gate (`ogn-296-298`): Spells and abilities deal +1 Bonus Damage to units here
+  // Void Gate (`ogn-296-298`) & Annie, Fiery (`ogs-001-024`): Spells and abilities deal +1 Bonus Damage
   if (!opts.isCombat) {
     const bfIdx = locToBfIndex(unit.location);
     if (bfIdx !== null && state.battlefields[bfIdx].cardId === 'ogn-296-298') {
       amount += 1;
     }
+    const fieryAnnies = state.units.filter((u) => u.controller === opts.sourceSeat && u.cardId === 'ogs-001-024').length;
+    amount += fieryAnnies;
   }
 
   unit.damage += amount;
@@ -385,8 +387,22 @@ export function killUnit(
   const player = state.players[ownerSeat];
   const def = CARDS[unit.cardId];
 
-  // Replacement 1: Zhonya's Hourglass (`ogn-077-298`) — automatic save if present in base
+  // Replacement 0: Highlander, Yi (`ogs-020-024`) — next time it would die this turn, heal, exhaust & recall
   if (!opts?.skipReplacements) {
+    if (unit.saveFromDeathThisTurn) {
+      unit.saveFromDeathThisTurn = false;
+      unit.damage = 0;
+      unit.exhausted = true;
+      recallUnit(state, unit, 'saved by Highlander');
+      logEvent(state, ownerSeat, 'TRIGGER_FIRE', `Highlander saved ${def.fullName} — healed, exhausted, and recalled to Base!`, {
+        sourceCardId: 'ogs-020-024',
+        targetCardId: unit.cardId,
+        targetUid: unit.uid,
+        targetLocation: baseOf(ownerSeat),
+      });
+      return false;
+    }
+
     const zhonyaIdx = player.gear.findIndex((g) => g.cardId === 'ogn-077-298');
     if (zhonyaIdx >= 0) {
       const [z] = player.gear.splice(zhonyaIdx, 1);
@@ -1008,6 +1024,14 @@ export function triggerOnPlayUnit(
     case 'ogn-164a-298': // Sett, Brawler: buff me
       buffUnit(state, unit, id);
       break;
+    case 'ogs-010-024': // Annie, Stubborn: When you play me, return a spell from your trash to your hand
+      if (player.trash.some((c) => CARDS[c.cardId]?.cardType === 'Spell')) {
+        queueTrigger(state, { controller: seat, sourceUid: unit.uid, sourceCardId: id, effectId: 'play-ogs-010-024', label: 'Annie, Stubborn: Return a Spell from Trash to Hand' });
+      }
+      break;
+    case 'ogs-018-024': // Tibbers, Annie: When you play me, deal 3 to all units at battlefields
+      queueTrigger(state, { controller: seat, sourceUid: unit.uid, sourceCardId: id, effectId: 'play-ogs-018-024', label: 'Tibbers, Annie: Deal 3 to all Battlefield units' });
+      break;
     case 'ogn-188-298': // Zaunite Bouncer: bounce another unit at a battlefield
       queueTrigger(state, { controller: seat, sourceUid: unit.uid, sourceCardId: id, effectId: 'play-bouncer', label: 'Zaunite Bouncer: Return another battlefield unit to hand' });
       break;
@@ -1187,6 +1211,12 @@ export function triggerOnConquer(
     logEvent(state, seat, 'TRIGGER_FIRE', 'The Boss readied after conquering!', { sourceCardId: 'ogn-269-298' });
   }
 
+  // Might of Demacia (Garen Legend `ogs-023-024`): When you conquer, if you have 4+ units at that battlefield, draw 2
+  if (player.legendCardId === 'ogs-023-024' && myUnitsHere.length >= 4) {
+    drawCards(state, seat, 2, 'ogs-023-024');
+    logEvent(state, seat, 'TRIGGER_FIRE', 'Might of Demacia triggered (4+ units conquered) — drew 2 cards!', { sourceCardId: 'ogs-023-024', battlefieldIndex: bfIdx, amount: 2 });
+  }
+
   // Super Mega Death Rocket! (`ogn-252-298`) in trash: discard 1 to return to hand
   if (player.trash.some((c) => c.cardId === 'ogn-252-298') && player.hand.length > 0) {
     queueTrigger(state, { controller: seat, sourceUid: `smdr-${seat}`, sourceCardId: 'ogn-252-298', effectId: 'trig-smdr-return', label: 'Super Mega Death Rocket!: Discard 1 to return from Trash to hand', targetBattlefield: bfIdx });
@@ -1350,9 +1380,10 @@ export function triggerOnStartBeginning(state: GameState, seat: Seat): void {
 
 export function triggerOnEndTurn(state: GameState, seat: Seat): void {
   const player = state.players[seat];
-  // Sona, Harmonious (`ogn-073-298`): if at battlefield, ready up to 4 friendly runes
+  // Sona, Harmonious (`ogn-073-298`) + Targon's Peak + Dark Child (Annie Legend `ogs-017-024`): ready runes at end of turn
   const sonas = state.units.filter((u) => u.controller === seat && u.cardId === 'ogn-073-298' && isBattlefieldLoc(u.location));
-  let toReady = sonas.length * 4 + player.delayedEndReadyRunes;
+  const darkChildReady = player.legendCardId === 'ogs-017-024' ? 2 : 0;
+  let toReady = sonas.length * 4 + player.delayedEndReadyRunes + darkChildReady;
   player.delayedEndReadyRunes = 0;
   if (toReady > 0) {
     let readied = 0;
@@ -2293,6 +2324,161 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       return;
     }
 
+    // ==================== PROVING GROUNDS (OGS) SPELLS & TRIGGERS ====================
+    case 'ogs-002-024': { // Firestorm: Deal 3 to all enemy units at a battlefield
+      const validBfs = ([0, 1] as const).filter((i) => unitsAt(state, bfLoc(i), opp).length > 0);
+      if (validBfs.length === 0) return;
+      if (validBfs.length === 1) {
+        const foes = [...unitsAt(state, bfLoc(validBfs[0]), opp)];
+        for (const u of foes) dealSpellDmg(u, 3);
+        return;
+      }
+      requestChoice(state, {
+        kind: 'choose_mode',
+        seat,
+        sourceCardId: 'ogs-002-024',
+        prompt: 'Firestorm — Choose a Battlefield to deal 3 damage to all enemy units there',
+        min: 1,
+        max: 1,
+        options: validBfs.map((i) => ({ id: bfLoc(i), label: locLabel(bfLoc(i)), location: bfLoc(i), zone: 'battlefield' })),
+        resume: { op: 'ogs_firestorm', bonusDmg, sourceCardId: 'ogs-002-024', isSpell: true },
+      });
+      return;
+    }
+    case 'ogs-003-024': { // Incinerate: Deal 2 to a unit at a battlefield
+      const pool = filterTargetableUnits(state, seat, state.units.filter((u) => isBattlefieldLoc(u.location)), fromBf);
+      if (pool.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ogs-003-024',
+        prompt: 'Incinerate — Choose a Battlefield unit to deal 2 damage',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, pool),
+        resume: { op: 'dmg_unit', amount: 2, bonusDmg, sourceCardId: 'ogs-003-024', isSpell: true },
+      });
+      return;
+    }
+    case 'ogs-008-024': { // Gentlemen's Duel: Friendly unit +3 Might this turn, then fights an enemy unit
+      const allies = state.units.filter((u) => u.controller === seat);
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf);
+      if (allies.length === 0 || foes.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ogs-008-024',
+        prompt: "Gentlemen's Duel (1/2) — Choose a friendly unit to gain +3 Might this turn and duel",
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: { op: 'ogs_gentlemens_duel_1', sourceCardId: 'ogs-008-024', isSpell: true },
+      });
+      return;
+    }
+    case 'ogs-011-024': { // Flash: Move up to 2 friendly units to base
+      const pool = state.units.filter(
+        (u) => u.controller === seat && isBattlefieldLoc(u.location) && state.battlefields[locToBfIndex(u.location)!].cardId !== 'ogn-295-298'
+      );
+      if (pool.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ogs-011-024',
+        prompt: 'Flash — Choose up to 2 friendly units to move to Base',
+        min: 0,
+        max: Math.min(2, pool.length),
+        options: unitOptions(state, pool),
+        resume: { op: 'ogs_flash', sourceCardId: 'ogs-011-024', isSpell: true },
+      });
+      return;
+    }
+    case 'ogs-012-024': { // Blast of Power: Kill a unit at a battlefield
+      const pool = filterTargetableUnits(state, seat, state.units.filter((u) => isBattlefieldLoc(u.location)), fromBf);
+      if (pool.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ogs-012-024',
+        prompt: 'Blast of Power — Choose a Battlefield unit to kill',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, pool),
+        resume: { op: 'kill_unit_final', sourceCardId: 'ogs-012-024', bySpell: true },
+      });
+      return;
+    }
+    case 'ogs-015-024': { // Recruit the Vanguard: Play four 1M Recruit tokens
+      const locs = validUnitDeployLocations(state, seat, 'tok-recruit');
+      const dest = locs.find((l) => isBattlefieldLoc(l)) ?? baseOf(seat);
+      for (let i = 0; i < 4; i++) {
+        playToken(state, seat, 'tok-recruit', dest, false, 'ogs-015-024');
+      }
+      return;
+    }
+    case 'ogs-020-024': { // Highlander, Yi: Next time friendly unit would die this turn, heal, exhaust & recall
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (allies.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ogs-020-024',
+        prompt: 'Highlander — Choose a friendly unit to save from death this turn',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: { op: 'ogs_highlander', sourceCardId: 'ogs-020-024', isSpell: true },
+      });
+      return;
+    }
+    case 'ogs-022-024': { // Final Spark, Lux: Deal 8 to a unit
+      const pool = filterTargetableUnits(state, seat, state.units, fromBf);
+      if (pool.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ogs-022-024',
+        prompt: 'Final Spark — Choose any unit to deal 8 damage',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, pool),
+        resume: { op: 'dmg_unit', amount: 8, bonusDmg, sourceCardId: 'ogs-022-024', isSpell: true },
+      });
+      return;
+    }
+    case 'ogs-024-024': { // Decisive Strike, Garen: Give friendly units +2 Might this turn
+      for (const u of state.units) {
+        if (u.controller === seat) {
+          u.tempMightTurn += 2;
+        }
+      }
+      logEvent(state, seat, 'STAT_MOD', 'Decisive Strike gave all friendly units +2 Might this turn!', { sourceCardId: 'ogs-024-024', amount: 2 });
+      return;
+    }
+    case 'play-ogs-010-024': { // Annie, Stubborn: Return a Spell from Trash to Hand
+      const spells = player.trash.filter((c) => CARDS[c.cardId]?.cardType === 'Spell');
+      if (spells.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ogs-010-024',
+        prompt: 'Annie, Stubborn — Choose a Spell from your Trash to return to Hand',
+        min: 1,
+        max: 1,
+        options: spells.map((c) => ({ id: c.uid, label: CARDS[c.cardId]?.fullName ?? 'Spell', cardId: c.cardId, uid: c.uid, zone: 'trash' })),
+        resume: { op: 'ogs_annie_return_spell', sourceCardId: 'ogs-010-024' },
+      });
+      return;
+    }
+    case 'play-ogs-018-024': { // Tibbers, Annie: Deal 3 to all units at battlefields
+      const victims = state.units.filter((u) => isBattlefieldLoc(u.location));
+      for (const u of victims) {
+        const res = dealDamageToUnit(state, u, 3, { sourceSeat: seat, sourceCardId: 'ogs-018-024', sourceUid: item.sourceUid });
+        if (res.lethal) killUnit(state, u, { sourceSeat: seat, sourceCardId: 'ogs-018-024' });
+      }
+      return;
+    }
+
     default:
       break;
   }
@@ -3017,6 +3203,73 @@ export function resumePendingChoice(
       }
       return;
     }
+    case 'ogs_firestorm': {
+      const loc = selectedIds[0] as LocationId;
+      if (isBattlefieldLoc(loc)) {
+        const foes = [...unitsAt(state, loc, opp)];
+        for (const u of foes) applyDmg(u, 3);
+      }
+      return;
+    }
+    case 'ogs_gentlemens_duel_1': {
+      const ally = getUnit(state, selectedIds[0]);
+      if (!ally) return;
+      checkDreamingTree(state, seat, ally);
+      ally.tempMightTurn += 3;
+      logEvent(state, seat, 'STAT_MOD', `${CARDS[ally.cardId].fullName} gained +3 Might this turn from Gentlemen's Duel.`, { sourceCardId: srcId, targetCardId: ally.cardId, targetUid: ally.uid, amount: 3 });
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp));
+      if (foes.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: srcId,
+        prompt: "Gentlemen's Duel (2/2) — Choose an enemy unit to duel",
+        min: 1,
+        max: 1,
+        options: unitOptions(state, foes),
+        resume: { op: 'ogs_gentlemens_duel_2', allyUid: ally.uid, sourceCardId: srcId, isSpell: true },
+      });
+      return;
+    }
+    case 'ogs_gentlemens_duel_2': {
+      const ally = getUnit(state, String(r.allyUid));
+      const foe = getUnit(state, selectedIds[0]);
+      if (!ally || !foe) return;
+      payDeflectIfNeeded(state, seat, foe);
+      const allyM = queryUnitMight(state, ally);
+      const foeM = queryUnitMight(state, foe);
+      const r1 = dealDamageToUnit(state, foe, allyM, { sourceSeat: seat, sourceCardId: srcId, isSpell: true });
+      const r2 = dealDamageToUnit(state, ally, foeM, { sourceSeat: opp, sourceCardId: srcId, isSpell: true });
+      if (r1.lethal) killUnit(state, foe, { sourceSeat: seat, sourceCardId: srcId, bySpell: true });
+      if (r2.lethal) killUnit(state, ally, { sourceSeat: opp, sourceCardId: srcId, bySpell: true });
+      return;
+    }
+    case 'ogs_flash': {
+      const toMove = selectedIds.map((id) => getUnit(state, id)).filter((u): u is BoardUnit => Boolean(u));
+      if (toMove.length > 0) {
+        for (const u of toMove) checkDreamingTree(state, seat, u);
+        moveUnits(state, toMove, baseOf(seat), { exhaust: false, sourceCardId: srcId, movingSeat: seat });
+      }
+      return;
+    }
+    case 'ogs_highlander': {
+      const u = getUnit(state, selectedIds[0]);
+      if (u) {
+        checkDreamingTree(state, seat, u);
+        u.saveFromDeathThisTurn = true;
+        logEvent(state, seat, 'STAT_MOD', `${CARDS[u.cardId].fullName} is protected by Highlander this turn!`, { sourceCardId: srcId, targetCardId: u.cardId, targetUid: u.uid });
+      }
+      return;
+    }
+    case 'ogs_annie_return_spell': {
+      const idx = player.trash.findIndex((c) => c.uid === selectedIds[0]);
+      if (idx >= 0) {
+        const [spell] = player.trash.splice(idx, 1);
+        player.hand.push(spell);
+        logEvent(state, seat, 'DRAW', `${seatLabel(seat)} returned ${CARDS[spell.cardId]?.fullName ?? 'Spell'} from Trash to Hand with Annie, Stubborn.`, { sourceCardId: srcId, targetCardId: spell.cardId });
+      }
+      return;
+    }
     default:
       break;
   }
@@ -3036,6 +3289,8 @@ export function deployUnitFromCard(
   const selfEntersReady =
     paidAccelerate ||
     id === 'ogn-159-298' || // Warwick, Hunter: I enter ready
+    id === 'ogs-009-024' || // Master Yi, Honed: I enter ready
+    id === 'ogs-016-024' || // Vanguard Attendant: I enter ready
     (id === 'ogn-035-298' && state.battlefields.some((bf) => bf.controller === opp)) || // Vayne, Hunter
     (id === 'ogn-079a-298' && state.players[opp].points >= state.victoryScore - 3) || // Leona, Zealot
     player.unitsEnterReadyThisTurn ||

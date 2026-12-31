@@ -68,11 +68,26 @@ export interface CardDef {
   activatedExhausts?: boolean;
 }
 
+export interface TournamentInfo {
+  /** Official tournament or championship name */
+  event: string;
+  /** Placement achieved (e.g. "1st Place — Champion", "Best-Of Lux (#1)") */
+  placement: string;
+  /** Medal tier for badge styling */
+  tier: 'gold' | 'silver' | 'bronze' | 'best-of';
+  /** City / Country and Date (e.g. "Houston, TX • Dec 2025") */
+  location: string;
+  /** Winning / Best-Of pilot handle */
+  pilot?: string;
+}
+
 export interface DeckPreset {
   id: string;
   name: string;
   tagline: string;
   archetype: string;
+  setCode?: 'ogn' | 'ogs' | 'sfd' | 'unl' | 'ven' | 'rad' | 'custom';
+  tournament?: TournamentInfo;
   legendId: string;
   chosenChampionId: string;
   domains: [Domain, Domain];
@@ -114,6 +129,7 @@ export interface BoardUnit {
   tempShieldCombat: number;
   combatRole: 'none' | 'attacker' | 'defender';
   killOnDamageThisTurn?: boolean;
+  saveFromDeathThisTurn?: boolean;
   recallSaveCost?: Domain | 'Any' | null;
   playedFromHidden?: boolean;
   usedModesThisTurn?: string[];
@@ -161,6 +177,7 @@ export interface RunePool {
   energy: number;
   power: Record<Domain, number>;
   anyPower: number;
+  spellOnlyEnergy: number;
   spellOnlyPower: number;
 }
 

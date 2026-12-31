@@ -5023,6 +5023,587 @@ export const BASE_CARDS: Record<string, CardDef> = {
     "keywords": [],
     "rulesText": "When you conquer here, discard 1, then draw 1.",
     "effectId": "ogn-298-298"
+  },
+  "ogs-001-024": {
+    "id": "ogs-001-024",
+    "name": "Annie",
+    "subtitle": "Fiery",
+    "fullName": "Annie, Fiery",
+    "setCode": "ogs",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Annie",
+      "Noxus"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "Your spells and abilities deal 1 Bonus Damage.",
+    "effectId": "ogs-001-024"
+  },
+  "ogs-002-024": {
+    "id": "ogs-002-024",
+    "name": "Firestorm",
+    "fullName": "Firestorm",
+    "setCode": "ogs",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 6,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Deal 3 to all enemy units at a battlefield.",
+    "effectId": "ogs-002-024"
+  },
+  "ogs-003-024": {
+    "id": "ogs-003-024",
+    "name": "Incinerate",
+    "fullName": "Incinerate",
+    "setCode": "ogs",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Deal 2 to a unit at a battlefield.",
+    "effectId": "ogs-003-024"
+  },
+  "ogs-004-024": {
+    "id": "ogs-004-024",
+    "name": "Master Yi",
+    "subtitle": "Meditative",
+    "fullName": "Master Yi, Meditative",
+    "setCode": "ogs",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Master Yi",
+      "Ionia"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "While you have 8+ runes, I have +4 Might.",
+    "effectId": "ogs-004-024"
+  },
+  "ogs-005-024": {
+    "id": "ogs-005-024",
+    "name": "Zephyr Sage",
+    "fullName": "Zephyr Sage",
+    "setCode": "ogs",
+    "rarity": "Uncommon",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Ionia",
+      "Bird"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 6,
+    "keywords": [
+      "Shield"
+    ],
+    "shieldValue": 1,
+    "rulesText": "Shield",
+    "effectId": "ogs-005-024"
+  },
+  "ogs-006-024": {
+    "id": "ogs-006-024",
+    "name": "Lux",
+    "subtitle": "Illuminated",
+    "fullName": "Lux, Illuminated",
+    "setCode": "ogs",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Lux",
+      "Demacia"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When you play a spell that costs 5 Energy or more, give me +3 Might this turn.",
+    "effectId": "ogs-006-024"
+  },
+  "ogs-007-024": {
+    "id": "ogs-007-024",
+    "name": "Garen",
+    "subtitle": "Rugged",
+    "fullName": "Garen, Rugged",
+    "setCode": "ogs",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Elite",
+      "Garen",
+      "Demacia"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Assault"
+    ],
+    "assaultValue": 2,
+    "rulesText": "Assault 2, Shield 2",
+    "effectId": "ogs-007-024"
+  },
+  "ogs-008-024": {
+    "id": "ogs-008-024",
+    "name": "Gentlemen's Duel",
+    "fullName": "Gentlemen's Duel",
+    "setCode": "ogs",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 6,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Give a friendly unit +3 Might this turn. Then choose an enemy unit. They deal damage equal to their Mights to each other.",
+    "effectId": "ogs-008-024"
+  },
+  "ogs-009-024": {
+    "id": "ogs-009-024",
+    "name": "Master Yi",
+    "subtitle": "Honed",
+    "fullName": "Master Yi, Honed",
+    "setCode": "ogs",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Master Yi",
+      "Ionia"
+    ],
+    "energy": 7,
+    "power": 1,
+    "might": 6,
+    "keywords": [
+      "Ganking"
+    ],
+    "rulesText": "Ganking • I enter ready.",
+    "effectId": "ogs-009-024"
+  },
+  "ogs-010-024": {
+    "id": "ogs-010-024",
+    "name": "Annie",
+    "subtitle": "Stubborn",
+    "fullName": "Annie, Stubborn",
+    "setCode": "ogs",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Annie",
+      "Noxus"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When you play me, return a spell from your trash to your hand.",
+    "effectId": "ogs-010-024"
+  },
+  "ogs-011-024": {
+    "id": "ogs-011-024",
+    "name": "Flash",
+    "fullName": "Flash",
+    "setCode": "ogs",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Move up to 2 friendly units to base.",
+    "effectId": "ogs-011-024"
+  },
+  "ogs-012-024": {
+    "id": "ogs-012-024",
+    "name": "Blast of Power",
+    "fullName": "Blast of Power",
+    "setCode": "ogs",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 6,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Kill a unit at a battlefield.",
+    "effectId": "ogs-012-024"
+  },
+  "ogs-013-024": {
+    "id": "ogs-013-024",
+    "name": "Garen",
+    "subtitle": "Commander",
+    "fullName": "Garen, Commander",
+    "setCode": "ogs",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Elite",
+      "Garen",
+      "Demacia"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "Other friendly units have +1 Might here.",
+    "effectId": "ogs-013-024"
+  },
+  "ogs-014-024": {
+    "id": "ogs-014-024",
+    "name": "Lux",
+    "subtitle": "Crownguard",
+    "fullName": "Lux, Crownguard",
+    "setCode": "ogs",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Lux",
+      "Demacia"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Add 2 Energy . Use only to play spells.",
+    "effectId": "ogs-014-024",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "ogs-015-024": {
+    "id": "ogs-015-024",
+    "name": "Recruit the Vanguard",
+    "fullName": "Recruit the Vanguard",
+    "setCode": "ogs",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 6,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Play four 1 Might Recruit unit tokens.",
+    "effectId": "ogs-015-024"
+  },
+  "ogs-016-024": {
+    "id": "ogs-016-024",
+    "name": "Vanguard Attendant",
+    "fullName": "Vanguard Attendant",
+    "setCode": "ogs",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Elite",
+      "Demacia"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "I enter ready.",
+    "effectId": "ogs-016-024"
+  },
+  "ogs-017-024": {
+    "id": "ogs-017-024",
+    "name": "Dark Child",
+    "subtitle": "Starter",
+    "fullName": "Dark Child, Starter",
+    "setCode": "ogs",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Annie"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "At the end of your turn, ready up to 2 runes.",
+    "effectId": "ogs-017-024"
+  },
+  "ogs-018-024": {
+    "id": "ogs-018-024",
+    "name": "Tibbers",
+    "subtitle": "Annie",
+    "fullName": "Tibbers, Annie",
+    "setCode": "ogs",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Annie"
+    ],
+    "energy": 8,
+    "power": 2,
+    "might": 7,
+    "keywords": [],
+    "rulesText": "When you play me, deal 3 to all units at battlefields.",
+    "effectId": "ogs-018-024"
+  },
+  "ogs-019-024": {
+    "id": "ogs-019-024",
+    "name": "Wuju Bladesman",
+    "subtitle": "Starter",
+    "fullName": "Wuju Bladesman, Starter",
+    "setCode": "ogs",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "tags": [
+      "Master Yi"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "While a friendly unit defends alone, it gets +2 Might.",
+    "effectId": "ogs-019-024"
+  },
+  "ogs-020-024": {
+    "id": "ogs-020-024",
+    "name": "Highlander",
+    "subtitle": "Yi",
+    "fullName": "Highlander, Yi",
+    "setCode": "ogs",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "tags": [
+      "Master Yi"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Choose a friendly unit. The next time it would die this turn, heal it, exhaust it, and recall it instead.",
+    "effectId": "ogs-020-024"
+  },
+  "ogs-021-024": {
+    "id": "ogs-021-024",
+    "name": "Lady of Luminosity",
+    "subtitle": "Starter",
+    "fullName": "Lady of Luminosity, Starter",
+    "setCode": "ogs",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "tags": [
+      "Lux"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you play a spell that costs 5 Energy or more, draw 1.",
+    "effectId": "ogs-021-024"
+  },
+  "ogs-022-024": {
+    "id": "ogs-022-024",
+    "name": "Final Spark",
+    "subtitle": "Lux",
+    "fullName": "Final Spark, Lux",
+    "setCode": "ogs",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "tags": [
+      "Lux"
+    ],
+    "energy": 8,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Deal 8 to a unit.",
+    "effectId": "ogs-022-024"
+  },
+  "ogs-023-024": {
+    "id": "ogs-023-024",
+    "name": "Might of Demacia",
+    "subtitle": "Starter",
+    "fullName": "Might of Demacia, Starter",
+    "setCode": "ogs",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Garen"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer, if you have 4+ units at that battlefield, draw 2.",
+    "effectId": "ogs-023-024"
+  },
+  "ogs-024-024": {
+    "id": "ogs-024-024",
+    "name": "Decisive Strike",
+    "subtitle": "Garen",
+    "fullName": "Decisive Strike, Garen",
+    "setCode": "ogs",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Garen"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Give friendly units +2 Might this turn.",
+    "effectId": "ogs-024-024"
   }
 };
 

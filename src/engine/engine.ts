@@ -10,6 +10,7 @@ import {
 } from './combat.ts';
 import {
   deployUnitFromCard,
+  drawCards,
   filterTargetableUnits,
   killGear,
   killUnit,
@@ -369,6 +370,7 @@ function endTurn(state: GameState): void {
     u.tempShieldTurn = 0;
     u.tempShieldCombat = 0;
     u.killOnDamageThisTurn = false;
+    u.saveFromDeathThisTurn = false;
     u.combatRole = 'none';
   }
   clearRunePool(state.players[0].runePool);
@@ -647,6 +649,21 @@ function canSpellHaveTargets(state: GameState, seat: Seat, cardId: string, fromH
       return targetableBf.some((u) => u.controller === opp);
     case 'ogn-268-298': // Bullet Time
       return state.players[seat].runes.length > 0 && state.units.some((u) => u.controller === opp && isBattlefieldLoc(u.location));
+    // Proving Grounds (OGS) Spells
+    case 'ogs-002-024': // Firestorm
+      return state.units.some((u) => u.controller === opp && isBattlefieldLoc(u.location));
+    case 'ogs-003-024': // Incinerate
+    case 'ogs-012-024': // Blast of Power
+      return targetableBf.length > 0;
+    case 'ogs-008-024': // Gentlemen's Duel
+      return allUnits.some((u) => u.controller === seat) && targetableAll.some((u) => u.controller === opp);
+    case 'ogs-011-024': // Flash
+      return state.units.some((u) => u.controller === seat && isBattlefieldLoc(u.location) && state.battlefields[locToBfIndex(u.location)!].cardId !== 'ogn-295-298');
+    case 'ogs-020-024': // Highlander, Yi
+    case 'ogs-024-024': // Decisive Strike, Garen
+      return allUnits.some((u) => u.controller === seat);
+    case 'ogs-022-024': // Final Spark, Lux
+      return targetableAll.length > 0;
     default:
       return true;
   }
@@ -1179,12 +1196,24 @@ export function apply(prev: GameState, action: Action): GameState {
       }
     }
 
-    // Ravenbloom Student (`ogn-103-298`): When you play a spell, +1 Might this turn
+    // Ravenbloom Student (`ogn-103-298`), Lux Legend (`ogs-021-024`), & Lux, Illuminated (`ogs-006-024`): When you play a spell
     if (def.cardType === 'Spell') {
       for (const u of state.units) {
         if (u.controller === seat && u.cardId === 'ogn-103-298') {
           u.tempMightTurn += 1;
           logEvent(state, seat, 'STAT_MOD', 'Ravenbloom Student gained +1 Might this turn.', { sourceCardId: u.cardId, targetUid: u.uid, amount: 1 });
+        }
+      }
+      if (def.energy >= 5) {
+        if (player.legendCardId === 'ogs-021-024') {
+          drawCards(state, seat, 1, 'ogs-021-024');
+          logEvent(state, seat, 'TRIGGER_FIRE', 'Lady of Luminosity triggered (5+ cost spell) — drew 1 card!', { sourceCardId: 'ogs-021-024', amount: 1 });
+        }
+        for (const u of state.units) {
+          if (u.controller === seat && u.cardId === 'ogs-006-024') {
+            u.tempMightTurn += 3;
+            logEvent(state, seat, 'STAT_MOD', 'Lux, Illuminated gained +3 Might this turn!', { sourceCardId: u.cardId, targetUid: u.uid, amount: 3 });
+          }
         }
       }
     }
@@ -1378,6 +1407,11 @@ export function apply(prev: GameState, action: Action): GameState {
     if (!unit) return state;
     const uDef = CARDS[unit.cardId];
     if (uDef.activatedExhausts) unit.exhausted = true;
+    if (unit.cardId === 'ogs-014-024') {
+      player.runePool.spellOnlyEnergy = (player.runePool.spellOnlyEnergy || 0) + 2;
+      logEvent(state, seat, 'ABILITY_ACTIVATE', 'Lux, Crownguard added +2 Spell Energy.', { sourceCardId: unit.cardId, sourceUid: unit.uid, amount: 2 });
+      return state;
+    }
     logEvent(state, seat, 'ABILITY_ACTIVATE', `${seatLabel(seat)} activated ${uDef.fullName}.`, { sourceCardId: unit.cardId, sourceUid: unit.uid });
     resolveChainEffect(state, {
       uid: allocUid(state, 'ab'),
