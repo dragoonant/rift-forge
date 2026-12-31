@@ -9,6 +9,7 @@ import { BattleArena } from './BattleArena.tsx';
 import { CardAnatomyLesson } from './CardAnatomyLesson.tsx';
 import type { ZoomRequest } from './CardFace.tsx';
 import { CardZoom } from './CardZoom.tsx';
+import { CoinFlipModal } from './CoinFlipModal.tsx';
 import { CupBracket } from './CupBracket.tsx';
 import { DeckBuilder } from './DeckBuilder.tsx';
 import { DeckPicker } from './DeckPicker.tsx';
@@ -51,6 +52,15 @@ export function App() {
   const [difficulty, setDifficulty] = useState<AiDifficulty>('normal');
   const [gameState, setGameState] = useState<GameState | null>(null);
   const [autoPlay, setAutoPlay] = useState(false);
+  const [pendingCoinFlip, setPendingCoinFlip] = useState<{
+    p0: DeckPreset;
+    p1: DeckPreset;
+    diff: AiDifficulty;
+    mode: 'duel' | 'cup';
+    seed: number;
+    playerWonFlip: boolean;
+    aiChosenFirstSeat: 0 | 1;
+  } | null>(null);
 
   // Sync audio mute pref
   useEffect(() => {
@@ -99,19 +109,28 @@ export function App() {
     }
   }, []);
 
-  // Start a normal match & autosave immediately (Rule 22)
-  const startMatch = useCallback(
-    (p0: DeckPreset, p1: DeckPreset, diff: AiDifficulty, mode: 'duel' | 'cup' = 'duel', seed?: number) => {
+  // Commit match creation after Coin Flip (or directly on rematch) & autosave immediately (Rule 22)
+  const commitStartMatch = useCallback(
+    (
+      p0: DeckPreset,
+      p1: DeckPreset,
+      diff: AiDifficulty,
+      mode: 'duel' | 'cup' = 'duel',
+      seed?: number,
+      firstPlayer?: 0 | 1
+    ) => {
       const isP0Custom = !DECK_BY_ID[p0.id];
       const isP1Custom = !DECK_BY_ID[p1.id];
       const config = {
         seed: seed ?? ((Date.now() ^ 0x5a5a5a) >>> 0),
         p0DeckId: p0.id,
         p1DeckId: p1.id,
+        ...(firstPlayer !== undefined ? { firstPlayer } : {}),
         ...(isP0Custom ? { p0Custom: p0 } : {}),
         ...(isP1Custom ? { p1Custom: p1 } : {}),
       };
       const st = createGame(config);
+      setPendingCoinFlip(null);
       setAutoPlay(false);
       setActiveLesson(null);
       setMatchMode(mode);
@@ -129,6 +148,17 @@ export function App() {
       setSaveError(err);
       setSavedMatch(err ? null : env);
       setScreen('battle');
+    },
+    []
+  );
+
+  // Open Hextech Coin Flip before starting a fresh Duel / Cup match
+  const startMatch = useCallback(
+    (p0: DeckPreset, p1: DeckPreset, diff: AiDifficulty, mode: 'duel' | 'cup' = 'duel', seed?: number) => {
+      const s = seed ?? ((Date.now() ^ 0x5a5a5a) >>> 0);
+      const playerWonFlip = ((s >>> 3) & 1) === 0;
+      const aiChosenFirstSeat: 0 | 1 = 1; // AI prefers going first when it wins the flip
+      setPendingCoinFlip({ p0, p1, diff, mode, seed: s, playerWonFlip, aiChosenFirstSeat });
     },
     []
   );
@@ -330,6 +360,25 @@ export function App() {
       )}
 
       {showHelp && <HowToPlayModal onClose={() => setShowHelp(false)} />}
+
+      {pendingCoinFlip && (
+        <CoinFlipModal
+          playerWonFlip={pendingCoinFlip.playerWonFlip}
+          aiChosenFirstSeat={pendingCoinFlip.aiChosenFirstSeat}
+          playerDeckName={pendingCoinFlip.p0.name}
+          oppDeckName={pendingCoinFlip.p1.name}
+          onChooseFirstSeat={(firstSeat) =>
+            commitStartMatch(
+              pendingCoinFlip.p0,
+              pendingCoinFlip.p1,
+              pendingCoinFlip.diff,
+              pendingCoinFlip.mode,
+              pendingCoinFlip.seed,
+              firstSeat
+            )
+          }
+        />
+      )}
       <CardZoom req={zoomReq} onDismiss={() => setZoomReq(null)} />
     </div>
   );

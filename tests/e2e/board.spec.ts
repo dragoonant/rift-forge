@@ -16,6 +16,21 @@ const VIEWPORTS = [
   { name: 'phone-landscape', width: 844, height: 390, touch: true },
 ];
 
+async function passCoinFlip(page: import('@playwright/test').Page, touch = false) {
+  const coinModal = page.getByTestId('coin-flip-modal');
+  if (await coinModal.isVisible({ timeout: 2500 }).catch(() => false)) {
+    if (touch) await coinModal.tap();
+    else await coinModal.click();
+    const goFirst = page.getByTestId('coin-go-first');
+    if (await goFirst.isVisible({ timeout: 1200 }).catch(() => false)) {
+      if (touch) await goFirst.tap();
+      else await goFirst.click();
+    } else {
+      await coinModal.click().catch(() => {});
+    }
+  }
+}
+
 test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', () => {
   for (const vp of VIEWPORTS) {
     test(`zero overflow & key arena elements visible at ${vp.name} (${vp.width}x${vp.height})`, async ({ browser }) => {
@@ -45,7 +60,8 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
         await page.getByTestId('btn-start-match').click();
       }
 
-      await expect(page.getByTestId('battle-arena')).toBeVisible();
+      await passCoinFlip(page, vp.touch);
+      await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
       const mullBtn = page.getByTestId('choice-confirm-btn');
       if (await mullBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
         if (vp.touch) await mullBtn.tap();
@@ -98,7 +114,8 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     await page.goto('/');
     await page.getByTestId('btn-quick-duel').click();
     await page.getByTestId('btn-start-match').click();
-    await expect(page.getByTestId('battle-arena')).toBeVisible();
+    await passCoinFlip(page, false);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
     const mullBtn = page.getByTestId('choice-confirm-btn');
     await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
     await mullBtn.click();
@@ -153,7 +170,8 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     await page.goto('/');
     await page.getByTestId('btn-quick-duel').click();
     await page.getByTestId('btn-start-match').click();
-    await expect(page.getByTestId('battle-arena')).toBeVisible();
+    await passCoinFlip(page, false);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
     const mullBtn = page.getByTestId('choice-confirm-btn');
     await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
     await mullBtn.click();

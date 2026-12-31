@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.3.0',
-  title: 'Deck-Combo & Value AI',
+  version: '0.4.0',
+  title: 'Hextech Steamworks & Cut-Ins',
 } as const;

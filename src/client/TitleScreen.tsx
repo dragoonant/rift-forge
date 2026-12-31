@@ -1,10 +1,15 @@
-// Arcane Hextech Runesmith Arena Title Screen (KB Rules 21, 22, 28, 29, 36, 42)
-import { useState } from 'react';
+// Piltover Hextech Steamworks Title Screen (KB Rules 21, 22, 28, 29, 36, 42)
+// Features cross-fading looping Hextech battle videos, rotating brass Astrolabe gears,
+// drifting radiant arcane embers, custom Hextech crest lockup, and beveled brass mode plates!
+import { useEffect, useState } from 'react';
 import { CARDS } from '../data/cards.ts';
-import { DECKS } from '../data/decks.ts';
+import type { Domain } from '../engine/types.ts';
 import { RELEASE } from '../release.ts';
+import { PLAYMAT_URL } from './artManifest.ts';
 import { CardFace, type ZoomRequest } from './CardFace.tsx';
+import { DomainIcon } from './DomainIcon.tsx';
 import type { SavedMatchEnvelope } from './storage.ts';
+import { TITLE_VIDEO_SCENES } from './titleVideos.ts';
 
 interface TitleScreenProps {
   savedMatch: SavedMatchEnvelope | null;
@@ -23,6 +28,8 @@ interface TitleScreenProps {
   onInspect: (req: ZoomRequest | null) => void;
 }
 
+const ALL_DOMAINS: Domain[] = ['Fury', 'Calm', 'Mind', 'Body', 'Chaos', 'Order'];
+
 export function TitleScreen({
   savedMatch,
   saveError,
@@ -40,8 +47,26 @@ export function TitleScreen({
   onInspect,
 }: TitleScreenProps) {
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const leftShowcase = DECKS[0].showcaseIds.slice(0, 2); // Kai'Sa
-  const rightShowcase = DECKS[2].showcaseIds.slice(0, 2); // Jinx
+  const [sceneIdx, setSceneIdx] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setSceneIdx((prev) => (prev + 1) % Math.max(1, TITLE_VIDEO_SCENES.length));
+    }, 9500);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const activeScene = TITLE_VIDEO_SCENES[sceneIdx] ?? {
+    id: 'hextech-1',
+    url: '',
+    leftCardId: 'ogn-247-298',
+    leftSubId: 'ogn-039-298',
+    rightCardId: 'ogn-251-298',
+    rightSubId: 'ogn-030-298',
+  };
+  const hasAnyVideo = TITLE_VIDEO_SCENES.some((s) => Boolean(s.url));
+  const leftShowcase = [activeScene.leftCardId, activeScene.leftSubId];
+  const rightShowcase = [activeScene.rightCardId, activeScene.rightSubId];
 
   const savedSummary = savedMatch
     ? {
@@ -56,10 +81,37 @@ export function TitleScreen({
 
   return (
     <div className="rf-title-screen">
-      {/* Animated Arcane Runestone Geometry Backdrop */}
+      {/* Full-Bleed Hextech Steamworks Video & Living Brass Astrolabe Backdrop */}
       <div className="rf-title-backdrop" aria-hidden="true">
+        <img className="rf-title-playmat-bg" src={PLAYMAT_URL} alt="" draggable={false} />
+        {hasAnyVideo &&
+          TITLE_VIDEO_SCENES.map((sc, i) =>
+            sc.url ? (
+              <video
+                key={sc.id}
+                className={`rf-title-video ${i === sceneIdx ? 'is-visible' : ''}`}
+                src={sc.url}
+                autoPlay
+                loop
+                muted
+                playsInline
+              />
+            ) : null
+          )}
+        <div className="rf-title-scrim" />
+        <div className="rf-hx-core-pulse rf-title-core" />
         <div className="rf-hex-ring rf-hex-ring-1" />
         <div className="rf-hex-ring rf-hex-ring-2" />
+        <div className="rf-hx-steam rf-hx-steam-1" />
+        <div className="rf-hx-steam rf-hx-steam-2" />
+        <div className="rf-hx-sparks">
+          <span className="rf-hx-spark s1" />
+          <span className="rf-hx-spark s2" />
+          <span className="rf-hx-spark s3" />
+          <span className="rf-hx-spark s4" />
+          <span className="rf-hx-spark s5" />
+          <span className="rf-hx-spark s6" />
+        </div>
         <div className="rf-rune-beam rf-beam-left" />
         <div className="rf-rune-beam rf-beam-right" />
       </div>
@@ -81,9 +133,9 @@ export function TitleScreen({
         </div>
       </header>
 
-      {/* Main Centered Hero + Flanking Showcase Legends */}
+      {/* Main Centered Hero + Flanking Rotating Champion Legends */}
       <main className="rf-title-main">
-        <div className="rf-title-flank rf-flank-left">
+        <div className="rf-title-flank rf-flank-left" key={`L-${activeScene.id}`}>
           {leftShowcase.map((cid, i) => (
             <div key={cid} className={`rf-showcase-tilt rf-tilt-l${i}`}>
               <CardFace cardId={cid} onInspect={onInspect} />
@@ -92,11 +144,41 @@ export function TitleScreen({
         </div>
 
         <section className="rf-title-center">
+          {/* Sculpted Piltover Hextech Hexcore Crest */}
+          <div className="rf-title-crest" aria-hidden="true">
+            <svg viewBox="0 0 140 52" width="112" height="42">
+              <defs>
+                <linearGradient id="rfBrassCrest" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#fff3c4" />
+                  <stop offset="50%" stopColor="#d4af37" />
+                  <stop offset="100%" stopColor="#8a5a19" />
+                </linearGradient>
+                <radialGradient id="rfGemGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#e0f2fe" />
+                  <stop offset="55%" stopColor="#38bdf8" />
+                  <stop offset="100%" stopColor="#0284c7" />
+                </radialGradient>
+              </defs>
+              <polygon points="10,26 42,14 54,26 42,38" fill="url(#rfBrassCrest)" stroke="#09101f" strokeWidth="2" />
+              <polygon points="130,26 98,14 86,26 98,38" fill="url(#rfBrassCrest)" stroke="#09101f" strokeWidth="2" />
+              <polygon points="70,4 92,16 92,36 70,48 48,36 48,16" fill="#0d1b34" stroke="url(#rfBrassCrest)" strokeWidth="2.8" />
+              <polygon points="70,11 84,19 84,33 70,41 56,33 56,19" fill="url(#rfGemGlow)" />
+              <polygon points="70,17 77,26 70,35 63,26" fill="#f0f9ff" opacity="0.88" />
+            </svg>
+          </div>
+
           <div className="rf-kicker">RUNETERRA 1:1 TRADING CARD SIMULATOR</div>
-          <h1 className="rf-wordmark">RIFT FORGE</h1>
-          <p className="rf-subtitle">
-            12 Origins Champion Legends • 217 Official Cards • Battlefields, Showdowns &amp; Runes 1:1
-          </p>
+          <h1 className="rf-wordmark">
+            <span className="rf-word-rift">RIFT</span> <span className="rf-word-forge">FORGE</span>
+          </h1>
+          <div className="rf-title-domain-strip">
+            {ALL_DOMAINS.map((d) => (
+              <span key={d} className="rf-title-domain-chip">
+                <DomainIcon domain={d} size={13} />
+                <span>{d.toUpperCase()}</span>
+              </span>
+            ))}
+          </div>
 
           {/* Rule 22 Continue Banner */}
           {savedMatch && savedSummary && (
@@ -144,25 +226,29 @@ export function TitleScreen({
           )}
 
           <div className="rf-title-cta-grid">
-            <button type="button" className="rf-btn rf-btn-primary rf-btn-xl" onClick={onQuickDuel} data-testid="btn-quick-duel">
-              <span>Quick Duel vs AI</span>
+            <button type="button" className="rf-mode-plate rf-plate-cyan" onClick={onQuickDuel} data-testid="btn-quick-duel">
+              <em className="rf-plate-code">CONDUIT 01</em>
+              <strong>Quick Duel vs AI</strong>
               <small>{savedMatch ? 'Starts new match (replaces save)' : '12 Champion Legends • Easy / Normal / Hard'}</small>
             </button>
 
-            <button type="button" className="rf-btn rf-btn-arcane rf-btn-xl" onClick={onOpenDojo} data-testid="btn-tutorial-dojo">
-              <span>Tutorial Dojo</span>
+            <button type="button" className="rf-mode-plate rf-plate-violet" onClick={onOpenDojo} data-testid="btn-tutorial-dojo">
+              <em className="rf-plate-code">CONDUIT 02</em>
+              <strong>Tutorial Dojo</strong>
               <small>
                 {tutorialDoneCount}/{tutorialTotalCount} Lessons • Card Anatomy, Board Tour &amp; Scenarios
               </small>
             </button>
 
-            <button type="button" className="rf-btn rf-btn-secondary" onClick={onOpenCup} data-testid="btn-rift-cup">
-              <span>Rift Cup Bracket</span>
+            <button type="button" className="rf-mode-plate rf-plate-gold" onClick={onOpenCup} data-testid="btn-rift-cup">
+              <em className="rf-plate-code">CONDUIT 03</em>
+              <strong>Rift Cup Bracket</strong>
               <small>3-Round Championship Run</small>
             </button>
 
-            <button type="button" className="rf-btn rf-btn-secondary" onClick={onOpenBuilder} data-testid="btn-deck-builder">
-              <span>Deck Builder</span>
+            <button type="button" className="rf-mode-plate rf-plate-brass" onClick={onOpenBuilder} data-testid="btn-deck-builder">
+              <em className="rf-plate-code">CONDUIT 04</em>
+              <strong>Deck Builder</strong>
               <small>Craft 40+12+3 Custom Lists</small>
             </button>
           </div>
@@ -171,11 +257,13 @@ export function TitleScreen({
             <button type="button" className="rf-btn rf-btn-ghost" onClick={onOpenHelp}>
               How to Play &amp; Controls
             </button>
-            <span className="rf-card-count-note">{Object.keys(CARDS).length} Cards Loaded</span>
+            <span className="rf-card-count-note">
+              {Object.keys(CARDS).length} Origins Cards • 12 Champion Legends
+            </span>
           </div>
         </section>
 
-        <div className="rf-title-flank rf-flank-right">
+        <div className="rf-title-flank rf-flank-right" key={`R-${activeScene.id}`}>
           {rightShowcase.map((cid, i) => (
             <div key={cid} className={`rf-showcase-tilt rf-tilt-r${i}`}>
               <CardFace cardId={cid} onInspect={onInspect} />

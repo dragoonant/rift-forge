@@ -9,16 +9,27 @@ import path from 'node:path';
 
 const manifestPath = path.resolve('src/client/artManifest.ts');
 const src = fs.readFileSync(manifestPath, 'utf8');
+const heroVidSrc = fs.existsSync(path.resolve('src/client/heroVideos.ts'))
+  ? fs.readFileSync(path.resolve('src/client/heroVideos.ts'), 'utf8')
+  : '';
+const titleVidSrc = fs.existsSync(path.resolve('src/client/titleVideos.ts'))
+  ? fs.readFileSync(path.resolve('src/client/titleVideos.ts'), 'utf8')
+  : '';
 
-const urls = [...src.matchAll(/['"](\.\/art\/[^'"?]+)(?:\?[^'"]*)?['"]/g)].map((m) => m[1]);
+const artUrls = [...src.matchAll(/['"](\.\/art\/[^'"?]+)(?:\?[^'"]*)?['"]/g)].map((m) => m[1]);
+const vidUrls = [
+  ...heroVidSrc.matchAll(/['"](\.\/video\/[^'"?]+)(?:\?[^'"]*)?['"]/g),
+  ...titleVidSrc.matchAll(/['"](\.\/video\/[^'"?]+)(?:\?[^'"]*)?['"]/g),
+].map((m) => m[1]);
 const errors = [];
-let checked = 0;
+let checkedArt = 0;
+let checkedVid = 0;
 
-for (const rel of new Set(urls)) {
+for (const rel of new Set([...artUrls, ...vidUrls])) {
   const cleanRel = rel.replace(/^\.\//, '');
   const diskPath = path.resolve('public', cleanRel);
   if (!fs.existsSync(diskPath)) {
-    errors.push(`Missing art asset: ${diskPath}`);
+    errors.push(`Missing media asset: ${diskPath}`);
     continue;
   }
   const dir = path.dirname(diskPath);
@@ -39,8 +50,15 @@ for (const rel of new Set(urls)) {
       errors.push(`Invalid WebP header (${riff}/${webp}): ${diskPath}`);
       continue;
     }
+    checkedArt++;
+  } else if (diskPath.endsWith('.mp4')) {
+    const ftyp = buf.subarray(4, 8).toString('ascii');
+    if (ftyp !== 'ftyp') {
+      errors.push(`Invalid MP4 header (${ftyp}): ${diskPath}`);
+      continue;
+    }
+    checkedVid++;
   }
-  checked++;
 }
 
 if (errors.length > 0) {
@@ -49,4 +67,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`check-art OK: ${checked} WebP art assets verified (presence, non-zero, RIFF/WEBP magic bytes, exact case).`);
+console.log(`check-art OK: ${checkedArt} WebP art + ${checkedVid} MP4 video assets verified (presence, non-zero, magic bytes, exact case).`);

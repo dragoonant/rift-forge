@@ -27,16 +27,24 @@ import type {
   Seat,
 } from '../engine/types.ts';
 import type { TutorialLesson } from '../tutorial/lessons.ts';
-import { PLAYMAT_URL } from './artManifest.ts';
-import { type FloatPop, planBeatsFromLog, type SpotlightBeat } from './battleBeats.ts';
+import { cardArtUrl, PLAYMAT_URL } from './artManifest.ts';
+import {
+  type FloatPop,
+  type HeroCutIn,
+  type KineticFx,
+  planBeatsFromLog,
+  type SpotlightBeat,
+} from './battleBeats.ts';
 import { BattleFxLayer } from './BattleFxLayer.tsx';
 import { BattlefieldUnitRow, type UnitStackGroup } from './BattlefieldUnitRow.tsx';
+import { ArenaBackdrop, HexcoreConduit, PileStack } from './BoardParts.tsx';
 import { CardBack } from './CardBack.tsx';
 import { CardFace, type ZoomRequest } from './CardFace.tsx';
 import type { ArrowLine } from './CombatArrows.tsx';
 import { CombatForecastModal } from './CombatForecastModal.tsx';
 import { DomainIcon } from './DomainIcon.tsx';
 import { LogMessage } from './LogMessage.tsx';
+import { MatchEndFinale } from './MatchEndFinale.tsx';
 
 interface BattleArenaProps {
   state: GameState;
@@ -117,9 +125,12 @@ export function BattleArena({
 
   // FX Queue & Beat Playback (Rule 34 & 40)
   const lastLogIdRef = useRef(state.log.length > 0 ? state.log[state.log.length - 1].id : 0);
+  const [cutInQueue, setCutInQueue] = useState<HeroCutIn[]>([]);
   const [spotQueue, setSpotQueue] = useState<SpotlightBeat[]>([]);
   const [pops, setPops] = useState<FloatPop[]>([]);
+  const [kineticFx, setKineticFx] = useState<KineticFx[]>([]);
   const [recapPills, setRecapPills] = useState<SpotlightBeat[]>([]);
+  const [arenaShake, setArenaShake] = useState(false);
 
   // Tutorial step tracking (Rule 38)
   const [tutDoneNotified, setTutDoneNotified] = useState(false);
@@ -151,16 +162,17 @@ export function BattleArena({
     onInspect(null);
   }, [state.pendingChoice?.id, state.turn, onInspect]);
 
-  // Sweeper for expired floating pops
+  // Sweeper for expired floating pops & kinetic FX
   useEffect(() => {
     const iv = window.setInterval(() => {
       const now = Date.now();
       setPops((prev) => (prev.some((p) => p.expiresAt <= now) ? prev.filter((p) => p.expiresAt > now) : prev));
-    }, 350);
+      setKineticFx((prev) => (prev.some((k) => k.expiresAt <= now) ? prev.filter((k) => k.expiresAt > now) : prev));
+    }, 300);
     return () => window.clearInterval(iv);
   }, []);
 
-  // Process newly appended engine log events into Beats & SFX
+  // Process newly appended engine log events into Beats, Kinetic FX, Hero Cut-Ins & SFX
   useEffect(() => {
     const newEvents = state.log.filter((e) => e.id > lastLogIdRef.current);
     if (newEvents.length === 0) return;
@@ -177,13 +189,23 @@ export function BattleArena({
     }
 
     const effSpeed = autoPlay ? 'instant' : speed;
-    const { spotlights, pops: newPops } = planBeatsFromLog(newEvents, effSpeed, Date.now());
+    const { spotlights, pops: newPops, kineticFx: newFx, cutIns, shake } = planBeatsFromLog(newEvents, effSpeed, Date.now());
+    if (cutIns.length > 0) {
+      setCutInQueue((prev) => [...prev, ...cutIns]);
+    }
     if (spotlights.length > 0) {
       setSpotQueue((prev) => [...prev, ...spotlights]);
       setRecapPills((prev) => [...prev, ...spotlights].slice(-4));
     }
     if (newPops.length > 0) {
       setPops((prev) => [...prev, ...newPops].slice(-12));
+    }
+    if (newFx.length > 0) {
+      setKineticFx((prev) => [...prev, ...newFx].slice(-10));
+    }
+    if (shake && effSpeed !== 'instant') {
+      setArenaShake(true);
+      window.setTimeout(() => setArenaShake(false), 380);
     }
   }, [state.log, speed, autoPlay]);
 
@@ -226,12 +248,17 @@ export function BattleArena({
     };
   }, [onInspect]);
 
+  const activeCutIn = cutInQueue[0] ?? null;
+  const advanceCutIn = useCallback(() => {
+    setCutInQueue((prev) => prev.slice(1));
+  }, []);
   const activeSpotlight = spotQueue[0] ?? null;
   const advanceSpotlight = useCallback(() => {
     setSpotQueue((prev) => prev.slice(1));
   }, []);
   const skipAllSpotlights = useCallback(() => {
     setSpotQueue([]);
+    setCutInQueue([]);
   }, []);
 
   // Safe dispatch gate (enforces Tutorial Dojo coach filter if active)
@@ -252,11 +279,11 @@ export function BattleArena({
   const seatNow = activeSeat(state);
   const isHumanTurn = !autoPlay && seatNow === 0 && state.winner === null;
 
-  // Web Worker AI turn driver (pauses while spotlights display so player reads every enemy move!)
+  // Web Worker AI turn driver (pauses while cut-ins & spotlights display so player reads every enemy move!)
   const aiBusyRef = useRef(false);
   useEffect(() => {
     if (state.winner !== null) return;
-    if (!autoPlay && activeSpotlight) return;
+    if (!autoPlay && (activeSpotlight || activeCutIn)) return;
     const needAi = autoPlay ? true : seatNow === 1;
     if (!needAi) return;
     if (aiBusyRef.current) return;
@@ -284,7 +311,7 @@ export function BattleArena({
       window.clearTimeout(timer);
       aiBusyRef.current = false;
     };
-  }, [state, seatNow, difficulty, autoPlay, speed, activeSpotlight, tutorialLesson, tutCompleted, acts, onDispatch]);
+  }, [state, seatNow, difficulty, autoPlay, speed, activeSpotlight, activeCutIn, tutorialLesson, tutCompleted, acts, onDispatch]);
 
   // Helper: check playable hand / champion / hidden cards
   const playableCardUids = useMemo(() => {
@@ -633,19 +660,22 @@ export function BattleArena({
 
   const modalChoice = state.pendingChoice && state.pendingChoice.seat === 0 && !onBoardChoice && !hideChoiceModal ? state.pendingChoice : null;
 
+  const p0Domain = CARDS[p0.legendCardId]?.domains[0] ?? 'Mind';
+  const p1Domain = CARDS[p1.legendCardId]?.domains[0] ?? 'Fury';
+
   return (
-    <div className="rf-battle-root" data-testid="battle-arena">
-      {/* Rule 39: Real <img> playmat element */}
-      {!playmatFailed && (
-        <img
-          src={PLAYMAT_URL}
-          alt=""
-          className="rf-playmat-img"
-          aria-hidden="true"
-          onError={() => setPlaymatFailed(true)}
-        />
-      )}
-      <div className="rf-playmat-overlay" aria-hidden="true" />
+    <div className={`rf-battle-root ${arenaShake ? 'rf-arena-shake' : ''}`} data-testid="battle-arena">
+      {/* Piltover Hextech Steamworks Living Backdrop: Playmat <img> + Pulsing Hexcore + Turning Gears + Steam + Sparks */}
+      <ArenaBackdrop
+        playmatUrl={PLAYMAT_URL}
+        playmatFailed={playmatFailed}
+        onPlaymatError={() => setPlaymatFailed(true)}
+        myDomain={p0Domain}
+        foeDomain={p1Domain}
+        myLegendId={p0.legendCardId}
+        foeLegendId={p1.legendCardId}
+        isShowdown={Boolean(state.showdown)}
+      />
 
       {/* Top HUD Bar */}
       <header className="rf-battle-topbar">
@@ -900,6 +930,24 @@ export function BattleArena({
                     }
                   }}
                 >
+                  {/* Living Battlefield 2K Arcane Gouache Artwork + Controller Aura & Brass Corner Filigree */}
+                  <div className="rf-bf-art-backdrop" aria-hidden="true">
+                    {cardArtUrl(bf.cardId) && (
+                      <img
+                        className="rf-bf-art-img"
+                        src={cardArtUrl(bf.cardId)!}
+                        alt=""
+                        draggable={false}
+                      />
+                    )}
+                    <div className="rf-bf-art-scrim" />
+                    <div className="rf-bf-aura-glow" />
+                    <span className="rf-bf-corner c-tl" />
+                    <span className="rf-bf-corner c-tr" />
+                    <span className="rf-bf-corner c-bl" />
+                    <span className="rf-bf-corner c-br" />
+                  </div>
+
                   <div className="rf-bf-head">
                     <div
                       className="rf-bf-title-wrap"
@@ -1116,12 +1164,16 @@ export function BattleArena({
           </div>
         </section>
 
-        {/* RIGHT RAIL: Clickable Open-Info Piles & Sculpted Action Lever */}
+        {/* RIGHT RAIL: Physical 3D Pile Stacks & Sculpted Piltover Hexcore Conduit */}
         <aside className="rf-rail rf-rail-right">
-          <div className="rf-piles-group">
-            <button
-              type="button"
-              className="rf-pile-btn"
+          <div className="rf-piles-group rf-piles-3d">
+            <PileStack
+              kind="trash"
+              label="FOE TRASH"
+              count={p1.trash.length}
+              topCardId={p1.trash[p1.trash.length - 1]?.cardId}
+              foe
+              compact
               onClick={() =>
                 setPileView({
                   title: "Opponent's Trash",
@@ -1129,17 +1181,17 @@ export function BattleArena({
                   cardIds: p1.trash.map((c) => c.cardId),
                 })
               }
-            >
-              <span>FOE TRASH</span>
-              <strong>{p1.trash.length}</strong>
-            </button>
-            <div className="rf-pile-static">
-              <span>FOE DECK</span>
-              <strong>{p1.mainDeck.length}</strong>
-            </div>
+            />
+            <PileStack
+              kind="main"
+              label="FOE DECK"
+              count={p1.mainDeck.length}
+              foe
+              compact
+            />
           </div>
 
-          {/* Sculpted Turn / Priority Control Lever (Rule 30) */}
+          {/* Sculpted Piltover Hextech Hexcore Conduit (End Turn / Pass Priority) */}
           <div className="rf-lever-box">
             {state.showdown && (
               <div className="rf-showdown-status">
@@ -1147,33 +1199,30 @@ export function BattleArena({
               </div>
             )}
             {canPassPriority ? (
-              <button
-                type="button"
-                className="rf-lever-btn rf-lever-pass"
+              <HexcoreConduit
+                mode="pass"
+                disabled={false}
+                testId="btn-pass-priority"
                 onClick={() => safeDispatch({ type: 'PASS_PRIORITY' })}
-                data-testid="btn-pass-priority"
-              >
-                <span>{state.chain.length > 0 ? 'RESOLVE CHAIN' : 'PASS FOCUS'}</span>
-                <small>{state.showdown?.isCombat ? 'Advance to Combat' : 'Close Showdown'}</small>
-              </button>
+              />
             ) : (
-              <button
-                type="button"
-                className={`rf-lever-btn ${canEndTurn ? 'rf-lever-ready' : 'rf-lever-wait'}`}
+              <HexcoreConduit
+                mode={canEndTurn ? 'end' : 'wait'}
                 disabled={!canEndTurn}
+                testId="btn-end-turn"
                 onClick={() => safeDispatch({ type: 'END_TURN' })}
-                data-testid="btn-end-turn"
-              >
-                <span>{canEndTurn ? 'END TURN' : seatNow === 1 ? 'AI THINKING…' : 'RESOLVE PROMPT'}</span>
-                <small>{canEndTurn ? 'Pass to Opponent' : `Turn ${state.turn}`}</small>
-              </button>
+              />
             )}
           </div>
 
-          <div className="rf-piles-group">
-            <button
-              type="button"
-              className="rf-pile-btn"
+          <div className="rf-piles-group rf-piles-3d">
+            <PileStack
+              kind="trash"
+              label="TRASH"
+              count={p0.trash.length}
+              topCardId={p0.trash[p0.trash.length - 1]?.cardId}
+              compact
+              testId="pile-my-trash"
               onClick={() =>
                 setPileView({
                   title: 'Your Trash',
@@ -1181,14 +1230,13 @@ export function BattleArena({
                   cardIds: p0.trash.map((c) => c.cardId),
                 })
               }
-              data-testid="pile-my-trash"
-            >
-              <span>TRASH</span>
-              <strong>{p0.trash.length}</strong>
-            </button>
-            <button
-              type="button"
-              className="rf-pile-btn"
+            />
+            <PileStack
+              kind="banish"
+              label="BANISH"
+              count={p0.banishment.length}
+              topCardId={p0.banishment[p0.banishment.length - 1]?.cardId}
+              compact
               onClick={() =>
                 setPileView({
                   title: 'Your Banishment',
@@ -1196,20 +1244,19 @@ export function BattleArena({
                   cardIds: p0.banishment.map((c) => c.cardId),
                 })
               }
-            >
-              <span>BANISH</span>
-              <strong>{p0.banishment.length}</strong>
-            </button>
+            />
           </div>
         </aside>
       </main>
 
-      {/* BOTTOM DOCK: Deck & Rune Deck Left — Centered Hand — Status Right (Rule 30 & 31) */}
+      {/* BOTTOM DOCK: Physical 3D Deck & Rune Stacks Left — Centered Hand — Status Right (Rule 30 & 31) */}
       <footer className="rf-hand-dock">
         <div className="rf-dock-piles-left">
-          <button
-            type="button"
-            className="rf-deck-stack-btn"
+          <PileStack
+            kind="main"
+            label="DECK"
+            count={p0.mainDeck.length}
+            testId="pile-my-deck"
             onClick={() =>
               setPileView({
                 title: 'Your Main Deck (Sorted)',
@@ -1217,16 +1264,13 @@ export function BattleArena({
                 cardIds: [...p0.mainDeck].map((c) => c.cardId).sort(),
               })
             }
-            data-testid="pile-my-deck"
-          >
-            <CardBack variant="main" />
-            <span className="rf-stack-count">{p0.mainDeck.length}</span>
-            <small>DECK</small>
-          </button>
+          />
 
-          <button
-            type="button"
-            className="rf-deck-stack-btn"
+          <PileStack
+            kind="rune"
+            label="RUNES"
+            count={p0.runeDeck.length}
+            testId="pile-my-runes"
             onClick={() =>
               setPileView({
                 title: 'Your Rune Deck',
@@ -1234,12 +1278,7 @@ export function BattleArena({
                 cardIds: [...p0.runeDeck].map((r) => r.cardId).sort(),
               })
             }
-            data-testid="pile-my-runes"
-          >
-            <CardBack variant="rune" />
-            <span className="rf-stack-count">{p0.runeDeck.length}</span>
-            <small>RUNES</small>
-          </button>
+          />
         </div>
 
         {/* Centered Player Hand (Rule 30: separated when space permits, Rule 31: drag-to-play only!) */}
@@ -1582,40 +1621,29 @@ export function BattleArena({
       {/* Toast Message */}
       {toast && <div className="rf-toast">{toast}</div>}
 
-      {/* FX Layer: Spotlights, Targeting Arrows, Floating Numbers, Recap Pills */}
+      {/* FX Layer: Hero Cut-Ins, Kinetic Arcane FX, Spotlights, Targeting Arrows, Floating Numbers, Recap Pills */}
       <BattleFxLayer
+        activeCutIn={activeCutIn}
         activeSpotlight={activeSpotlight}
         queueLength={spotQueue.length}
         pops={pops}
+        kineticFx={kineticFx}
         recapPills={recapPills}
         dragArrow={dragArrow}
+        onAdvanceCutIn={advanceCutIn}
         onAdvance={advanceSpotlight}
         onSkipAll={skipAllSpotlights}
         onInspect={onInspect}
       />
 
-      {/* Game Over Victory / Defeat Modal */}
+      {/* Cinematic Hextech Ascension Match-End Finale */}
       {state.winner !== null && !tutorialLesson && (
-        <div className="rf-modal-backdrop" data-testid="game-over-modal">
-          <div className="rf-gameover-modal">
-            <div className="rf-kicker">MATCH COMPLETE</div>
-            <h2 className={state.winner === 0 ? 'rf-go-win' : 'rf-go-loss'}>
-              {state.winner === 0 ? 'VICTORY IN THE RIFT!' : 'DEFEAT'}
-            </h2>
-            <p>{state.winReason}</p>
-            <div className="rf-go-score">
-              Final Score: <strong>{p0.points}</strong> – <strong>{p1.points}</strong> (Turn {state.turn})
-            </div>
-            <div className="rf-go-actions">
-              <button type="button" className="rf-btn rf-btn-primary" onClick={onRematch}>
-                Rematch
-              </button>
-              <button type="button" className="rf-btn rf-btn-secondary" onClick={onExit}>
-                Return to Menu
-              </button>
-            </div>
-          </div>
-        </div>
+        <MatchEndFinale
+          state={state}
+          inCup={false}
+          onRematch={onRematch}
+          onExit={onExit}
+        />
       )}
     </div>
   );

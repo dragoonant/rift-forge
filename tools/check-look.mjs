@@ -10,7 +10,7 @@ import path from 'node:path';
 
 const errors = [];
 
-const cssFiles = ['src/client/styles.css', 'src/client/board.css'].filter((f) => fs.existsSync(f));
+const cssFiles = ['src/client/styles.css', 'src/client/board.css', 'src/client/hextech.css'].filter((f) => fs.existsSync(f));
 if (cssFiles.length === 0) {
   errors.push('Missing src/client/styles.css');
 } else {

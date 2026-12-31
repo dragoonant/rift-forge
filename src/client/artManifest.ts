@@ -1,5 +1,5 @@
 // Art Manifest for Rift Forge — populated by tools/art/slice-art-sheets.mjs & verified by tools/check-art.mjs
-export const PLAYMAT_URL = "./art/rift-mat.webp?v=faec52a1";
+export const PLAYMAT_URL = "./art/rift-mat.webp?v=2e6dba29";
 
 export const CARD_ART: Record<string, string> = {
   "ogn-001-298": "./art/cards/ogn-001-298.webp?v=06805c30",

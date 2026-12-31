@@ -1,10 +1,13 @@
-// Dual Sanctum Carousel & Live 5-Axis Matchup Telemetry Deck Picker (inspired by Gundam Forge Concept C)
+// Dual Hextech Sanctum Carousel & Live 5-Axis Matchup Telemetry Deck Picker
+// Features full-bleed Champion splash / looping cut-in video backdrop & 12-Champion Portrait Filmstrip!
 import { useMemo, useState } from 'react';
 import { CARDS } from '../data/cards.ts';
 import { DECKS } from '../data/decks.ts';
 import type { AiDifficulty, DeckPreset } from '../engine/types.ts';
+import { cardArtUrl } from './artManifest.ts';
 import { CardFace, type ZoomRequest } from './CardFace.tsx';
-import { DomainIcon } from './DomainIcon.tsx';
+import { DOMAIN_META, DomainIcon } from './DomainIcon.tsx';
+import { heroVideoUrl } from './heroVideos.ts';
 
 interface DeckPickerProps {
   customDecks: DeckPreset[];
@@ -92,61 +95,95 @@ export function DeckPicker({
     idx: number,
     setIdx: (n: number) => void,
     side: 'left' | 'right'
-  ) => (
-    <div className={`rf-sanctum-bay rf-bay-${side}`}>
-      <div className="rf-bay-header">
-        <span className="rf-bay-tag">{label}</span>
-        <div className="rf-bay-domains">
-          {deck.domains.map((d) => (
-            <span key={d} className="rf-dom-pill">
-              <DomainIcon domain={d} size={14} />
-              {d}
-            </span>
-          ))}
+  ) => {
+    const domColor = DOMAIN_META[deck.domains[0]]?.color ?? '#38bdf8';
+    const splashArt = cardArtUrl(deck.chosenChampionId) ?? cardArtUrl(deck.legendId);
+    const heroVid = heroVideoUrl(deck.chosenChampionId) ?? heroVideoUrl(deck.legendId);
+
+    return (
+      <div
+        className={`rf-sanctum-bay rf-bay-${side}`}
+        style={{ ['--bay-dom' as string]: domColor }}
+      >
+        {/* Full-bleed atmospheric Champion splash & looping cut-in video backdrop */}
+        <div className="rf-bay-backdrop" aria-hidden="true">
+          {splashArt && <img className="rf-bay-splash" src={splashArt} alt="" draggable={false} />}
+          {heroVid && (
+            <video
+              key={heroVid}
+              className="rf-bay-video"
+              src={heroVid}
+              poster={splashArt ?? undefined}
+              autoPlay
+              loop
+              muted
+              playsInline
+            />
+          )}
+          <div className="rf-bay-scrim" />
         </div>
-      </div>
 
-      <div className="rf-bay-hero">
-        <button type="button" className="rf-nav-arrow" onClick={() => setIdx(cycle(idx, -1))} aria-label="Previous deck">
-          ‹
-        </button>
-        <div className="rf-bay-cards">
-          <div className="rf-bay-card-main">
-            <CardFace cardId={deck.legendId} onInspect={onInspect} />
-          </div>
-          <div className="rf-bay-card-sub">
-            <CardFace cardId={deck.chosenChampionId} onInspect={onInspect} />
+        <div className="rf-bay-header">
+          <span className="rf-bay-tag">{label}</span>
+          <div className="rf-bay-domains">
+            {deck.domains.map((d) => (
+              <span key={d} className="rf-dom-pill">
+                <DomainIcon domain={d} size={14} />
+                {d}
+              </span>
+            ))}
           </div>
         </div>
-        <button type="button" className="rf-nav-arrow" onClick={() => setIdx(cycle(idx, 1))} aria-label="Next deck">
-          ›
-        </button>
-      </div>
 
-      <div className="rf-bay-meta">
-        <h2>{deck.name}</h2>
-        <div className="rf-bay-arch">{deck.archetype}</div>
-        <p>{deck.tagline}</p>
-        <button type="button" className="rf-btn rf-btn-ghost rf-btn-sm" onClick={() => setPeekDeck(deck)}>
-          Peek 40 + 12 + 3 Cards
-        </button>
-      </div>
-
-      <div className="rf-filmstrip">
-        {allDecks.map((d, i) => (
-          <button
-            key={d.id}
-            type="button"
-            className={`rf-film-item ${i === idx ? 'rf-film-active' : ''}`}
-            onClick={() => setIdx(i)}
-          >
-            <DomainIcon domain={d.domains[0]} size={13} />
-            <span>{d.name.split(' ')[0]}</span>
+        <div className="rf-bay-hero">
+          <button type="button" className="rf-nav-arrow" onClick={() => setIdx(cycle(idx, -1))} aria-label="Previous deck">
+            ‹
           </button>
-        ))}
+          <div className="rf-bay-cards">
+            <div className="rf-bay-card-main">
+              <CardFace cardId={deck.legendId} onInspect={onInspect} />
+            </div>
+            <div className="rf-bay-card-sub">
+              <CardFace cardId={deck.chosenChampionId} onInspect={onInspect} />
+            </div>
+          </div>
+          <button type="button" className="rf-nav-arrow" onClick={() => setIdx(cycle(idx, 1))} aria-label="Next deck">
+            ›
+          </button>
+        </div>
+
+        <div className="rf-bay-meta">
+          <h2>{deck.name}</h2>
+          <div className="rf-bay-arch">{deck.archetype}</div>
+          <p>{deck.tagline}</p>
+          <button type="button" className="rf-btn rf-btn-ghost rf-btn-sm" onClick={() => setPeekDeck(deck)}>
+            Peek 40 + 12 + 3 Cards
+          </button>
+        </div>
+
+        {/* 12-Champion Portrait Thumbnail Filmstrip (Gundam Forge parity!) */}
+        <div className="rf-filmstrip rf-filmstrip-portraits">
+          {allDecks.map((d, i) => {
+            const thumb = cardArtUrl(d.legendId) ?? cardArtUrl(d.chosenChampionId);
+            const active = i === idx;
+            return (
+              <button
+                key={d.id}
+                type="button"
+                className={`rf-film-thumb ${active ? 'rf-film-active' : ''}`}
+                style={{ ['--thumb-dom' as string]: DOMAIN_META[d.domains[0]]?.color ?? '#38bdf8' }}
+                onClick={() => setIdx(i)}
+                aria-label={d.name}
+              >
+                {thumb && <img src={thumb} alt="" draggable={false} />}
+                <span className="rf-film-thumb-name">{d.name.split(' ')[0]}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
-    </div>
-  );
+    );
+  };
 
   const axes: Array<{ label: string; k: keyof DeckMetrics }> = [
     { label: 'Tempo Speed', k: 'speed' },
@@ -188,26 +225,28 @@ export function DeckPicker({
       <div className="rf-picker-grid">
         {renderSanctum('YOUR LEGEND', p0, p0Idx, setP0Idx, 'left')}
 
-        <aside className="rf-matchup-telemetry">
-          <div className="rf-kicker">MATCHUP TELEMETRY</div>
-          <div className="rf-telemetry-bars">
-            {axes.map((ax) => (
-              <div key={ax.k} className="rf-tel-row">
-                <div className="rf-tel-label">
-                  <span>{m0[ax.k]}</span>
-                  <strong>{ax.label}</strong>
-                  <span>{m1[ax.k]}</span>
+        <section className="rf-matchup-telemetry">
+          <div>
+            <div className="rf-bay-tag" style={{ marginBottom: 10 }}>MATCHUP TELEMETRY</div>
+            <div className="rf-telemetry-bars">
+              {axes.map((ax) => (
+                <div key={ax.k}>
+                  <div className="rf-tel-label">
+                    <span style={{ color: '#38bdf8', fontWeight: 800 }}>{m0[ax.k]}</span>
+                    <strong>{ax.label}</strong>
+                    <span style={{ color: '#fb7185', fontWeight: 800 }}>{m1[ax.k]}</span>
+                  </div>
+                  <div className="rf-tel-track">
+                    <div className="rf-tel-left" style={{ width: `${Math.max(4, Math.round(m0[ax.k] / 2))}%` }} />
+                    <div className="rf-tel-right" style={{ width: `${Math.max(4, Math.round(m1[ax.k] / 2))}%` }} />
+                  </div>
                 </div>
-                <div className="rf-tel-track">
-                  <div className="rf-tel-left" style={{ width: `${m0[ax.k] / 2}%` }} />
-                  <div className="rf-tel-right" style={{ width: `${m1[ax.k] / 2}%` }} />
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
-          <div className="rf-diff-block">
-            <div className="rf-kicker">AI DIFFICULTY</div>
+          <div>
+            <div className="rf-bay-tag">AI DIFFICULTY</div>
             <div className="rf-diff-pills">
               {(['easy', 'normal', 'hard'] as AiDifficulty[]).map((d) => (
                 <button
@@ -215,6 +254,7 @@ export function DeckPicker({
                   type="button"
                   className={`rf-btn rf-btn-sm ${difficulty === d ? 'rf-btn-gold' : 'rf-btn-ghost'}`}
                   onClick={() => setDifficulty(d)}
+                  data-testid={`diff-${d}`}
                 >
                   {d[0].toUpperCase() + d.slice(1)}
                 </button>
@@ -224,50 +264,57 @@ export function DeckPicker({
 
           <button
             type="button"
-            className="rf-btn rf-btn-primary rf-btn-xl rf-start-match-btn"
+            className="rf-btn rf-btn-primary rf-start-match-btn"
             onClick={() => onStart(p0, p1, difficulty)}
             data-testid="btn-start-match"
           >
             Enter the Rift
           </button>
-        </aside>
+        </section>
 
         {renderSanctum('OPPONENT LEGEND', p1, p1Idx, setP1Idx, 'right')}
       </div>
 
-      {/* Visual Peek 40+12+3 Card Grid Modal (Rule 33) */}
+      {/* Peek Full Deck Visual Card Grid Modal (Rule 33) */}
       {peekDeck && (
         <div className="rf-modal-backdrop" onClick={() => setPeekDeck(null)}>
           <div className="rf-peek-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="rf-modal-head">
+            <div className="rf-peek-head">
               <div>
-                <h3>{peekDeck.name} — Complete Decklist</h3>
-                <small>1 Legend • 1 Chosen Champion • 39 Main Deck • 12 Runes • 3 Battlefields</small>
+                <h3>{peekDeck.name}</h3>
+                <p>
+                  Legend + Chosen Champion + 39 Main + 12 Runes + 3 Battlefields • Hover/Hold any card to zoom
+                </p>
               </div>
               <button type="button" className="rf-btn rf-btn-ghost" onClick={() => setPeekDeck(null)}>
                 Close
               </button>
             </div>
+
             <div className="rf-peek-scroll">
-              <div className="rf-peek-section-label">Legend, Chosen Champion &amp; Battlefields</div>
-              <div className="rf-card-grid">
-                <CardFace cardId={peekDeck.legendId} onInspect={onInspect} />
-                <CardFace cardId={peekDeck.chosenChampionId} onInspect={onInspect} />
-                {peekDeck.battlefields.map((bfId) => (
-                  <CardFace key={bfId} cardId={bfId} onInspect={onInspect} />
-                ))}
+              <div className="rf-peek-section">
+                <h4>Champion Legend, Chosen Champion &amp; 3 Battlefields</h4>
+                <div className="rf-peek-grid">
+                  <CardFace cardId={peekDeck.legendId} onInspect={onInspect} />
+                  <CardFace cardId={peekDeck.chosenChampionId} onInspect={onInspect} />
+                  {peekDeck.battlefields.map((bfId) => (
+                    <CardFace key={bfId} cardId={bfId} onInspect={onInspect} />
+                  ))}
+                </div>
               </div>
-              <div className="rf-peek-section-label">Main Deck (39 + Chosen Champion = 40)</div>
-              <div className="rf-card-grid">
-                {Object.entries(peekDeck.cards).map(([cid, qty]) => (
-                  <CardFace key={cid} cardId={cid} countBadge={qty} onInspect={onInspect} />
-                ))}
-              </div>
-              <div className="rf-peek-section-label">Rune Deck (12)</div>
-              <div className="rf-card-grid">
-                {Object.entries(peekDeck.runes).map(([rid, qty]) => (
-                  <CardFace key={rid} cardId={rid} countBadge={qty} onInspect={onInspect} />
-                ))}
+
+              <div className="rf-peek-section">
+                <h4>Main Deck (39 Cards)</h4>
+                <div className="rf-peek-grid">
+                  {Object.entries(peekDeck.cards)
+                    .sort((a, b) => (CARDS[a[0]]?.energy ?? 0) - (CARDS[b[0]]?.energy ?? 0))
+                    .map(([cid, qty]) => (
+                      <div key={cid} className="rf-peek-card-wrap">
+                        <CardFace cardId={cid} onInspect={onInspect} />
+                        <span className="rf-qty-badge">×{qty}</span>
+                      </div>
+                    ))}
+                </div>
               </div>
             </div>
           </div>

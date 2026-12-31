@@ -164,6 +164,7 @@ export function CardFace({
         targetable ? 'rf-targetable' : '',
         dimmed ? 'rf-dimmed' : '',
         unit?.stunned ? 'rf-stunned' : '',
+        def.isChampion || def.isSignature || def.cardType === 'Legend' ? 'rf-card-premium' : '',
         className,
       ]
         .filter(Boolean)
@@ -191,6 +192,10 @@ export function CardFace({
           </div>
         )}
         <div className="rf-card-vignette" />
+        {(def.isChampion || def.isSignature || def.cardType === 'Legend') && (
+          <div className="rf-foil-sheen" aria-hidden="true" />
+        )}
+        <div className="rf-card-brass-trim" aria-hidden="true" />
       </div>
 
       {/* Top Strip: Energy + Domain Power pips */}

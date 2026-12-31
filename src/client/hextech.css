@@ -1,0 +1,1453 @@
+/* ============================================================================
+   RIFT FORGE — PILTOVER HEXTECH STEAMWORKS VISUAL OVERHAUL (v0.4.0)
+   Pulsing radiant Hextech energy, brass steamworks machinery, living Battlefields,
+   3D physical card stacks, collector Art Deco card frames, kinetic arcane FX,
+   full-screen Champion cut-ins, Coin Flip, and Ascension Match Finale.
+   ============================================================================ */
+
+/* --- 1. LIVING HEXTECH STEAMWORKS ARENA BACKDROP --- */
+.rf-hx-backdrop,
+.rf-hx-backdrop > *,
+.rf-hx-atmo > * {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rf-hx-backdrop {
+  z-index: 0;
+  overflow: hidden;
+}
+
+.rf-hx-atmo {
+  height: 54%;
+  overflow: hidden;
+  transition: opacity 0.6s ease;
+}
+.rf-hx-atmo-foe { bottom: auto; }
+.rf-hx-atmo-my { top: auto; }
+
+.rf-hx-atmo-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.16;
+  filter: saturate(1.3) blur(1px);
+}
+.rf-hx-atmo-foe .rf-hx-atmo-art,
+.rf-hx-atmo-foe .rf-hx-atmo-beams {
+  -webkit-mask-image: linear-gradient(180deg, #000 12%, transparent 92%);
+  mask-image: linear-gradient(180deg, #000 12%, transparent 92%);
+}
+.rf-hx-atmo-my .rf-hx-atmo-art,
+.rf-hx-atmo-my .rf-hx-atmo-beams {
+  -webkit-mask-image: linear-gradient(0deg, #000 12%, transparent 92%);
+  mask-image: linear-gradient(0deg, #000 12%, transparent 92%);
+}
+
+.rf-hx-atmo-wash {
+  background: radial-gradient(ellipse 68% 110% at 14% 50%, var(--hx-dom) 0%, transparent 72%);
+  opacity: 0.24;
+}
+.rf-hx-atmo-beams {
+  background: repeating-linear-gradient(
+    112deg,
+    transparent 0 8%,
+    color-mix(in srgb, var(--hx-dom) 26%, transparent) 9.5%,
+    transparent 12% 19%
+  );
+  opacity: 0.28;
+  animation: rfHxBeamDrift 18s ease-in-out infinite alternate;
+}
+
+/* Pulsing Radiant Hextech Energy Core */
+.rf-hx-core-pulse {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.34) 0%, rgba(14, 165, 233, 0.14) 26%, transparent 58%),
+    radial-gradient(circle at 50% 48%, rgba(240, 204, 107, 0.2) 0%, transparent 36%);
+  animation: rfHxCorePulse 4.2s ease-in-out infinite;
+}
+.rf-hx-backdrop.is-showdown .rf-hx-core-pulse {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(240, 204, 107, 0.34) 0%, rgba(244, 63, 94, 0.16) 28%, transparent 58%);
+  animation-duration: 2s;
+}
+
+/* Geometric Glowing Conduit Ley-Lines */
+.rf-hx-ley-lines {
+  background-image:
+    linear-gradient(90deg, transparent 49.6%, rgba(56, 189, 248, 0.18) 50%, transparent 50.4%),
+    linear-gradient(0deg, transparent 48.2%, rgba(212, 175, 55, 0.18) 48.6%, transparent 49%);
+  opacity: 0.7;
+  animation: rfHxLeyPulse 6s ease-in-out infinite;
+}
+
+/* Slowly Turning Piltover Brass Steamworks Gears */
+.rf-hx-gear {
+  position: absolute;
+  inset: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.18));
+}
+.rf-hx-gear-tl {
+  width: clamp(240px, 30vw, 440px);
+  height: clamp(240px, 30vw, 440px);
+  top: -85px;
+  left: -85px;
+  opacity: 0.78;
+  animation: rfGearSpinCw 58s linear infinite;
+}
+.rf-hx-gear-br {
+  width: clamp(260px, 32vw, 460px);
+  height: clamp(260px, 32vw, 460px);
+  bottom: -95px;
+  right: -95px;
+  opacity: 0.72;
+  animation: rfGearSpinCcw 68s linear infinite;
+}
+.rf-hx-gear-center {
+  width: clamp(340px, 46vmin, 580px);
+  height: clamp(340px, 46vmin, 580px);
+  left: 50%;
+  top: 47%;
+  margin-left: calc(clamp(340px, 46vmin, 580px) / -2);
+  margin-top: calc(clamp(340px, 46vmin, 580px) / -2);
+  opacity: 0.64;
+  animation: rfGearSpinCw 88s linear infinite;
+}
+
+/* Rising Translucent Steamworks Vapor Plumes */
+.rf-hx-steam {
+  position: absolute;
+  inset: auto;
+  border-radius: 50%;
+  filter: blur(42px);
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.rf-hx-steam-1 {
+  width: 38vw;
+  height: 28vh;
+  left: -6vw;
+  bottom: 12vh;
+  background: radial-gradient(circle, rgba(125, 211, 252, 0.18) 0%, rgba(226, 232, 240, 0.08) 45%, transparent 72%);
+  animation: rfSteamRise 13s ease-in-out infinite;
+}
+.rf-hx-steam-2 {
+  width: 36vw;
+  height: 28vh;
+  right: -5vw;
+  top: 16vh;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.14) 0%, rgba(56, 189, 248, 0.09) 48%, transparent 72%);
+  animation: rfSteamRise 16s ease-in-out infinite reverse;
+}
+.rf-hx-steam-3 {
+  width: 44vw;
+  height: 20vh;
+  left: 28vw;
+  bottom: 24vh;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.14) 0%, transparent 70%);
+  animation: rfSteamRise 11s ease-in-out infinite 2.5s;
+}
+
+/* Drifting Radiant Hextech Arcane Sparks */
+.rf-hx-sparks {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.rf-hx-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #7dd3fc;
+  box-shadow: 0 0 8px 2px rgba(56, 189, 248, 0.85), 0 0 14px rgba(240, 204, 107, 0.55);
+  opacity: 0;
+  animation: rfSparkFloat 9s ease-in-out infinite;
+}
+.rf-hx-spark.s1 { left: 12%; bottom: 10%; animation-delay: 0s; animation-duration: 8.5s; }
+.rf-hx-spark.s2 { left: 26%; bottom: 18%; background: #fde68a; animation-delay: 1.4s; animation-duration: 10s; }
+.rf-hx-spark.s3 { left: 42%; bottom: 6%; animation-delay: 2.8s; animation-duration: 9.2s; }
+.rf-hx-spark.s4 { left: 58%; bottom: 14%; background: #fde68a; animation-delay: 0.7s; animation-duration: 11s; }
+.rf-hx-spark.s5 { left: 74%; bottom: 8%; animation-delay: 3.6s; animation-duration: 8.8s; }
+.rf-hx-spark.s6 { left: 86%; bottom: 20%; background: #fde68a; animation-delay: 2.1s; animation-duration: 10.4s; }
+.rf-hx-spark.s7 { left: 33%; bottom: 28%; animation-delay: 4.5s; animation-duration: 9.8s; }
+.rf-hx-spark.s8 { left: 67%; bottom: 24%; animation-delay: 5.2s; animation-duration: 9.4s; }
+
+/* Subtle Screen Shake on Heavy Impacts / Conquers / Signature Spells */
+.rf-arena-shake {
+  animation: rfArenaShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+/* --- 2. LIVING BATTLEFIELD ARENAS (ACTUAL 2K GOUACHE ARTWORK + CONTROLLER AURA!) --- */
+.rf-bf-sanctum {
+  position: relative;
+  overflow: hidden;
+  background: rgba(7, 15, 30, 0.74) !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.38) !important;
+  box-shadow:
+    inset 0 0 26px rgba(4, 10, 22, 0.85),
+    0 8px 24px rgba(0, 0, 0, 0.48);
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.rf-bf-sanctum > *:not(.rf-bf-art-backdrop) {
+  position: relative;
+  z-index: 2;
+}
+
+.rf-bf-art-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.rf-bf-art-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  opacity: 0.42;
+  filter: saturate(1.18) contrast(1.06);
+  transform: scale(1.03);
+  transition: opacity 0.45s ease, transform 0.6s ease, filter 0.45s ease;
+}
+
+.rf-bf-sanctum.rf-bf-mine .rf-bf-art-img,
+.rf-bf-sanctum.rf-bf-foe .rf-bf-art-img {
+  opacity: 0.52;
+}
+
+.rf-bf-sanctum.rf-bf-showdown .rf-bf-art-img {
+  opacity: 0.62;
+  transform: scale(1.07);
+  filter: saturate(1.32) contrast(1.1);
+}
+
+.rf-bf-art-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(5, 11, 22, 0.84) 0%, rgba(7, 15, 30, 0.44) 32%, rgba(7, 15, 30, 0.48) 72%, rgba(5, 11, 22, 0.86) 100%);
+}
+
+.rf-bf-aura-glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.55;
+  transition: background 0.4s ease, opacity 0.4s ease;
+}
+
+.rf-bf-sanctum.rf-bf-mine {
+  border-color: rgba(56, 189, 248, 0.82) !important;
+  box-shadow:
+    inset 0 0 28px rgba(56, 189, 248, 0.28),
+    0 0 20px rgba(56, 189, 248, 0.26);
+}
+.rf-bf-sanctum.rf-bf-mine .rf-bf-aura-glow {
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 88%, rgba(56, 189, 248, 0.34), transparent 72%),
+    linear-gradient(180deg, rgba(240, 204, 107, 0.14), transparent 36%);
+}
+
+.rf-bf-sanctum.rf-bf-foe {
+  border-color: rgba(251, 113, 133, 0.82) !important;
+  box-shadow:
+    inset 0 0 28px rgba(244, 63, 94, 0.28),
+    0 0 20px rgba(244, 63, 94, 0.24);
+}
+.rf-bf-sanctum.rf-bf-foe .rf-bf-aura-glow {
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 12%, rgba(244, 63, 94, 0.34), transparent 72%),
+    linear-gradient(0deg, rgba(251, 146, 60, 0.12), transparent 36%);
+}
+
+.rf-bf-sanctum.rf-bf-showdown {
+  border-color: #f0cc6b !important;
+  box-shadow:
+    inset 0 0 34px rgba(240, 204, 107, 0.34),
+    0 0 26px rgba(240, 204, 107, 0.42);
+  animation: rfShowdownPulse 1.6s ease-in-out infinite;
+}
+
+/* Art Deco Gilded Brass Corner Brackets on Battlefields */
+.rf-bf-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: rgba(240, 204, 107, 0.78);
+  border-style: solid;
+  pointer-events: none;
+}
+.rf-bf-corner.c-tl { top: 4px; left: 4px; border-width: 2px 0 0 2px; }
+.rf-bf-corner.c-tr { top: 4px; right: 4px; border-width: 2px 2px 0 0; }
+.rf-bf-corner.c-bl { bottom: 4px; left: 4px; border-width: 0 0 2px 2px; }
+.rf-bf-corner.c-br { bottom: 4px; right: 4px; border-width: 0 2px 2px 0; }
+
+/* Sculpted Base Lanes & Glowing Faceted Domain Rune Crystals */
+.rf-base-row {
+  background:
+    linear-gradient(180deg, rgba(9, 19, 36, 0.8), rgba(6, 13, 26, 0.88)) !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.28) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 190, 0.12), inset 0 0 22px rgba(4, 10, 22, 0.72);
+}
+.rf-my-base {
+  border-color: rgba(56, 189, 248, 0.38) !important;
+  box-shadow: inset 0 0 26px rgba(56, 189, 248, 0.1), 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+.rf-foe-base {
+  border-color: rgba(251, 113, 133, 0.34) !important;
+  box-shadow: inset 0 0 26px rgba(244, 63, 94, 0.08), 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.rf-rune-chip {
+  position: relative;
+  border-radius: 6px !important;
+  background: linear-gradient(145deg, rgba(22, 46, 82, 0.94), rgba(9, 21, 42, 0.96)) !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.56) !important;
+  box-shadow:
+    inset 0 0 10px rgba(56, 189, 248, 0.25),
+    0 2px 8px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.rf-rune-chip:not(.rf-rune-ex):hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 0 12px rgba(56, 189, 248, 0.45),
+    0 0 12px rgba(56, 189, 248, 0.45);
+}
+
+/* Fix Recap Pill Overlap: Anchor cleanly top-center inside the board below topbar! */
+.rf-recap-rail {
+  top: calc(var(--rf-topbar-h) + 6px) !important;
+  right: auto !important;
+  left: 50% !important;
+  transform: translateX(-50%);
+  align-items: center;
+  max-width: min(460px, 54vw);
+  z-index: 35 !important;
+}
+.rf-recap-pill {
+  background: rgba(8, 17, 34, 0.92) !important;
+  border: 1px solid rgba(212, 175, 55, 0.46) !important;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.52);
+}
+
+/* --- 3. PHYSICAL 3D PILE STACKS & SCULPTED HEXCORE CONDUIT --- */
+.rf-piles-3d {
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 4px;
+  max-width: 100%;
+}
+
+.rf-pile-stack {
+  --layers: 0;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 2px;
+  background: none;
+  border: none;
+  color: #e8f1fb;
+  cursor: pointer;
+  font-family: inherit;
+  min-width: 0;
+}
+div.rf-pile-stack {
+  cursor: default;
+}
+
+.rf-stack-body {
+  position: relative;
+  display: block;
+  width: clamp(44px, min(4.8vw, 7.8dvh), 66px);
+  aspect-ratio: 5 / 7;
+  transition: transform 0.16s ease;
+}
+.rf-pile-stack.is-compact .rf-stack-body {
+  width: clamp(34px, min(3.7vw, 6.2dvh), 48px);
+}
+button.rf-pile-stack:hover .rf-stack-body {
+  transform: translateY(-3px);
+}
+
+.rf-stack-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #9a7428 0%, #4e3712 100%);
+  transform: translate(calc(var(--layers) * 0.7px), calc(var(--layers) * 1.1px));
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.58);
+  opacity: 0.92;
+}
+.rf-pile-stack.is-empty .rf-stack-edge {
+  opacity: 0.2;
+}
+
+.rf-stack-face {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: linear-gradient(160deg, rgba(13, 27, 50, 0.94), rgba(6, 13, 26, 0.96));
+  border: 1.5px solid rgba(212, 175, 55, 0.56);
+  box-shadow: inset 0 0 12px rgba(56, 189, 248, 0.16);
+}
+.rf-pile-stack.is-foe .rf-stack-face {
+  border-color: rgba(251, 113, 133, 0.5);
+}
+.rf-pile-stack.is-empty .rf-stack-face {
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.34);
+}
+.rf-stack-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rf-stack-face .rf-card-back {
+  width: 100%;
+  height: 100%;
+}
+.rf-stack-empty-sigil {
+  font-size: 16px;
+  color: rgba(212, 175, 55, 0.36);
+}
+
+.rf-stack-num {
+  position: absolute;
+  bottom: -4px;
+  right: -5px;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: #fff9e6;
+  background: linear-gradient(180deg, #16335c, #081529);
+  border: 1.5px solid #e8c872;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+}
+.rf-stack-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #cbd5e1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+/* Sculpted Piltover Hextech Hexcore Conduit (End Turn / Pass Priority) */
+.rf-hexcore-btn {
+  position: relative;
+  width: 100%;
+  min-height: clamp(74px, 11.5dvh, 108px);
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 2px solid rgba(212, 175, 55, 0.68);
+  background:
+    radial-gradient(circle at 50% 34%, rgba(56, 189, 248, 0.34), rgba(9, 22, 44, 0.94) 68%);
+  color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 18px rgba(56, 189, 248, 0.32),
+    0 6px 20px rgba(0, 0, 0, 0.58),
+    0 0 18px rgba(56, 189, 248, 0.24);
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.rf-hexcore-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #fde68a;
+  box-shadow:
+    inset 0 0 24px rgba(56, 189, 248, 0.5),
+    0 8px 24px rgba(0, 0, 0, 0.65),
+    0 0 26px rgba(56, 189, 248, 0.45);
+}
+.rf-hexcore-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.98);
+}
+
+.rf-hexcore-btn.is-pass {
+  border-color: #f0cc6b;
+  background:
+    radial-gradient(circle at 50% 34%, rgba(245, 158, 11, 0.44), rgba(38, 22, 6, 0.94) 70%);
+  box-shadow:
+    inset 0 0 20px rgba(245, 158, 11, 0.4),
+    0 0 22px rgba(240, 204, 107, 0.42);
+}
+.rf-hexcore-btn.is-wait,
+.rf-hexcore-btn.is-disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.35);
+  background: radial-gradient(circle at 50% 34%, rgba(51, 65, 85, 0.35), rgba(9, 17, 32, 0.94) 70%);
+  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
+}
+
+.rf-hexcore-ring {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  top: -16px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(240, 204, 107, 0.52);
+  animation: rfGearSpinCw 18s linear infinite;
+  pointer-events: none;
+}
+.rf-hexcore-core {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 2px solid #e8c872;
+  background: rgba(6, 18, 36, 0.92);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.72);
+}
+.rf-hexcore-gem {
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #e0f2fe, #38bdf8 55%, #0284c7);
+  box-shadow: 0 0 10px #38bdf8;
+  animation: rfGemPulse 2.2s ease-in-out infinite;
+}
+.rf-hexcore-btn.is-pass .rf-hexcore-gem {
+  background: linear-gradient(135deg, #fef3c7, #f59e0b 55%, #b45309);
+  box-shadow: 0 0 12px #fbbf24;
+}
+.rf-hexcore-btn.is-wait .rf-hexcore-gem {
+  background: #64748b;
+  box-shadow: none;
+  animation: none;
+}
+.rf-hexcore-copy {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1.15;
+}
+.rf-hexcore-copy strong {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #fff8e1;
+}
+.rf-hexcore-copy small {
+  font-size: 9px;
+  color: #bae6fd;
+}
+
+/* --- 4. COLLECTOR-GRADE ART DECO HEXTECH CARD FRAMES --- */
+.rf-card {
+  border: 2px solid color-mix(in srgb, var(--rf-dom, #38bdf8) 72%, #d4af37) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 244, 210, 0.22),
+    0 5px 14px rgba(0, 0, 0, 0.58) !important;
+  transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.rf-card-premium {
+  border-color: #e8c872 !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 245, 200, 0.45),
+    0 0 16px color-mix(in srgb, var(--rf-dom, #38bdf8) 38%, rgba(232, 200, 114, 0.35)),
+    0 6px 18px rgba(0, 0, 0, 0.65) !important;
+}
+
+/* Diagonal Metallic Foil Shimmer on Champions, Legends & Signatures */
+.rf-foil-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    rgba(255, 248, 220, 0.16) 44%,
+    rgba(125, 211, 252, 0.22) 50%,
+    rgba(255, 248, 220, 0.14) 56%,
+    transparent 74%
+  );
+  background-size: 260% 260%;
+  mix-blend-mode: screen;
+  opacity: 0.72;
+  animation: rfFoilSweep 6.5s ease-in-out infinite;
+}
+
+/* Subtle Inner Brass Art Deco Bevel */
+.rf-card-brass-trim {
+  position: absolute;
+  inset: 3px;
+  border-radius: 5px;
+  border: 1px solid rgba(240, 204, 107, 0.34);
+  pointer-events: none;
+}
+
+/* Faceted Gem Energy Crystal & Forged Might Crest */
+.rf-energy-pip {
+  background: linear-gradient(145deg, #38bdf8, #0369a1 70%, #082f49) !important;
+  border: 1.5px solid #e8c872 !important;
+  box-shadow: 0 0 8px rgba(56, 189, 248, 0.65), inset 0 1px 2px rgba(255, 255, 255, 0.45) !important;
+  font-weight: 900 !important;
+}
+
+.rf-might-badge {
+  border: 1.5px solid #e8c872 !important;
+  background: linear-gradient(160deg, #2b2113, #120d08) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.72), inset 0 1px 1px rgba(255, 238, 180, 0.35) !important;
+}
+.rf-might-mighty {
+  background: linear-gradient(160deg, #f59e0b, #92400e) !important;
+  border-color: #fef3c7 !important;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.8), inset 0 1px 2px rgba(255, 255, 255, 0.5) !important;
+}
+
+/* --- 5. KINETIC HEXTECH COMBAT & SPELL FX LAYER --- */
+.rf-kinetic-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 62;
+  overflow: hidden;
+}
+
+/* Arcane Spell Bolt & Impact Burst */
+.rf-fx-bolt-beam {
+  position: fixed;
+  height: 7px;
+  transform-origin: 0 50%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, var(--fx-col) 35%, #ffffff 78%, var(--fx-col));
+  box-shadow: 0 0 18px 4px var(--fx-col), 0 0 32px rgba(255, 255, 255, 0.65);
+  animation: rfFxBolt 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.rf-fx-impact-burst {
+  position: fixed;
+  width: 72px;
+  height: 72px;
+  margin-left: -36px;
+  margin-top: -36px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, var(--fx-col) 40%, transparent 72%);
+  animation: rfFxImpact 0.7s ease-out forwards;
+}
+
+/* Melee Clash Golden X-Slash */
+.rf-fx-clash {
+  position: fixed;
+  width: 110px;
+  height: 110px;
+  margin-left: -55px;
+  margin-top: -55px;
+}
+.rf-fx-slash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 110px;
+  height: 8px;
+  margin-left: -55px;
+  margin-top: -4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #fff7d6 45%, var(--fx-col) 75%, transparent);
+  box-shadow: 0 0 16px var(--fx-col);
+}
+.rf-slash-a { animation: rfFxSlashA 0.68s ease-out forwards; }
+.rf-slash-b { animation: rfFxSlashB 0.68s ease-out 0.08s forwards; opacity: 0; }
+.rf-fx-clash-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  margin-left: -22px;
+  margin-top: -22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbeb 0%, #f0cc6b 45%, transparent 74%);
+  animation: rfFxImpact 0.65s ease-out forwards;
+}
+
+/* Conquer & Hold Concentric Hextech Shockwave */
+.rf-fx-conquer-wave {
+  position: fixed;
+  width: 220px;
+  height: 220px;
+  margin-left: -110px;
+  margin-top: -110px;
+}
+.rf-fx-wave-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--fx-col);
+  box-shadow: 0 0 22px var(--fx-col), inset 0 0 18px var(--fx-col);
+  animation: rfFxWave 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.rf-fx-wave-ring.r2 {
+  border-color: #fde68a;
+  animation-delay: 0.14s;
+  opacity: 0;
+}
+.rf-fx-wave-hex {
+  position: absolute;
+  inset: 28px;
+  clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+  background: radial-gradient(circle, rgba(254, 243, 199, 0.45), transparent 72%);
+  animation: rfFxWave 0.9s ease-out forwards;
+}
+
+/* Unit Destruction Arcane Shatter Burst */
+.rf-fx-shatter {
+  position: fixed;
+  width: 96px;
+  height: 96px;
+  margin-left: -48px;
+  margin-top: -48px;
+}
+.rf-fx-shatter-flash {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, #fb7185 45%, transparent 74%);
+  animation: rfFxImpact 0.65s ease-out forwards;
+}
+.rf-fx-shard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 16px;
+  margin-left: -5px;
+  margin-top: -8px;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+  background: linear-gradient(180deg, #fff1f2, #fb7185);
+  box-shadow: 0 0 10px #fb7185;
+}
+.rf-fx-shard.sh1 { animation: rfShard1 0.78s ease-out forwards; }
+.rf-fx-shard.sh2 { animation: rfShard2 0.78s ease-out forwards; }
+.rf-fx-shard.sh3 { animation: rfShard3 0.78s ease-out forwards; }
+.rf-fx-shard.sh4 { animation: rfShard4 0.78s ease-out forwards; }
+.rf-fx-shard.sh5 { animation: rfShard5 0.78s ease-out forwards; }
+.rf-fx-shard.sh6 { animation: rfShard6 0.78s ease-out forwards; }
+
+/* Buff / Deploy / Stun Rings */
+.rf-fx-ring {
+  position: fixed;
+  width: 94px;
+  height: 94px;
+  margin-left: -47px;
+  margin-top: -47px;
+  border-radius: 50%;
+  border: 3px solid var(--fx-col);
+  box-shadow: 0 0 18px var(--fx-col);
+  animation: rfFxWave 0.78s ease-out forwards;
+}
+.rf-fx-stun-cage {
+  position: fixed;
+  width: 88px;
+  height: 110px;
+  margin-left: -44px;
+  margin-top: -55px;
+  border-radius: 10px;
+  border: 2.5px dashed #c084fc;
+  box-shadow: 0 0 22px rgba(192, 132, 252, 0.8), inset 0 0 18px rgba(192, 132, 252, 0.45);
+  animation: rfFxStun 0.95s ease-out forwards;
+}
+
+/* --- 6. FULL-SCREEN CHAMPION / SIGNATURE CUT-IN OVERLAY --- */
+.rf-cutin-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 8, 18, 0.84);
+  backdrop-filter: blur(5px);
+  cursor: pointer;
+  animation: rfFadeIn 0.22s ease-out;
+}
+.rf-cutin-stage {
+  position: relative;
+  width: min(860px, 90vw);
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 2.5px solid #e8c872;
+  box-shadow:
+    0 0 48px rgba(56, 189, 248, 0.42),
+    0 24px 60px rgba(0, 0, 0, 0.85);
+}
+.rf-cutin-backdrop.rf-tone-violet .rf-cutin-stage {
+  box-shadow: 0 0 54px rgba(192, 132, 252, 0.55), 0 24px 60px rgba(0, 0, 0, 0.88);
+}
+.rf-cutin-backdrop.rf-tone-crimson .rf-cutin-stage {
+  box-shadow: 0 0 54px rgba(251, 113, 133, 0.52), 0 24px 60px rgba(0, 0, 0, 0.88);
+}
+.rf-cutin-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rf-cutin-frame {
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(240, 204, 107, 0.5);
+  border-radius: 9px;
+  pointer-events: none;
+}
+.rf-cutin-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20px 26px 16px;
+  background: linear-gradient(0deg, rgba(4, 9, 20, 0.94) 0%, rgba(4, 9, 20, 0.65) 62%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.rf-cutin-sub {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: #38bdf8;
+}
+.rf-cutin-banner strong {
+  font-size: clamp(20px, 3vw, 32px);
+  letter-spacing: 0.04em;
+  color: #fff6dc;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}
+.rf-cutin-banner small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+/* --- 7. ATMOSPHERIC HEXTECH TITLE SCREEN --- */
+.rf-title-playmat-bg,
+.rf-title-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rf-title-playmat-bg {
+  opacity: 0.42;
+  filter: saturate(1.15);
+}
+.rf-title-video {
+  opacity: 0;
+  transition: opacity 1.3s ease;
+}
+.rf-title-video.is-visible {
+  opacity: 0.68;
+}
+.rf-title-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 66% at 50% 48%, rgba(7, 16, 32, 0.48) 0%, rgba(4, 9, 20, 0.86) 100%);
+}
+.rf-title-crest {
+  margin: 0 auto 6px;
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.55));
+  animation: rfCrestFloat 4.8s ease-in-out infinite;
+}
+.rf-word-rift {
+  background: linear-gradient(180deg, #ffffff 0%, #bae6fd 52%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rf-word-forge {
+  background: linear-gradient(180deg, #fff8dc 0%, #f0cc6b 55%, #b47b21 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rf-title-domain-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px 0 16px;
+}
+.rf-title-domain-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(10, 22, 42, 0.78);
+  border: 1px solid rgba(212, 175, 55, 0.34);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #dbeafe;
+}
+
+/* Sculpted Piltover Hextech Mode Plates */
+.rf-mode-plate {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  padding: 13px 16px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(212, 175, 55, 0.45);
+  background: linear-gradient(145deg, rgba(14, 30, 56, 0.88), rgba(7, 15, 30, 0.94));
+  color: #f8fafc;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 210, 0.2),
+    0 8px 22px rgba(0, 0, 0, 0.48);
+  transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.rf-mode-plate:hover {
+  transform: translateY(-2px);
+  border-color: #f0cc6b;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 244, 210, 0.35),
+    0 12px 28px rgba(0, 0, 0, 0.58),
+    0 0 22px rgba(56, 189, 248, 0.28);
+}
+.rf-plate-cyan {
+  border-color: rgba(56, 189, 248, 0.72);
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.52), rgba(8, 22, 44, 0.92));
+}
+.rf-plate-violet {
+  border-color: rgba(167, 139, 250, 0.72);
+  background: linear-gradient(135deg, rgba(109, 40, 217, 0.44), rgba(16, 14, 42, 0.92));
+}
+.rf-plate-gold {
+  border-color: rgba(240, 204, 107, 0.62);
+  background: linear-gradient(135deg, rgba(146, 104, 24, 0.34), rgba(12, 20, 38, 0.92));
+}
+.rf-plate-code {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #f0cc6b;
+  opacity: 0.9;
+}
+.rf-mode-plate strong {
+  font-size: 16px;
+  font-weight: 800;
+  color: #fffaf0;
+}
+.rf-mode-plate small {
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.3;
+}
+
+/* --- 8. PORTRAIT DECK PICKER SANCTUMS --- */
+.rf-sanctum-bay {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--bay-dom, #38bdf8) 55%, rgba(212, 175, 55, 0.4)) !important;
+}
+.rf-sanctum-bay > *:not(.rf-bay-backdrop) {
+  position: relative;
+  z-index: 2;
+}
+.rf-bay-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.rf-bay-splash,
+.rf-bay-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  opacity: 0.28;
+  filter: saturate(1.2);
+}
+.rf-bay-video {
+  opacity: 0.38;
+}
+.rf-bay-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 85% 65% at 50% 34%, color-mix(in srgb, var(--bay-dom, #38bdf8) 22%, rgba(7, 15, 30, 0.48)) 0%, rgba(5, 11, 22, 0.94) 84%);
+}
+
+/* 12-Champion Portrait Thumbnail Filmstrip */
+.rf-filmstrip-portraits {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 5px !important;
+}
+.rf-film-thumb {
+  position: relative;
+  height: 46px;
+  border-radius: 6px;
+  overflow: hidden;
+  padding: 0;
+  border: 1.5px solid rgba(148, 163, 184, 0.32);
+  background: #0a1528;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.rf-film-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  opacity: 0.8;
+  display: block;
+}
+.rf-film-thumb-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 2px 3px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #f8fafc;
+  background: linear-gradient(0deg, rgba(4, 9, 20, 0.92), transparent);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rf-film-thumb:hover {
+  transform: translateY(-2px);
+  border-color: #f0cc6b;
+}
+.rf-film-thumb.rf-film-active {
+  border-color: #f0cc6b;
+  box-shadow: 0 0 12px color-mix(in srgb, var(--thumb-dom, #38bdf8) 70%, #f0cc6b);
+}
+.rf-film-thumb.rf-film-active img {
+  opacity: 1;
+}
+
+/* --- 9. HEXTECH COIN FLIP MODAL --- */
+.rf-coin-modal {
+  max-width: 480px;
+  width: 92vw;
+  text-align: center;
+  padding: 26px 24px;
+  border: 2px solid #e8c872;
+  background: linear-gradient(160deg, rgba(13, 27, 52, 0.97), rgba(5, 11, 24, 0.98));
+  box-shadow: 0 0 42px rgba(56, 189, 248, 0.3), 0 24px 60px rgba(0, 0, 0, 0.85);
+}
+.rf-coin-kicker {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #38bdf8;
+  margin-bottom: 6px;
+}
+.rf-coin-title {
+  margin: 0 0 16px;
+  font-size: 22px;
+  color: #fff6dc;
+}
+.rf-coin-stage {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 16px;
+  perspective: 600px;
+}
+.rf-coin-ring-glow {
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.35), transparent 68%);
+  animation: rfHxCorePulse 2.4s ease-in-out infinite;
+}
+.rf-coin-disc {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+}
+.rf-coin-disc.is-spinning {
+  animation: rfCoinSpin 1.05s cubic-bezier(0.22, 0.8, 0.36, 1) forwards;
+}
+.rf-coin-modal.is-lost .rf-coin-disc.is-settled {
+  transform: rotateY(180deg);
+}
+.rf-coin-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #f0cc6b;
+  box-shadow: inset 0 0 18px rgba(255, 248, 220, 0.35), 0 8px 24px rgba(0, 0, 0, 0.65);
+}
+.rf-coin-front {
+  background: radial-gradient(circle at 35% 30%, #38bdf8, #0f3a6b 68%, #071933);
+}
+.rf-coin-back {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle at 35% 30%, #fb7185, #6b122b 68%, #2a0612);
+}
+.rf-coin-glyph {
+  font-size: 36px;
+  color: #fff6dc;
+  line-height: 1;
+}
+.rf-coin-face small {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #fde68a;
+  margin-top: 2px;
+}
+.rf-coin-matchup {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.rf-coin-side.is-you { color: #7dd3fc; }
+.rf-coin-side.is-foe { color: #fda4af; }
+.rf-coin-vs { color: #e8c872; font-weight: 900; }
+.rf-coin-note {
+  font-size: 12.5px;
+  color: #cbd5e1;
+  margin: 0 0 14px;
+}
+.rf-coin-btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* --- 10. CINEMATIC ASCENSION MATCH-END FINALE --- */
+.rf-finale-card {
+  width: min(680px, 94vw);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid #e8c872;
+  background: #071122;
+  box-shadow: 0 0 54px rgba(56, 189, 248, 0.36), 0 28px 68px rgba(0, 0, 0, 0.9);
+}
+.rf-finale-backdrop.is-loss .rf-finale-card {
+  border-color: rgba(251, 113, 133, 0.72);
+  box-shadow: 0 0 46px rgba(244, 63, 94, 0.32), 0 28px 68px rgba(0, 0, 0, 0.9);
+}
+.rf-finale-hero {
+  position: relative;
+  height: clamp(200px, 32vh, 290px);
+  overflow: hidden;
+}
+.rf-finale-art,
+.rf-finale-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 22%;
+  display: block;
+}
+.rf-finale-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5, 11, 22, 0.32) 0%, rgba(5, 11, 22, 0.78) 65%, #071122 100%);
+}
+.rf-finale-headline {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 16px;
+}
+.rf-finale-kicker {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: #38bdf8;
+}
+.rf-finale-backdrop.is-loss .rf-finale-kicker {
+  color: #fda4af;
+}
+.rf-finale-headline h2 {
+  margin: 2px 0 4px;
+  font-size: clamp(30px, 5vw, 44px);
+  letter-spacing: 0.08em;
+  background: linear-gradient(180deg, #ffffff 0%, #f0cc6b 75%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rf-finale-backdrop.is-loss .rf-finale-headline h2 {
+  background: linear-gradient(180deg, #ffe4e6 0%, #fb7185 80%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.rf-finale-reason {
+  margin: 0;
+  font-size: 13px;
+  color: #cbd5e1;
+}
+.rf-finale-mvp {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(6, 14, 28, 0.82);
+  border: 1px solid rgba(240, 204, 107, 0.56);
+  text-align: right;
+}
+.rf-finale-mvp small {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #f0cc6b;
+}
+.rf-finale-mvp strong {
+  font-size: 13px;
+  color: #fffaf0;
+}
+.rf-finale-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 20px;
+  background: rgba(10, 22, 42, 0.72);
+  border-top: 1px solid rgba(212, 175, 55, 0.22);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+}
+.rf-stat-tile {
+  text-align: center;
+}
+.rf-stat-tile span {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+}
+.rf-stat-tile strong {
+  font-size: 18px;
+  color: #fff6dc;
+}
+.rf-finale-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 20px 20px;
+  flex-wrap: wrap;
+}
+.rf-finale-inspect-pill {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(7, 16, 32, 0.94);
+  border: 1.5px solid #e8c872;
+  color: #fff6dc;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+
+/* --- KEYFRAMES --- */
+@keyframes rfGearSpinCw {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes rfGearSpinCcw {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes rfHxCorePulse {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes rfHxLeyPulse {
+  0%, 100% { opacity: 0.48; }
+  50% { opacity: 0.85; }
+}
+@keyframes rfHxBeamDrift {
+  from { transform: translateX(-3%); }
+  to { transform: translateX(3%); }
+}
+@keyframes rfSteamRise {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.42; }
+  50% { transform: translateY(-28px) scale(1.12); opacity: 0.76; }
+}
+@keyframes rfSparkFloat {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  20% { opacity: 0.92; }
+  80% { opacity: 0.65; }
+  100% { transform: translateY(-34vh) translateX(18px) scale(0.3); opacity: 0; }
+}
+@keyframes rfShowdownPulse {
+  0%, 100% { box-shadow: inset 0 0 28px rgba(240, 204, 107, 0.28), 0 0 22px rgba(240, 204, 107, 0.36); }
+  50% { box-shadow: inset 0 0 40px rgba(240, 204, 107, 0.46), 0 0 34px rgba(240, 204, 107, 0.62); }
+}
+@keyframes rfGemPulse {
+  0%, 100% { transform: rotate(45deg) scale(1); }
+  50% { transform: rotate(45deg) scale(1.18); }
+}
+@keyframes rfFoilSweep {
+  0%, 72% { background-position: 140% 140%; }
+  100% { background-position: -60% -60%; }
+}
+@keyframes rfCrestFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes rfArenaShake {
+  0%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-4px, 2px); }
+  40% { transform: translate(4px, -3px); }
+  60% { transform: translate(-3px, -2px); }
+  80% { transform: translate(3px, 2px); }
+}
+@keyframes rfFxBolt {
+  0% { opacity: 0; transform: scaleX(0.1); }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes rfFxImpact {
+  0% { transform: scale(0.25); opacity: 1; }
+  60% { transform: scale(1.25); opacity: 0.85; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes rfFxSlashA {
+  0% { transform: rotate(-38deg) scaleX(0.1); opacity: 1; }
+  45% { transform: rotate(-38deg) scaleX(1.15); opacity: 1; }
+  100% { transform: rotate(-38deg) scaleX(1.3); opacity: 0; }
+}
+@keyframes rfFxSlashB {
+  0% { transform: rotate(38deg) scaleX(0.1); opacity: 1; }
+  45% { transform: rotate(38deg) scaleX(1.15); opacity: 1; }
+  100% { transform: rotate(38deg) scaleX(1.3); opacity: 0; }
+}
+@keyframes rfFxWave {
+  0% { transform: scale(0.22); opacity: 0.95; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+@keyframes rfFxStun {
+  0% { transform: scale(1.25); opacity: 0; }
+  25% { transform: scale(0.96); opacity: 1; }
+  100% { transform: scale(1.05); opacity: 0; }
+}
+@keyframes rfShard1 { to { transform: translate(-44px, -38px) rotate(-65deg) scale(0.2); opacity: 0; } }
+@keyframes rfShard2 { to { transform: translate(46px, -34px) rotate(55deg) scale(0.2); opacity: 0; } }
+@keyframes rfShard3 { to { transform: translate(-52px, 12px) rotate(-110deg) scale(0.2); opacity: 0; } }
+@keyframes rfShard4 { to { transform: translate(50px, 18px) rotate(95deg) scale(0.2); opacity: 0; } }
+@keyframes rfShard5 { to { transform: translate(-22px, 48px) rotate(-40deg) scale(0.2); opacity: 0; } }
+@keyframes rfShard6 { to { transform: translate(26px, 46px) rotate(45deg) scale(0.2); opacity: 0; } }
+@keyframes rfCoinSpin {
+  0% { transform: rotateY(0deg) scale(0.85); }
+  50% { transform: rotateY(900deg) scale(1.16); }
+  100% { transform: rotateY(1800deg) scale(1); }
+}
+@keyframes rfFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Reduced motion accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .rf-hx-gear,
+  .rf-hx-steam,
+  .rf-hx-spark,
+  .rf-hx-core-pulse,
+  .rf-foil-sheen,
+  .rf-hexcore-ring,
+  .rf-title-crest {
+    animation: none !important;
+  }
+}
+
+/* Compact phone / narrow screen adjustments for new Hextech pieces */
+@media (max-width: 720px) {
+  .rf-piles-3d {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .rf-pile-stack.is-compact .rf-stack-body {
+    width: 34px;
+  }
+  .rf-hexcore-btn {
+    min-height: 58px;
+    padding: 6px 4px;
+  }
+  .rf-hexcore-core {
+    width: 20px;
+    height: 20px;
+  }
+  .rf-hexcore-gem {
+    width: 9px;
+    height: 9px;
+  }
+  .rf-hexcore-copy strong {
+    font-size: 9.5px;
+  }
+  .rf-hexcore-copy small {
+    display: none;
+  }
+  .rf-finale-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .rf-filmstrip-portraits {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

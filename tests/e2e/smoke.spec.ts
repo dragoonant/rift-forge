@@ -16,7 +16,7 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     // Rule 42: Release badge visible above fold
     const badge = page.getByTestId('release-version-badge');
     await expect(badge).toBeVisible();
-    await expect(badge).toContainText('v0.3.0');
+    await expect(badge).toContainText('v0.4.0');
 
     // Rule 24: userSelect === none on body
     const userSelect = await page.evaluate(() => getComputedStyle(document.body).userSelect);
@@ -29,9 +29,19 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     await expect(page.getByTestId('btn-start-match')).toBeVisible();
     await page.screenshot({ path: path.join(OUT, 'picker-desktop.png') });
 
-    // Enter match -> Mulligan modal appears -> Keep Opening 4
+    // Enter match -> Hextech Coin Flip -> Mulligan modal appears -> Keep Opening 4
     await page.getByTestId('btn-start-match').click();
-    await expect(page.getByTestId('battle-arena')).toBeVisible();
+    const coinModal = page.getByTestId('coin-flip-modal');
+    if (await coinModal.isVisible({ timeout: 2500 }).catch(() => false)) {
+      await coinModal.click();
+      const goFirst = page.getByTestId('coin-go-first');
+      if (await goFirst.isVisible({ timeout: 1200 }).catch(() => false)) {
+        await goFirst.click();
+      } else {
+        await coinModal.click().catch(() => {});
+      }
+    }
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
     const mullBtn = page.getByTestId('choice-confirm-btn');
     await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
     await mullBtn.click();
