@@ -49,11 +49,13 @@ const AUTO_PAID_RESOURCE_GEAR_IDS = new Set([
   'ogn-163-298', // Seal of Strength
   'ogn-204-298', // Seal of Discord
   'ogn-245-298', // Seal of Unity
+  'tok-gold',    // Spiritforged Gold token (auto-used by solvePayment!)
 ]);
 
 const AUTO_PAID_RESOURCE_LEGEND_IDS = new Set([
   'ogn-247-298', // Daughter of the Void (Kai'Sa — auto-used on Spells)
   'ogn-253-298', // Hand of Noxus (Darius — auto-used when Legion active)
+  'sfd-189-221', // Fire Below the Mountain (Ornn — auto-used on Gear/Equip!)
 ]);
 
 // Legion payoff cards that lose huge value if played as the 1st card of a turn when an enabler exists.
@@ -103,6 +105,14 @@ const TEMP_COMBAT_TRICK_IDS = new Set([
   'ogn-266-298', // Siphon Power (Reaction: +1 allies / -1 foes at BF)
   'ogn-233-298', // Grand Strategem (Action: +5M to all allies)
   'ogs-024-024', // Decisive Strike, Garen (Action: +2M to all allies)
+  'sfd-182-221', // Danger Zone (Reaction: +1M to Mechs)
+  'sfd-194-221', // Counter Strike (Reaction: prevent next damage)
+  'sfd-196-221', // Defiant Dance (Reaction: +2M / -2M)
+  'sfd-003-221', // Blood Rush (Action: Assault 2)
+  'sfd-097-221', // Punch First (Action: +5M)
+  'sfd-186-221', // Spinning Axe (Quick-Draw +3M!)
+  'sfd-022-221', // Long Sword (Quick-Draw +2M!)
+  'sfd-056-221', // Sterak's Gage (Quick-Draw +3M!)
 ]);
 
 // Counterspells and defensive rescue Reactions — hold open Runes when controlling a key Battlefield!
@@ -122,6 +132,11 @@ const REACTIVE_ANSWER_IDS = new Set([
   'ogs-011-024', // Flash (Reaction retreat up to 2 allies to Base)
   'ogs-020-024', // Highlander, Yi (Reaction save unit from death)
   'ogs-003-024', // Incinerate (Action 2 dmg)
+  'sfd-206-221', // Riposte (Reaction counter + Might!)
+  'sfd-194-221', // Counter Strike
+  'sfd-196-221', // Defiant Dance
+  'sfd-186-221', // Spinning Axe
+  'sfd-056-221', // Sterak's Gage
 ]);
 
 // Approximate Might swing a Showdown Action/Reaction card provides when cast during a Battlefield Assault!
@@ -150,6 +165,15 @@ const SHOWDOWN_SWING_BY_CARD: Record<string, number> = {
   'ogn-256-298': 4, // Fox-Fire (4M multi-kill)
   'ogn-262-298': 4, // Zenith Blade (Stun)
   'ogn-213-298': 5, // Hidden Blade (Kill)
+  'sfd-186-221': 3, // Spinning Axe (Quick-Draw +3M)
+  'sfd-022-221': 2, // Long Sword (Quick-Draw +2M)
+  'sfd-056-221': 3, // Sterak's Gage (Quick-Draw +3M)
+  'sfd-097-221': 5, // Punch First (+5M!)
+  'sfd-003-221': 2, // Blood Rush (Assault 2)
+  'sfd-182-221': 3, // Danger Zone (+1M to Mechs)
+  'sfd-196-221': 4, // Defiant Dance (+2M / -2M)
+  'sfd-194-221': 4, // Counter Strike (prevent next damage)
+  'sfd-206-221': 3, // Riposte (Reaction counter + Might)
 };
 
 // High-value Trash recursion cards that should not be blindly recycled by Vi or Forge.
@@ -439,6 +463,19 @@ function unitEngineBonus(state: GameState, u: BoardUnit): number {
     case 'ogn-216-298': return 14; // Soaring Scout (Deathknell: channel 1 Rune)
     case 'ogn-239-298': return 22; // Machine Evangel (Deathknell: 3 Recruits)
     case 'ogn-065-298': return u.buffs > 0 ? 16 : 4; // Wizened Elder (bonus +1M when buffed)
+    case 'sfd-085-221': return 38; // Ornn, Forge God (+1M per gear + free attach!)
+    case 'sfd-026-221': return 34; // Rumble, Hotheaded (Mechs Assault 2)
+    case 'sfd-089-221': return 30; // Rumble, Scrapper (Mechs +1M + Shield)
+    case 'sfd-082-221': return 34; // Ezreal, Prodigy (spell discount + draw)
+    case 'sfd-120-221': return 32; // Sivir, Mercenary (+2M & Ganking)
+    case 'sfd-148-221': return 36; // Draven, Audacious (+1 VP on combat win!)
+    case 'sfd-180-221': return 34; // Fiora, Peerless (1v1 double Might!)
+    case 'sfd-050-221': return 36; // Azir, Ascendant (Sand Soldier engine)
+    case 'sfd-088-221': return 30; // Renata Glasc, Industrialist (Gold engine)
+    case 'sfd-119-221': return 30; // Jax, Unmatched (Equipment Weaponmaster)
+    case 'sfd-141-221': return 30; // Irelia, Fervent (Blade dance ready)
+    case 'sfd-113-221': return 30; // Lucian, Merciless (Equipment Assault + double attack)
+    case 'sfd-029-221': return 28; // Rek'Sai, Breacher (Void Assault)
     default: return 0;
   }
 }
@@ -1374,6 +1411,31 @@ function quickActionBonus(state: GameState, seat: Seat, act: Action): number {
     }
 
     return 10;
+  }
+
+  // --- 3b. EQUIP GEAR (Spiritforged Equipment Attachment!) ---
+  if (act.type === 'EQUIP_GEAR') {
+    const g = me.gear.find((x) => x.uid === act.gearUid);
+    const target = state.units.find((u) => u.uid === act.unitUid);
+    if (!g || !target) return -60;
+    const def = CARDS[g.cardId];
+    const bonusMight = def?.might ?? 1;
+    // Avoid needlessly moving an already-equipped item onto an equal or weaker unit
+    if (g.attachedToUnitUid) {
+      const prev = state.units.find((u) => u.uid === g.attachedToUnitUid);
+      if (prev && prev.location === target.location && permanentMight(state, prev) >= permanentMight(state, target)) {
+        return -45;
+      }
+      return 18 + bonusMight * 10;
+    }
+    let b = 72 + bonusMight * 22;
+    if (isBattlefieldLoc(target.location)) b += 24;
+    if (!target.exhausted && !target.stunned) b += 18;
+    if (CARDS[target.cardId]?.isChampion) b += 16;
+    if (me.legendCardId === 'sfd-183-221' || me.legendCardId === 'sfd-189-221' || me.legendCardId === 'sfd-193-221') {
+      b += 18; // Lucian / Ornn / Jax love equipping!
+    }
+    return b;
   }
 
   // --- 4. ACTIVATE LEGEND ---

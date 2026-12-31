@@ -5604,6 +5604,2030 @@ export const BASE_CARDS: Record<string, CardDef> = {
     ],
     "rulesText": "Action • Give friendly units +2 Might this turn.",
     "effectId": "ogs-024-024"
+  },
+  "sfd-003-221": {
+    "id": "sfd-003-221",
+    "name": "Blood Rush",
+    "fullName": "Blood Rush",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "repeatCostEnergy": 1,
+    "repeatCostPower": 0,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action",
+      "Repeat"
+    ],
+    "rulesText": "Action • Repeat 1 Energy • Give a unit Assault 2 this turn.",
+    "effectId": "sfd-003-221"
+  },
+  "sfd-007-221": {
+    "id": "sfd-007-221",
+    "name": "Gem Jammer",
+    "fullName": "Gem Jammer",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Mech",
+      "Bandle City"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "When you play me, give a unit Ganking this turn.",
+    "effectId": "sfd-007-221"
+  },
+  "sfd-008-221": {
+    "id": "sfd-008-221",
+    "name": "Sentinel Adept",
+    "fullName": "Sentinel Adept",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Shadow Isles",
+      "Sentinel"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Weaponmaster"
+    ],
+    "rulesText": "Weaponmaster",
+    "effectId": "sfd-008-221"
+  },
+  "sfd-020-221": {
+    "id": "sfd-020-221",
+    "name": "Draven",
+    "subtitle": "Vanquisher",
+    "fullName": "Draven, Vanquisher",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Draven",
+      "Noxus"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "When I win a combat, play a Gold gear token exhausted. • When I attack or defend, you may pay 1 Domain Power to give me +2 Might this turn.",
+    "effectId": "sfd-020-221"
+  },
+  "sfd-021-221": {
+    "id": "sfd-021-221",
+    "name": "Ferrous Forerunner",
+    "fullName": "Ferrous Forerunner",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Mech",
+      "Yordle",
+      "Bandle City"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 6,
+    "keywords": [
+      "Deathknell"
+    ],
+    "rulesText": "Deathknell — Play two 3 Might Mech unit tokens to your base.",
+    "effectId": "sfd-021-221"
+  },
+  "sfd-022-221": {
+    "id": "sfd-022-221",
+    "name": "Long Sword",
+    "fullName": "Long Sword",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Equipment"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 2,
+    "keywords": [
+      "Equip",
+      "Quick-Draw"
+    ],
+    "rulesText": "Quick-Draw • Equip 1 Domain Power",
+    "effectId": "sfd-022-221"
+  },
+  "sfd-026-221": {
+    "id": "sfd-026-221",
+    "name": "Rumble",
+    "subtitle": "Hotheaded",
+    "fullName": "Rumble, Hotheaded",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Mech",
+      "Yordle",
+      "Rumble",
+      "Bandle City"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "Your Mechs each have Assault. • When I conquer, you may recycle another friendly unit to play a Mech from your trash. Reduce its Energy cost by the Might of the unit you recycled.",
+    "effectId": "sfd-026-221"
+  },
+  "sfd-028-221": {
+    "id": "sfd-028-221",
+    "name": "Lucian",
+    "subtitle": "Gunslinger",
+    "fullName": "Lucian, Gunslinger",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Lucian",
+      "Demacia",
+      "Sentinel"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Assault"
+    ],
+    "assaultValue": 1,
+    "rulesText": "Assault • When I attack, deal damage equal to my Assault to an enemy unit here.",
+    "effectId": "sfd-028-221"
+  },
+  "sfd-029-221": {
+    "id": "sfd-029-221",
+    "name": "Rek'Sai",
+    "subtitle": "Breacher",
+    "fullName": "Rek'Sai, Breacher",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Fury"
+    ],
+    "tags": [
+      "Rek'Sai",
+      "The Void"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Accelerate",
+      "Assault"
+    ],
+    "assaultValue": 1,
+    "rulesText": "Accelerate • Assault • Friendly units played from anywhere other than a player's hand have Accelerate.",
+    "effectId": "sfd-029-221"
+  },
+  "sfd-031-221": {
+    "id": "sfd-031-221",
+    "name": "Desert's Call",
+    "fullName": "Desert's Call",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "repeatCostEnergy": 2,
+    "repeatCostPower": 0,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Repeat"
+    ],
+    "rulesText": "Repeat 2 Energy • Play a 2 Might Sand Soldier unit token.",
+    "effectId": "sfd-031-221"
+  },
+  "sfd-033-221": {
+    "id": "sfd-033-221",
+    "name": "Doran's Shield",
+    "fullName": "Doran's Shield",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Equipment"
+    ],
+    "energy": 1,
+    "power": 0,
+    "might": 1,
+    "keywords": [
+      "Equip"
+    ],
+    "rulesText": "Equip 1 Domain Power",
+    "effectId": "sfd-033-221"
+  },
+  "sfd-050-221": {
+    "id": "sfd-050-221",
+    "name": "Azir",
+    "subtitle": "Ascendant",
+    "fullName": "Azir, Ascendant",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Bird",
+      "Azir",
+      "Shurima"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 6,
+    "keywords": [],
+    "rulesText": "1 Domain Power : Action — Choose a unit you control. Move me to its location and it to my original location. If it's equipped, you may attach one of its Equipment to me. Use only once per turn.",
+    "effectId": "sfd-050-221",
+    "hasActivated": true,
+    "activatedTiming": "action",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 1,
+    "activatedExhausts": false
+  },
+  "sfd-054-221": {
+    "id": "sfd-054-221",
+    "name": "Jax",
+    "subtitle": "Unmatched",
+    "fullName": "Jax, Unmatched",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Jax",
+      "Icathia"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [
+      "Deflect"
+    ],
+    "deflectValue": 1,
+    "rulesText": "Deflect • Your Equipment everywhere have Quick-Draw.",
+    "effectId": "sfd-054-221"
+  },
+  "sfd-056-221": {
+    "id": "sfd-056-221",
+    "name": "Sterak's Gage",
+    "fullName": "Sterak's Gage",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Equipment"
+    ],
+    "energy": 3,
+    "power": 2,
+    "might": 3,
+    "keywords": [
+      "Equip",
+      "Quick-Draw"
+    ],
+    "rulesText": "Quick-Draw • Equip 1 Domain Power",
+    "effectId": "sfd-056-221"
+  },
+  "sfd-057-221": {
+    "id": "sfd-057-221",
+    "name": "Irelia",
+    "subtitle": "Fervent",
+    "fullName": "Irelia, Fervent",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Irelia",
+      "Ionia"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Deflect"
+    ],
+    "deflectValue": 1,
+    "rulesText": "Deflect • When you choose or ready me, give me +1 Might this turn.",
+    "effectId": "sfd-057-221"
+  },
+  "sfd-058-221": {
+    "id": "sfd-058-221",
+    "name": "Ornn",
+    "subtitle": "Blacksmith",
+    "fullName": "Ornn, Blacksmith",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Calm"
+    ],
+    "tags": [
+      "Ornn",
+      "Freljord"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When you play me or when I hold, look at the top 4 cards of your Main Deck. You may reveal a gear from among them and draw it. Then recycle the rest.",
+    "effectId": "sfd-058-221"
+  },
+  "sfd-062-221": {
+    "id": "sfd-062-221",
+    "name": "Bubble Bot",
+    "fullName": "Bubble Bot",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Mech",
+      "Yordle",
+      "Bandle City"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When you play me, ready another friendly Mech.",
+    "effectId": "sfd-062-221"
+  },
+  "sfd-065-221": {
+    "id": "sfd-065-221",
+    "name": "Forecaster",
+    "fullName": "Forecaster",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Mech",
+      "Yordle",
+      "Bandle City"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "Your Mechs have Vision.",
+    "effectId": "sfd-065-221"
+  },
+  "sfd-069-221": {
+    "id": "sfd-069-221",
+    "name": "Plundering Poro",
+    "fullName": "Plundering Poro",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Poro",
+      "Pirate",
+      "Bilgewater"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [],
+    "rulesText": "When I conquer, play a Gold gear token exhausted.",
+    "effectId": "sfd-069-221"
+  },
+  "sfd-073-221": {
+    "id": "sfd-073-221",
+    "name": "Experimental Hexplate",
+    "fullName": "Experimental Hexplate",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Equipment"
+    ],
+    "energy": 1,
+    "power": 0,
+    "might": 1,
+    "keywords": [
+      "Equip"
+    ],
+    "rulesText": "Equip 1 Domain Power",
+    "effectId": "sfd-073-221"
+  },
+  "sfd-082-221": {
+    "id": "sfd-082-221",
+    "name": "Ezreal",
+    "subtitle": "Dashing",
+    "fullName": "Ezreal, Dashing",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Ezreal",
+      "Piltover"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When I attack or defend, deal damage equal to my Might to an enemy unit here. • I don't deal combat damage. • 1 Domain Power : Action — Move me to your base.",
+    "effectId": "sfd-082-221",
+    "hasActivated": true,
+    "activatedTiming": "action",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 1,
+    "activatedExhausts": false
+  },
+  "sfd-085-221": {
+    "id": "sfd-085-221",
+    "name": "Ornn",
+    "subtitle": "Forge God",
+    "fullName": "Ornn, Forge God",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Ornn",
+      "Freljord"
+    ],
+    "energy": 6,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Weaponmaster",
+      "Deflect"
+    ],
+    "deflectValue": 2,
+    "rulesText": "Deflect 2 • Weaponmaster • I have +1 Might for each friendly gear.",
+    "effectId": "sfd-085-221"
+  },
+  "sfd-086-221": {
+    "id": "sfd-086-221",
+    "name": "World Atlas",
+    "fullName": "World Atlas",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Equipment"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Equip"
+    ],
+    "rulesText": "Equip 1 Domain Power",
+    "effectId": "sfd-086-221"
+  },
+  "sfd-088-221": {
+    "id": "sfd-088-221",
+    "name": "Renata Glasc",
+    "subtitle": "Mastermind",
+    "fullName": "Renata Glasc, Mastermind",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Renata Glasc",
+      "Zaun"
+    ],
+    "energy": 5,
+    "power": 0,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "1 Energy, 1 Domain Power : Draw 1. • 4 Energy, 1 Domain Power 1 Domain Power 1 Domain Power 1 Domain Power , Exhaust: Score 1 point. • Use my abilities only while I'm at a battlefield.",
+    "effectId": "sfd-088-221",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 1,
+    "activatedExhausts": false
+  },
+  "sfd-089-221": {
+    "id": "sfd-089-221",
+    "name": "Rumble",
+    "subtitle": "Scrapper",
+    "fullName": "Rumble, Scrapper",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Mind"
+    ],
+    "tags": [
+      "Mech",
+      "Yordle",
+      "Rumble",
+      "Bandle City"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "Your Mechs have +1 Might. • When I hold, play a 3 Might Mech unit token to your base.",
+    "effectId": "sfd-089-221"
+  },
+  "sfd-095-221": {
+    "id": "sfd-095-221",
+    "name": "Doran's Blade",
+    "fullName": "Doran's Blade",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Equipment"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Equip"
+    ],
+    "rulesText": "Equip 1 Domain Power",
+    "effectId": "sfd-095-221"
+  },
+  "sfd-097-221": {
+    "id": "sfd-097-221",
+    "name": "Punch First",
+    "fullName": "Punch First",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 1,
+    "power": 2,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Give a unit +5 Might this turn.",
+    "effectId": "sfd-097-221"
+  },
+  "sfd-099-221": {
+    "id": "sfd-099-221",
+    "name": "Veteran Poro",
+    "fullName": "Veteran Poro",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Poro",
+      "Freljord"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Weaponmaster"
+    ],
+    "rulesText": "Weaponmaster",
+    "effectId": "sfd-099-221"
+  },
+  "sfd-106-221": {
+    "id": "sfd-106-221",
+    "name": "Show of Strength",
+    "fullName": "Show of Strength",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Draw 1 for each of your Mighty units.",
+    "effectId": "sfd-106-221"
+  },
+  "sfd-108-221": {
+    "id": "sfd-108-221",
+    "name": "Warmog's Armor",
+    "fullName": "Warmog's Armor",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Equipment"
+    ],
+    "energy": 1,
+    "power": 0,
+    "might": 1,
+    "keywords": [
+      "Equip"
+    ],
+    "rulesText": "Equip 1 Domain Power",
+    "effectId": "sfd-108-221"
+  },
+  "sfd-110-221": {
+    "id": "sfd-110-221",
+    "name": "Fiora",
+    "subtitle": "Peerless",
+    "fullName": "Fiora, Peerless",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Fiora",
+      "Demacia"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When I attack or defend one on one, double my Might this combat.",
+    "effectId": "sfd-110-221"
+  },
+  "sfd-113-221": {
+    "id": "sfd-113-221",
+    "name": "Lucian",
+    "subtitle": "Merciless",
+    "fullName": "Lucian, Merciless",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Lucian",
+      "Demacia",
+      "Sentinel"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [
+      "Weaponmaster"
+    ],
+    "rulesText": "Weaponmaster • The first time I conquer each turn, ready me.",
+    "effectId": "sfd-113-221"
+  },
+  "sfd-115-221": {
+    "id": "sfd-115-221",
+    "name": "Trinity Force",
+    "fullName": "Trinity Force",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Equipment"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Equip"
+    ],
+    "rulesText": "Equip 1 Domain Power",
+    "effectId": "sfd-115-221"
+  },
+  "sfd-119-221": {
+    "id": "sfd-119-221",
+    "name": "Jax",
+    "subtitle": "Unrelenting",
+    "fullName": "Jax, Unrelenting",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Jax",
+      "Icathia"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Weaponmaster"
+    ],
+    "rulesText": "Weaponmaster • When you attach an Equipment to me, you may pay 1 Energy to draw 1.",
+    "effectId": "sfd-119-221"
+  },
+  "sfd-120-221": {
+    "id": "sfd-120-221",
+    "name": "Sivir",
+    "subtitle": "Ambitious",
+    "fullName": "Sivir, Ambitious",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Body"
+    ],
+    "tags": [
+      "Sivir",
+      "Shurima"
+    ],
+    "energy": 6,
+    "power": 3,
+    "might": 7,
+    "keywords": [
+      "Deflect"
+    ],
+    "deflectValue": 2,
+    "rulesText": "Deflect 2 • When I conquer after an attack, if you assigned 5 or more excess damage to enemy units, you may deal that much to an enemy unit.",
+    "effectId": "sfd-120-221"
+  },
+  "sfd-124-221": {
+    "id": "sfd-124-221",
+    "name": "Doran's Ring",
+    "fullName": "Doran's Ring",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Equipment"
+    ],
+    "energy": 1,
+    "power": 0,
+    "might": 1,
+    "keywords": [
+      "Equip"
+    ],
+    "rulesText": "Equip 1 Domain Power",
+    "effectId": "sfd-124-221"
+  },
+  "sfd-130-221": {
+    "id": "sfd-130-221",
+    "name": "Treasure Hunter",
+    "fullName": "Treasure Hunter",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Shurima"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 1,
+    "keywords": [],
+    "rulesText": "When I move, play a Gold gear token exhausted.",
+    "effectId": "sfd-130-221"
+  },
+  "sfd-133-221": {
+    "id": "sfd-133-221",
+    "name": "Boots of Swiftness",
+    "fullName": "Boots of Swiftness",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": false,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Equipment"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Equip"
+    ],
+    "rulesText": "Equip 1 Domain Power",
+    "effectId": "sfd-133-221"
+  },
+  "sfd-141-221": {
+    "id": "sfd-141-221",
+    "name": "Irelia",
+    "subtitle": "Graceful",
+    "fullName": "Irelia, Graceful",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Irelia",
+      "Ionia"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "Your spells that choose me cost 1 Energy or 1 Power less.",
+    "effectId": "sfd-141-221"
+  },
+  "sfd-143-221": {
+    "id": "sfd-143-221",
+    "name": "Sivir",
+    "subtitle": "Mercenary",
+    "fullName": "Sivir, Mercenary",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Sivir",
+      "Shurima"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [
+      "Accelerate"
+    ],
+    "rulesText": "Accelerate • If you've spent at least 1 Power 1 Power this turn, I have +2 Might and Ganking.",
+    "effectId": "sfd-143-221"
+  },
+  "sfd-148-221": {
+    "id": "sfd-148-221",
+    "name": "Draven",
+    "subtitle": "Audacious",
+    "fullName": "Draven, Audacious",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Draven",
+      "Noxus"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 6,
+    "keywords": [
+      "Deflect"
+    ],
+    "deflectValue": 1,
+    "rulesText": "Deflect • The first time I win a combat each turn, you score 1 point. • When I die in combat, choose an opponent. They score 1 point.",
+    "effectId": "sfd-148-221"
+  },
+  "sfd-149-221": {
+    "id": "sfd-149-221",
+    "name": "Ezreal",
+    "subtitle": "Prodigy",
+    "fullName": "Ezreal, Prodigy",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Chaos"
+    ],
+    "tags": [
+      "Ezreal",
+      "Piltover"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When you play me, discard 1, then draw 2. • Optional additional costs you pay cost 1 Energy or 1 Power less.",
+    "effectId": "sfd-149-221"
+  },
+  "sfd-155-221": {
+    "id": "sfd-155-221",
+    "name": "Honest Broker",
+    "fullName": "Honest Broker",
+    "setCode": "sfd",
+    "rarity": "Common",
+    "cardType": "Unit",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Ionia"
+    ],
+    "energy": 2,
+    "power": 0,
+    "might": 2,
+    "keywords": [
+      "Deathknell"
+    ],
+    "rulesText": "Deathknell — Play a Gold gear token exhausted.",
+    "effectId": "sfd-155-221"
+  },
+  "sfd-162-221": {
+    "id": "sfd-162-221",
+    "name": "Blood Money",
+    "fullName": "Blood Money",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [],
+    "energy": 2,
+    "power": 0,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Kill a unit at a battlefield with 2 Might or less. If it was an enemy unit, play a Gold gear token exhausted. If it was a friendly unit, play two Gold gear tokens exhausted.",
+    "effectId": "sfd-162-221"
+  },
+  "sfd-170-221": {
+    "id": "sfd-170-221",
+    "name": "Rek'Sai",
+    "subtitle": "Swarm Queen",
+    "fullName": "Rek'Sai, Swarm Queen",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Rek'Sai",
+      "The Void"
+    ],
+    "energy": 5,
+    "power": 1,
+    "might": 5,
+    "keywords": [],
+    "rulesText": "When I attack, you may reveal the top 2 cards of your Main Deck. You may banish one, then play it. If it is a unit, you may play it here. Recycle the rest.",
+    "effectId": "sfd-170-221"
+  },
+  "sfd-171-221": {
+    "id": "sfd-171-221",
+    "name": "Renata Glasc",
+    "subtitle": "Industrialist",
+    "fullName": "Renata Glasc, Industrialist",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Renata Glasc",
+      "Zaun"
+    ],
+    "energy": 4,
+    "power": 1,
+    "might": 4,
+    "keywords": [],
+    "rulesText": "Your tokens enter ready.",
+    "effectId": "sfd-171-221"
+  },
+  "sfd-177-221": {
+    "id": "sfd-177-221",
+    "name": "Azir",
+    "subtitle": "Sovereign",
+    "fullName": "Azir, Sovereign",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Bird",
+      "Azir",
+      "Shurima"
+    ],
+    "energy": 4,
+    "power": 0,
+    "might": 4,
+    "keywords": [
+      "Accelerate"
+    ],
+    "rulesText": "Accelerate • When I attack, you may move any number of your token units to this battlefield.",
+    "effectId": "sfd-177-221"
+  },
+  "sfd-180-221": {
+    "id": "sfd-180-221",
+    "name": "Fiora",
+    "subtitle": "Worthy",
+    "fullName": "Fiora, Worthy",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Unit",
+    "isChampion": true,
+    "isSignature": false,
+    "domains": [
+      "Order"
+    ],
+    "tags": [
+      "Fiora",
+      "Demacia"
+    ],
+    "energy": 3,
+    "power": 0,
+    "might": 3,
+    "keywords": [],
+    "rulesText": "When a unit you control becomes Mighty, you may pay 1 Domain Power to ready it.",
+    "effectId": "sfd-180-221"
+  },
+  "sfd-181-221": {
+    "id": "sfd-181-221",
+    "name": "Mechanized Menace",
+    "fullName": "Mechanized Menace",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "tags": [
+      "Rumble"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Your Mechs have Shield.",
+    "effectId": "sfd-181-221"
+  },
+  "sfd-182-221": {
+    "id": "sfd-182-221",
+    "name": "Danger Zone",
+    "fullName": "Danger Zone",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "repeatCostEnergy": 1,
+    "repeatCostPower": 1,
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "tags": [
+      "Rumble"
+    ],
+    "energy": 1,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction",
+      "Repeat"
+    ],
+    "rulesText": "Reaction • Repeat 1 Energy, 1 Domain Power • Give your Mechs +1 Might this turn.",
+    "effectId": "sfd-182-221"
+  },
+  "sfd-183-221": {
+    "id": "sfd-183-221",
+    "name": "Purifier",
+    "fullName": "Purifier",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "tags": [
+      "Lucian"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Your Equipment each give Assault.",
+    "effectId": "sfd-183-221"
+  },
+  "sfd-184-221": {
+    "id": "sfd-184-221",
+    "name": "Relentless Pursuit",
+    "fullName": "Relentless Pursuit",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "tags": [
+      "Lucian"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Move a friendly unit. You may attach up to one Equipment with the same controller to it. This turn, that unit has \"When I conquer, you may move me to my base.\"",
+    "effectId": "sfd-184-221"
+  },
+  "sfd-185-221": {
+    "id": "sfd-185-221",
+    "name": "Glorious Executioner",
+    "fullName": "Glorious Executioner",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Draven"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you win a combat, draw 1.",
+    "effectId": "sfd-185-221"
+  },
+  "sfd-186-221": {
+    "id": "sfd-186-221",
+    "name": "Spinning Axe",
+    "fullName": "Spinning Axe",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": true,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "tags": [
+      "Draven",
+      "Equipment"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 3,
+    "keywords": [
+      "Temporary",
+      "Equip",
+      "Quick-Draw"
+    ],
+    "rulesText": "Quick-Draw • Equip 1 Domain Power • Temporary",
+    "effectId": "sfd-186-221"
+  },
+  "sfd-187-221": {
+    "id": "sfd-187-221",
+    "name": "Void Burrower",
+    "fullName": "Void Burrower",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "tags": [
+      "Rek'Sai"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer, you may exhaust me to reveal the top 2 cards of your Main Deck. You may banish one, then play it. Recycle the rest.",
+    "effectId": "sfd-187-221"
+  },
+  "sfd-188-221": {
+    "id": "sfd-188-221",
+    "name": "Void Rush",
+    "fullName": "Void Rush",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "tags": [
+      "Rek'Sai"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Reveal the top 2 cards of your Main Deck. You may banish one, then play it, reducing its cost by 2 Energy . Draw any you didn't banish.",
+    "effectId": "sfd-188-221"
+  },
+  "sfd-189-221": {
+    "id": "sfd-189-221",
+    "name": "Fire Below the Mountain",
+    "fullName": "Fire Below the Mountain",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Ornn"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Add 1 Power . Use only to play gear or use gear abilities.",
+    "effectId": "sfd-189-221",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "sfd-190-221": {
+    "id": "sfd-190-221",
+    "name": "Forgefire Cape",
+    "fullName": "Forgefire Cape",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": true,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Ornn",
+      "Equipment"
+    ],
+    "energy": 4,
+    "power": 2,
+    "might": 3,
+    "keywords": [
+      "Equip",
+      "Unique"
+    ],
+    "rulesText": "Unique • Equip 1 Domain Power",
+    "effectId": "sfd-190-221"
+  },
+  "sfd-191-221": {
+    "id": "sfd-191-221",
+    "name": "Rabadon's Deathcrown",
+    "fullName": "Rabadon's Deathcrown",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": true,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Ornn",
+      "Equipment"
+    ],
+    "energy": 4,
+    "power": 2,
+    "might": 3,
+    "keywords": [
+      "Equip",
+      "Unique"
+    ],
+    "rulesText": "Unique • Equip 1 Domain Power",
+    "effectId": "sfd-191-221"
+  },
+  "sfd-192-221": {
+    "id": "sfd-192-221",
+    "name": "Shurelya's Requiem",
+    "fullName": "Shurelya's Requiem",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Gear",
+    "isChampion": false,
+    "isSignature": true,
+    "isEquipment": true,
+    "equipCostEnergy": 0,
+    "equipCostPower": 1,
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "tags": [
+      "Ornn",
+      "Equipment"
+    ],
+    "energy": 4,
+    "power": 2,
+    "might": 2,
+    "keywords": [
+      "Equip",
+      "Unique"
+    ],
+    "rulesText": "Unique • Equip 1 Domain Power • When you play this, ready your units.",
+    "effectId": "sfd-192-221"
+  },
+  "sfd-193-221": {
+    "id": "sfd-193-221",
+    "name": "Grandmaster at Arms",
+    "fullName": "Grandmaster at Arms",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "tags": [
+      "Jax"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "1 Energy , Exhaust: Attach a detached Equipment you control to a unit you control. • Exhaust: Attach an attached Equipment you control to a unit you control.",
+    "effectId": "sfd-193-221",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "sfd-194-221": {
+    "id": "sfd-194-221",
+    "name": "Counter Strike",
+    "fullName": "Counter Strike",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "tags": [
+      "Jax"
+    ],
+    "energy": 2,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Choose a unit. The next time that unit would be dealt damage this turn, prevent it. Draw 1.",
+    "effectId": "sfd-194-221"
+  },
+  "sfd-195-221": {
+    "id": "sfd-195-221",
+    "name": "Blade Dancer",
+    "fullName": "Blade Dancer",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "tags": [
+      "Irelia"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you choose a friendly unit, you may exhaust me and pay 1 Power to ready it. • When you conquer, you may pay 1 Energy to ready me.",
+    "effectId": "sfd-195-221"
+  },
+  "sfd-196-221": {
+    "id": "sfd-196-221",
+    "name": "Defiant Dance",
+    "fullName": "Defiant Dance",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "tags": [
+      "Irelia"
+    ],
+    "energy": 1,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Give a unit +2 Might this turn and another unit -2 Might this turn.",
+    "effectId": "sfd-196-221"
+  },
+  "sfd-197-221": {
+    "id": "sfd-197-221",
+    "name": "Emperor of the Sands",
+    "fullName": "Emperor of the Sands",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "tags": [
+      "Azir"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Your Sand Soldiers have Weaponmaster. • 1 Energy , Exhaust: Play a 2 Might Sand Soldier unit token to your base. Use only if you've played an Equipment this turn.",
+    "effectId": "sfd-197-221",
+    "hasActivated": true,
+    "activatedTiming": "main",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "sfd-198-221": {
+    "id": "sfd-198-221",
+    "name": "Arise!",
+    "fullName": "Arise!",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "tags": [
+      "Azir"
+    ],
+    "energy": 6,
+    "power": 1,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Play a 2 Might Sand Soldier unit token for each Equipment you control. Then do this: Ready up to two of them.",
+    "effectId": "sfd-198-221"
+  },
+  "sfd-199-221": {
+    "id": "sfd-199-221",
+    "name": "Prodigal Explorer",
+    "fullName": "Prodigal Explorer",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "tags": [
+      "Ezreal"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Exhaust: Reaction — Draw 1. Use only if you've chosen enemy units and/or gear twice this turn with spells or unit abilities.",
+    "effectId": "sfd-199-221",
+    "hasActivated": true,
+    "activatedTiming": "reaction",
+    "activatedCostEnergy": 0,
+    "activatedCostPower": 0,
+    "activatedExhausts": true
+  },
+  "sfd-200-221": {
+    "id": "sfd-200-221",
+    "name": "Arcane Shift",
+    "fullName": "Arcane Shift",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "tags": [
+      "Ezreal"
+    ],
+    "energy": 3,
+    "power": 1,
+    "might": 0,
+    "keywords": [
+      "Action"
+    ],
+    "rulesText": "Action • Banish a friendly unit, then its owner plays it, ignoring its cost. Deal 3 to an enemy unit at a battlefield. Banish this.",
+    "effectId": "sfd-200-221"
+  },
+  "sfd-201-221": {
+    "id": "sfd-201-221",
+    "name": "Chem-Baroness",
+    "fullName": "Chem-Baroness",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "tags": [
+      "Renata Glasc"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you or an ally hold, you may exhaust me to play a Gold gear token exhausted. • While your score is within 3 points of the Victory Score, your Gold Add an additional 1 Energy .",
+    "effectId": "sfd-201-221"
+  },
+  "sfd-202-221": {
+    "id": "sfd-202-221",
+    "name": "Hostile Takeover",
+    "fullName": "Hostile Takeover",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "tags": [
+      "Renata Glasc"
+    ],
+    "energy": 5,
+    "power": 2,
+    "might": 0,
+    "keywords": [
+      "Hidden"
+    ],
+    "rulesText": "Hidden • Take control of an enemy unit at a battlefield. Ready it. • Lose control of that unit and recall it at end of turn.",
+    "effectId": "sfd-202-221"
+  },
+  "sfd-203-221": {
+    "id": "sfd-203-221",
+    "name": "Battle Mistress",
+    "fullName": "Battle Mistress",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "tags": [
+      "Sivir"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you recycle a rune, you may exhaust me to play a Gold gear token exhausted. • When one or more enemy units die, ready me.",
+    "effectId": "sfd-203-221"
+  },
+  "sfd-204-221": {
+    "id": "sfd-204-221",
+    "name": "On the Hunt",
+    "fullName": "On the Hunt",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "tags": [
+      "Sivir"
+    ],
+    "energy": 1,
+    "power": 2,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "Ready your units.",
+    "effectId": "sfd-204-221"
+  },
+  "sfd-205-221": {
+    "id": "sfd-205-221",
+    "name": "Grand Duelist",
+    "fullName": "Grand Duelist",
+    "setCode": "sfd",
+    "rarity": "Rare",
+    "cardType": "Legend",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Fiora"
+    ],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When one of your units becomes Mighty, you may exhaust me to channel 1 rune exhausted.",
+    "effectId": "sfd-205-221"
+  },
+  "sfd-206-221": {
+    "id": "sfd-206-221",
+    "name": "Riposte",
+    "fullName": "Riposte",
+    "setCode": "sfd",
+    "rarity": "Epic",
+    "cardType": "Spell",
+    "isChampion": false,
+    "isSignature": true,
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "tags": [
+      "Fiora"
+    ],
+    "energy": 2,
+    "power": 2,
+    "might": 0,
+    "keywords": [
+      "Reaction"
+    ],
+    "rulesText": "Reaction • Choose a friendly unit and a spell. Counter that spell and give that unit +Might equal to that spell's Energy cost this turn.",
+    "effectId": "sfd-206-221"
+  },
+  "sfd-208-221": {
+    "id": "sfd-208-221",
+    "name": "Forge of the Fluft",
+    "fullName": "Forge of the Fluft",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "While you control this battlefield, friendly legends have \"Exhaust: Attach an Equipment you control to a unit you control.\"",
+    "effectId": "sfd-208-221"
+  },
+  "sfd-210-221": {
+    "id": "sfd-210-221",
+    "name": "Hall of Legends",
+    "fullName": "Hall of Legends",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here, you may pay 1 Energy to ready your legend.",
+    "effectId": "sfd-210-221"
+  },
+  "sfd-213-221": {
+    "id": "sfd-213-221",
+    "name": "Ornn's Forge",
+    "fullName": "Ornn's Forge",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "While you control this battlefield, the first friendly non-token gear played each turn costs 1 Energy less.",
+    "effectId": "sfd-213-221"
+  },
+  "sfd-215-221": {
+    "id": "sfd-215-221",
+    "name": "Ravenbloom Conservatory",
+    "fullName": "Ravenbloom Conservatory",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you defend here, reveal the top card of your Main Deck. If it's a spell, put it in your hand. Otherwise, recycle it.",
+    "effectId": "sfd-215-221"
+  },
+  "sfd-217-221": {
+    "id": "sfd-217-221",
+    "name": "Seat of Power",
+    "fullName": "Seat of Power",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here, draw 1 for each other battlefield you or allies control.",
+    "effectId": "sfd-217-221"
+  },
+  "sfd-218-221": {
+    "id": "sfd-218-221",
+    "name": "Sunken Temple",
+    "fullName": "Sunken Temple",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here with one or more Mighty units, you may pay 1 Energy to draw 1.",
+    "effectId": "sfd-218-221"
+  },
+  "sfd-220-221": {
+    "id": "sfd-220-221",
+    "name": "Treasure Hoard",
+    "fullName": "Treasure Hoard",
+    "setCode": "sfd",
+    "rarity": "Uncommon",
+    "cardType": "Battlefield",
+    "isChampion": false,
+    "isSignature": false,
+    "domains": [],
+    "tags": [],
+    "energy": 0,
+    "power": 0,
+    "might": 0,
+    "keywords": [],
+    "rulesText": "When you conquer here, you may pay 1 Energy to play a Gold gear token exhausted.",
+    "effectId": "sfd-220-221"
   }
 };
 

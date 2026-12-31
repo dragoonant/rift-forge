@@ -5,6 +5,7 @@ import {
   drawCards,
   killUnit,
   logEvent,
+  playGoldToken,
   recallUnit,
   resolveChainEffect,
   seatLabel,
@@ -407,7 +408,14 @@ function applySimultaneousCombatDamage(state: GameState): void {
   // Step 3: Combat Special Cleanup (Core Rules 468.1)
   // 3a. Kill all units with lethal damage simultaneously
   for (const { unit, killer } of lethalUnits) {
-    killUnit(state, unit, { sourceSeat: killer });
+    const wasDravenAudacious = unit.cardId === 'sfd-148-221';
+    const killed = killUnit(state, unit, { sourceSeat: killer });
+    if (killed && wasDravenAudacious) {
+      // Draven, Audacious (`sfd-148-221`): When I die in combat, opponent scores 1 point
+      const opp = opponentOf(unit.controller);
+      state.players[opp].points += 1;
+      logEvent(state, opp, 'SCORE_POINT', `Draven, Audacious fell in combat — ${seatLabel(opp)} scored 1 point!`, { sourceCardId: 'sfd-148-221', amount: 1 });
+    }
   }
 
   sd.damagePhase = 'post_cleanup';
@@ -508,7 +516,28 @@ function finishCombatResolution(state: GameState, excessAtkDmg: number): void {
   else if (p1Rem.length > 0 && p0Rem.length === 0) winnerSeat = 1;
 
   // Clear Showdown before scoring triggers
+  const wasCombat = sd.isCombat;
   state.showdown = null;
+
+  // Spiritforged "When you win a combat" triggers (Draven Legend, Draven Vanquisher, Draven Audacious)
+  if (wasCombat && winnerSeat !== null) {
+    const wPlayer = state.players[winnerSeat];
+    if (wPlayer.legendCardId === 'sfd-185-221') {
+      drawCards(state, winnerSeat, 1, 'sfd-185-221');
+      logEvent(state, winnerSeat, 'TRIGGER_FIRE', 'Glorious Executioner triggered on combat win — drew 1!', { sourceCardId: 'sfd-185-221', amount: 1 });
+    }
+    const winnersHere = unitsAt(state, loc, winnerSeat);
+    for (const u of winnersHere) {
+      if (u.cardId === 'sfd-020-221') {
+        playGoldToken(state, winnerSeat, 'sfd-020-221');
+      }
+      if (u.cardId === 'sfd-148-221' && !wPlayer.dravenAudaciousScoredTurn) {
+        wPlayer.dravenAudaciousScoredTurn = true;
+        wPlayer.points += 1;
+        logEvent(state, winnerSeat, 'SCORE_POINT', `Draven, Audacious won combat — ${seatLabel(winnerSeat)} scored 1 point!`, { sourceCardId: 'sfd-148-221', amount: 1 });
+      }
+    }
+  }
 
   if (winnerSeat !== null) {
     const prevController = bf.controller;

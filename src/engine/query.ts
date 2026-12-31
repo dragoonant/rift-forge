@@ -69,10 +69,28 @@ export function queryUnitKeywords(state: GameState, unit: BoardUnit): Keyword[] 
     kws.add('Ganking');
   }
 
-  // Gear passive keyword grants
+  // Gear & Legend passive keyword grants (Spiritforged Equipment, Mechs, Sand Soldiers)
   if (unit.buffs > 0 && player.gear.some((g) => g.cardId === 'ogn-063-298')) {
     // Spirit's Refuge: Friendly buffed units have Deflect.
     kws.add('Deflect');
+  }
+  const attachedEquip = player.gear.filter((g) => g.attachedToUnitUid === unit.uid);
+  if (attachedEquip.length > 0 && player.legendCardId === 'sfd-183-221') {
+    // Lucian Legend: Your Equipment each give Assault
+    kws.add('Assault');
+  }
+  if (def.tags.includes('Mech')) {
+    if (player.legendCardId === 'sfd-181-221') kws.add('Shield'); // Rumble Legend
+    if (state.units.some((u) => u.controller === seat && u.cardId === 'sfd-026-221')) kws.add('Assault'); // Rumble, Hotheaded
+    if (state.units.some((u) => u.controller === seat && u.cardId === 'sfd-065-221')) kws.add('Vision'); // Forecaster
+  }
+  if (def.tags.includes('Sand Soldier') && player.legendCardId === 'sfd-197-221') {
+    // Azir Legend: Your Sand Soldiers have Weaponmaster
+    kws.add('Weaponmaster');
+  }
+  if (unit.cardId === 'sfd-143-221' && (player.powerSpentThisTurn || 0) >= 2) {
+    // Sivir, Mercenary: If you've spent 2+ Power this turn, +2 Might and Ganking
+    kws.add('Ganking');
   }
 
   // Friendly unit aura keyword grants
@@ -133,6 +151,13 @@ export function queryAssaultValue(state: GameState, unit: BoardUnit): number {
       val += 1;
     }
   }
+  const player = state.players[seat];
+  if (player.legendCardId === 'sfd-183-221') {
+    val += player.gear.filter((g) => g.attachedToUnitUid === unit.uid).length;
+  }
+  if (def.tags.includes('Mech') && state.units.some((u) => u.controller === seat && u.cardId === 'sfd-026-221')) {
+    val += 1;
+  }
   return val;
 }
 
@@ -147,6 +172,9 @@ export function queryShieldValue(state: GameState, unit: BoardUnit): number {
     }
   }
   if (unit.cardId === 'ogn-232-298' && queryUnitBaseArithmeticMight(state, unit, false) >= 5) {
+    val += 1;
+  }
+  if (def.tags.includes('Mech') && state.players[seat].legendCardId === 'sfd-181-221') {
     val += 1;
   }
   return val;
@@ -183,6 +211,13 @@ function queryUnitBaseArithmeticMight(
 
   let might = def.might;
 
+  // Attached Equipment Might bonus (Spiritforged Set 2)
+  for (const g of player.gear) {
+    if (g.attachedToUnitUid === unit.uid) {
+      might += CARDS[g.cardId]?.might ?? 0;
+    }
+  }
+
   // Buffs (+1 each, plus Stand United extra +1 per buff this turn)
   if (unit.buffs > 0) {
     might += unit.buffs * (1 + player.buffBonusMightThisTurn);
@@ -214,6 +249,18 @@ function queryUnitBaseArithmeticMight(
   if (unit.cardId === 'ogs-004-024' && player.runes.length >= 8) {
     // Master Yi, Meditative: While you have 8+ runes, +4 Might
     might += 4;
+  }
+  if (unit.cardId === 'sfd-085-221') {
+    // Ornn, Forge God: +1 Might for each friendly gear
+    might += player.gear.length;
+  }
+  if (unit.cardId === 'sfd-143-221' && (player.powerSpentThisTurn || 0) >= 2) {
+    // Sivir, Mercenary: +2 Might if 2+ Power spent this turn
+    might += 2;
+  }
+  if (def.tags.includes('Mech')) {
+    // Rumble, Scrapper (`sfd-089-221`): Your Mechs have +1 Might (including me)
+    might += state.units.filter((u) => u.controller === seat && u.cardId === 'sfd-089-221').length;
   }
   if (player.legendCardId === 'ogs-019-024' && role === 'defender' && bfIdx !== null) {
     // Wuju Bladesman (Master Yi Legend): While a friendly unit defends alone, +2 Might
@@ -252,6 +299,17 @@ function queryUnitBaseArithmeticMight(
 
   // Temporary increases first, then decreases (Core Rules 479.4.e)
   might += unit.tempMightTurn + unit.tempMightCombat;
+
+  // Fiora, Peerless (`sfd-110-221`): When I attack or defend one-on-one, double my Might this combat
+  if (
+    unit.cardId === 'sfd-110-221' &&
+    (role === 'attacker' || role === 'defender') &&
+    bfIdx !== null &&
+    unitsAt(state, unit.location, seat).length === 1 &&
+    unitsAt(state, unit.location, opp).length === 1
+  ) {
+    might *= 2;
+  }
 
   // Leona, Zealot: Stunned enemy units here have -8 Might, to a minimum of 1
   if (unit.stunned && bfIdx !== null) {
@@ -293,6 +351,7 @@ export function queryCardCost(
     fromHidden?: boolean;
     accelerate?: boolean;
     extraCost?: boolean;
+    repeat?: boolean;
     ignoreEnergy?: boolean;
     ignoreAll?: boolean;
   }
@@ -356,12 +415,30 @@ export function queryCardCost(
         energy = Math.max(0, energy - player.nextSpellCostReduction);
       }
     }
+
+    // Ornn's Forge (`sfd-213-221`): first friendly non-token gear played each turn costs [1] less
+    if (
+      def.cardType === 'Gear' &&
+      !def.isToken &&
+      !player.playedNonTokenGearThisTurn &&
+      state.battlefields.some((bf) => bf.controller === seat && bf.cardId === 'sfd-213-221')
+    ) {
+      energy = Math.max(0, energy - 1);
+    }
   }
 
-  // Optional additional costs
+  // Optional additional costs (Accelerate, Repeat)
+  const hasEzrealProdigy = state.units.some((u) => u.controller === seat && u.cardId === 'sfd-149-221');
   if (opts?.accelerate && def.keywords.includes('Accelerate')) {
-    energy += 1;
+    energy += hasEzrealProdigy ? 0 : 1;
     power += 1;
+  }
+  if (opts?.repeat && def.keywords.includes('Repeat')) {
+    let rE = def.repeatCostEnergy ?? 0;
+    const rP = def.repeatCostPower ?? 0;
+    if (hasEzrealProdigy && rE > 0) rE = Math.max(0, rE - 1);
+    energy += rE;
+    power += rP;
   }
   if (opts?.extraCost) {
     if (cardId === 'ogn-044-298') {
@@ -475,6 +552,7 @@ export function sumCombatMight(
   let total = 0;
   for (const u of units) {
     if (u.stunned) continue;
+    if (u.cardId === 'sfd-082-221') continue; // Ezreal, Dashing: I don't deal combat damage
     total += queryUnitMight(state, u, roleOverride);
   }
   return total;

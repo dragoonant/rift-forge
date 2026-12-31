@@ -11,6 +11,7 @@ export function emptyRunePool(): RunePool {
     anyPower: 0,
     spellOnlyEnergy: 0,
     spellOnlyPower: 0,
+    gearOnlyPower: 0,
   };
 }
 
@@ -20,6 +21,7 @@ export function clearRunePool(pool: RunePool): void {
   pool.anyPower = 0;
   pool.spellOnlyEnergy = 0;
   pool.spellOnlyPower = 0;
+  pool.gearOnlyPower = 0;
 }
 
 export interface PaymentPlan {
@@ -32,8 +34,11 @@ export interface PaymentPlan {
   poolDomainPower: number;
   poolAnyPower: number;
   poolSpellPower: number;
+  poolGearPower: number;
   useKaisaLegend: boolean;
+  useOrnnLegend: boolean;
   tapSealGears: string[];
+  tapGoldGears: string[];
   recycleRunes: string[];
 }
 
@@ -53,7 +58,7 @@ export function solvePayment(
   energyCost: number,
   powerCost: number,
   powerDomain: Domain | 'Any',
-  opts?: { isSpell?: boolean; powerDomainsAllowed?: Domain[] }
+  opts?: { isSpell?: boolean; isGear?: boolean; powerDomainsAllowed?: Domain[] }
 ): PaymentPlan | null {
   const player = state.players[seat];
   const pool = player.runePool;
@@ -67,8 +72,11 @@ export function solvePayment(
     poolDomainPower: 0,
     poolAnyPower: 0,
     poolSpellPower: 0,
+    poolGearPower: 0,
     useKaisaLegend: false,
+    useOrnnLegend: false,
     tapSealGears: [],
+    tapGoldGears: [],
     recycleRunes: [],
   };
 
@@ -111,6 +119,19 @@ export function solvePayment(
     remEnergy--;
   }
 
+  // Ready Gold tokens when Renata Glasc Legend (`sfd-201-221`) is within 3 points of victory (Gold also adds [1] Energy!)
+  const renataGoldEnergy =
+    player.legendCardId === 'sfd-201-221' && player.points >= state.victoryScore - 3;
+  if (remEnergy > 0 && renataGoldEnergy) {
+    for (const g of player.gear) {
+      if (remEnergy <= 0) break;
+      if (!g.exhausted && g.cardId === 'tok-gold') {
+        plan.tapGoldGears.push(g.uid);
+        remEnergy--;
+      }
+    }
+  }
+
   // Ready Runes tapped for Energy (prefer tapping runes that match needed powerDomain first so we can recycle them!)
   const readyRunes = player.runes.filter((r) => !r.exhausted);
   const domainSet = new Set<Domain>(
@@ -142,10 +163,24 @@ export function solvePayment(
     remPower -= take;
   }
 
-  // 2b. Kai'Sa Legend ([T]: Add [A] for spells only)
+  // 2b. Kai'Sa Legend ([T]: Add [A] for spells only) & Ornn Legend ([T]: Add [A] for gear/gear abilities)
   if (remPower > 0 && opts?.isSpell && player.legendCardId === 'ogn-247-298' && !player.legendExhausted) {
     plan.useKaisaLegend = true;
     remPower--;
+  }
+  if (remPower > 0 && opts?.isGear && (pool.gearOnlyPower || 0) > 0) {
+    const take = Math.min(remPower, pool.gearOnlyPower);
+    plan.poolGearPower = take;
+    remPower -= take;
+  }
+  if (remPower > 0 && opts?.isGear && player.legendCardId === 'sfd-189-221' && !player.legendExhausted) {
+    plan.useOrnnLegend = true;
+    remPower--;
+  }
+  // If Renata Glasc already tapped Gold tokens for Energy above, those Gold tokens also provide 1 Any Power each!
+  if (remPower > 0 && plan.tapGoldGears.length > 0) {
+    const take = Math.min(remPower, plan.tapGoldGears.length);
+    remPower -= take;
   }
 
   // 2c. Matching domain power already in Rune Pool
@@ -192,6 +227,18 @@ export function solvePayment(
         g.cardId === 'ogn-245-298';
       if (isSeal && gDef.domains.some((d) => domainSet.has(d))) {
         plan.tapSealGears.push(g.uid);
+        remPower--;
+      }
+    }
+  }
+
+  // 2e2. Ready Gold gear tokens (Kill + Exhaust: Add 1 Any Power — preferred before recycling Runes!)
+  if (remPower > 0) {
+    const usedGold = new Set(plan.tapGoldGears);
+    for (const g of player.gear) {
+      if (remPower <= 0) break;
+      if (!g.exhausted && g.cardId === 'tok-gold' && !usedGold.has(g.uid)) {
+        plan.tapGoldGears.push(g.uid);
         remPower--;
       }
     }
@@ -257,11 +304,12 @@ export function executePayment(
     if (r) r.exhausted = true;
   }
 
-  // Spend spell-only power
+  // Spend spell-only & gear-only power
   pool.spellOnlyPower = Math.max(0, pool.spellOnlyPower - plan.poolSpellPower);
+  pool.gearOnlyPower = Math.max(0, (pool.gearOnlyPower || 0) - plan.poolGearPower);
 
-  // Kai'Sa Legend
-  if (plan.useKaisaLegend) {
+  // Kai'Sa / Ornn Legend
+  if (plan.useKaisaLegend || plan.useOrnnLegend) {
     player.legendExhausted = true;
   }
 
@@ -298,6 +346,25 @@ export function executePayment(
     if (g) g.exhausted = true;
   }
 
+  // Sacrifice used Gold gear tokens
+  for (const guid of plan.tapGoldGears) {
+    const gIdx = player.gear.findIndex((x) => x.uid === guid);
+    if (gIdx >= 0) player.gear.splice(gIdx, 1);
+  }
+
+  // Track total power spent this turn (Sivir, Mercenary `sfd-143-221`)
+  const totalPowerPaid =
+    plan.poolSpellPower +
+    plan.poolGearPower +
+    (plan.useKaisaLegend ? 1 : 0) +
+    (plan.useOrnnLegend ? 1 : 0) +
+    plan.poolDomainPower +
+    plan.poolAnyPower +
+    plan.tapSealGears.length +
+    plan.tapGoldGears.length +
+    plan.recycleRunes.length;
+  player.powerSpentThisTurn = (player.powerSpentThisTurn || 0) + totalPowerPaid;
+
   // Recycle Runes to bottom of Rune Deck (Core Rules 417.1.b)
   for (const ruid of plan.recycleRunes) {
     const idx = player.runes.findIndex((x) => x.uid === ruid);
@@ -306,6 +373,21 @@ export function executePayment(
       rune.exhausted = false;
       player.runeDeck.push(rune);
     }
+  }
+
+  // Sivir Legend (`sfd-203-221`): When you recycle a rune, exhaust me to play a Gold gear token exhausted
+  if (plan.recycleRunes.length > 0 && player.legendCardId === 'sfd-203-221' && !player.legendExhausted) {
+    player.legendExhausted = true;
+    const entersReady = state.units.some((u) => u.controller === seat && u.cardId === 'sfd-171-221');
+    player.gear.push({
+      uid: `g${state.nextUid++}`,
+      cardId: 'tok-gold',
+      owner: seat,
+      controller: seat,
+      exhausted: !entersReady,
+      isToken: true,
+      playedThisTurn: true,
+    });
   }
 }
 
@@ -339,6 +421,7 @@ export function totalAvailablePower(state: GameState, seat: Seat, domain: Domain
       g.cardId === 'ogn-204-298' ||
       g.cardId === 'ogn-245-298';
     if (isSeal && (domain === 'Any' || def.domains.includes(domain))) total += 1;
+    if (g.cardId === 'tok-gold') total += 1;
   }
   return total;
 }

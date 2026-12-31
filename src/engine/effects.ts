@@ -10,6 +10,7 @@ import {
   isSpellDamagePrevented,
   locToBfIndex,
   opponentOf,
+  queryAssaultValue,
   queryDeflectValue,
   queryUnitKeywords,
   queryUnitMight,
@@ -50,6 +51,101 @@ export function logEvent(
     text,
     ...extra,
   });
+}
+
+export function playGoldToken(state: GameState, seat: Seat, sourceCardId?: string): BoardGear {
+  const player = state.players[seat];
+  const entersReady = state.units.some((u) => u.controller === seat && u.cardId === 'sfd-171-221');
+  const gear: BoardGear = {
+    uid: allocUid(state, 'g'),
+    cardId: 'tok-gold',
+    owner: seat,
+    controller: seat,
+    exhausted: !entersReady,
+    isToken: true,
+    playedThisTurn: true,
+  };
+  player.gear.push(gear);
+  logEvent(state, seat, 'TOKEN_PLAY', `${seatLabel(seat)} created a Gold gear token${entersReady ? ' (ready!)' : ' (exhausted)'}.`, {
+    sourceCardId,
+    targetCardId: 'tok-gold',
+  });
+  return gear;
+}
+
+export function detachEquipmentFromUnit(state: GameState, unitUid: string): void {
+  for (const p of state.players) {
+    for (const g of p.gear) {
+      if (g.attachedToUnitUid === unitUid) {
+        g.attachedToUnitUid = null;
+      }
+    }
+  }
+}
+
+export function checkFioraMightyTriggers(state: GameState, seat: Seat, unit: BoardUnit, wasMightyBefore: boolean): void {
+  if (wasMightyBefore || !isMighty(state, unit)) return;
+  const player = state.players[seat];
+  if (player.legendCardId === 'sfd-205-221' && !player.legendExhausted && player.runeDeck.length > 0) {
+    player.legendExhausted = true;
+    channelRunes(state, seat, 1, true, 'sfd-205-221');
+    logEvent(state, seat, 'TRIGGER_FIRE', `Grand Duelist triggered (${CARDS[unit.cardId].fullName} became Mighty) — channeled 1 Rune!`, { sourceCardId: 'sfd-205-221' });
+  }
+  if (unit.exhausted && state.units.some((u) => u.controller === seat && u.cardId === 'sfd-180-221')) {
+    const pay = solvePayment(state, seat, 0, 1, 'Order');
+    if (pay) {
+      executePayment(state, seat, pay, 'Order');
+      readyUnit(state, unit, 'sfd-180-221');
+      logEvent(state, seat, 'TRIGGER_FIRE', `Fiora, Worthy readied ${CARDS[unit.cardId].fullName} upon becoming Mighty!`, { sourceCardId: 'sfd-180-221', targetUid: unit.uid });
+    }
+  }
+}
+
+export function notifyFriendlyUnitChosen(state: GameState, seat: Seat, unit: BoardUnit): void {
+  const player = state.players[seat];
+  if (unit.cardId === 'sfd-057-221') {
+    const wasM = isMighty(state, unit);
+    unit.tempMightTurn += 1;
+    logEvent(state, seat, 'STAT_MOD', 'Irelia, Fervent gained +1 Might this turn!', { sourceCardId: 'sfd-057-221', targetUid: unit.uid, amount: 1 });
+    checkFioraMightyTriggers(state, seat, unit, wasM);
+  }
+  if (player.legendCardId === 'sfd-195-221' && !player.legendExhausted && unit.exhausted) {
+    const pay = solvePayment(state, seat, 0, 1, 'Any');
+    if (pay) {
+      executePayment(state, seat, pay, 'Any');
+      player.legendExhausted = true;
+      readyUnit(state, unit, 'sfd-195-221');
+      if (unit.cardId === 'sfd-057-221') unit.tempMightTurn += 1;
+      logEvent(state, seat, 'TRIGGER_FIRE', `Blade Dancer readied ${CARDS[unit.cardId].fullName}!`, { sourceCardId: 'sfd-195-221', targetUid: unit.uid });
+    }
+  }
+}
+
+export function attachEquipment(
+  state: GameState,
+  seat: Seat,
+  gear: BoardGear,
+  unit: BoardUnit,
+  sourceCardId?: string
+): void {
+  const wasMighty = isMighty(state, unit);
+  gear.attachedToUnitUid = unit.uid;
+  logEvent(state, seat, 'STAT_MOD', `${CARDS[gear.cardId].fullName} equipped to ${CARDS[unit.cardId].fullName}!`, {
+    sourceCardId: sourceCardId ?? gear.cardId,
+    targetCardId: unit.cardId,
+    targetUid: unit.uid,
+    targetLocation: unit.location,
+  });
+  notifyFriendlyUnitChosen(state, seat, unit);
+  checkFioraMightyTriggers(state, seat, unit, wasMighty);
+  if (unit.cardId === 'sfd-119-221') {
+    const pay = solvePayment(state, seat, 1, 0, 'Any');
+    if (pay) {
+      executePayment(state, seat, pay, 'Any');
+      drawCards(state, seat, 1, 'sfd-119-221');
+      logEvent(state, seat, 'TRIGGER_FIRE', 'Jax, Unrelenting drew 1 on Equip!', { sourceCardId: 'sfd-119-221', targetUid: unit.uid });
+    }
+  }
 }
 
 export function seatLabel(seat: Seat): string {
@@ -301,6 +397,21 @@ export function dealDamageToUnit(
 ): { dealt: number; lethal: boolean } {
   if (rawAmount <= 0) return { dealt: 0, lethal: false };
   if (unitImmuneToDamage(unit)) return { dealt: 0, lethal: false };
+  if (unit.preventNextDamageThisTurn) {
+    unit.preventNextDamageThisTurn = false;
+    logEvent(
+      state,
+      opts.sourceSeat,
+      'DAMAGE_UNIT',
+      `Counter Strike prevented all damage to ${CARDS[unit.cardId].fullName}!`,
+      { sourceCardId: 'sfd-194-221', targetCardId: unit.cardId, targetUid: unit.uid, amount: 0 }
+    );
+    return { dealt: 0, lethal: false };
+  }
+  if (!opts.isCombat && opts.sourceSeat !== unit.controller) {
+    state.players[opts.sourceSeat].enemyTargetsChosenThisTurn =
+      (state.players[opts.sourceSeat].enemyTargetsChosenThisTurn || 0) + 1;
+  }
   if (!opts.isCombat && isSpellDamagePrevented(state)) {
     logEvent(
       state,
@@ -452,7 +563,8 @@ export function killUnit(
   const wasBuffed = unit.buffs > 0;
   const wasStunned = unit.stunned;
 
-  // Remove from board
+  // Remove from board & detach any attached Equipment back to Base
+  detachEquipmentFromUnit(state, unit.uid);
   state.units.splice(idx, 1);
   if (!unit.isToken) {
     state.players[unit.owner].trash.push({
@@ -464,6 +576,10 @@ export function killUnit(
   }
 
   state.players[oppSeat].enemyUnitDiedThisTurn = true;
+  if (state.players[oppSeat].legendCardId === 'sfd-203-221' && state.players[oppSeat].legendExhausted) {
+    state.players[oppSeat].legendExhausted = false;
+    logEvent(state, oppSeat, 'TRIGGER_FIRE', 'Battle Mistress readied when an enemy unit died!', { sourceCardId: 'sfd-203-221' });
+  }
 
   logEvent(state, opts?.sourceSeat ?? ownerSeat, 'UNIT_KILL', `${def.fullName} was killed.`, {
     sourceCardId: opts?.sourceCardId,
@@ -549,7 +665,9 @@ export function killGear(state: GameState, seat: Seat, gearUid: string, sourceCa
   const idx = player.gear.findIndex((g) => g.uid === gearUid);
   if (idx < 0) return false;
   const [g] = player.gear.splice(idx, 1);
-  player.trash.push({ uid: allocUid(state, 'c'), cardId: g.cardId, owner: g.owner, controller: g.owner });
+  if (!g.isToken) {
+    player.trash.push({ uid: allocUid(state, 'c'), cardId: g.cardId, owner: g.owner, controller: g.owner });
+  }
   logEvent(state, seat, 'GEAR_KILL', `${CARDS[g.cardId].fullName} was destroyed.`, {
     sourceCardId,
     targetCardId: g.cardId,
@@ -566,6 +684,7 @@ export function bounceUnit(state: GameState, unit: BoardUnit, sourceSeat: Seat, 
   const idx = state.units.findIndex((u) => u.uid === unit.uid);
   if (idx < 0) return false;
   const snapLoc = unit.location;
+  detachEquipmentFromUnit(state, unit.uid);
   state.units.splice(idx, 1);
   if (!unit.isToken) {
     state.players[unit.owner].hand.push({
@@ -653,13 +772,17 @@ function discardMultipleFromHand(state: GameState, seat: Seat, cardUids: string[
 export function playToken(
   state: GameState,
   seat: Seat,
-  tokenId: 'tok-recruit' | 'tok-sprite',
+  tokenId: 'tok-recruit' | 'tok-sprite' | 'tok-sand-soldier' | 'tok-mech',
   location: LocationId,
   ready = false,
   sourceCardId?: string
 ): BoardUnit {
   const player = state.players[seat];
-  const entersReady = ready || player.unitsEnterReadyThisTurn || player.nextUnitEntersReady;
+  const entersReady =
+    ready ||
+    player.unitsEnterReadyThisTurn ||
+    player.nextUnitEntersReady ||
+    state.units.some((u) => u.controller === seat && u.cardId === 'sfd-171-221');
   if (player.nextUnitEntersReady) player.nextUnitEntersReady = false;
   const unit: BoardUnit = {
     uid: allocUid(state, 'u'),
@@ -699,6 +822,9 @@ export function playToken(
   const bfIdx = locToBfIndex(location);
   if (bfIdx !== null && state.battlefields[bfIdx].controller !== seat && state.battlefields[bfIdx].contestedBy === null) {
     state.battlefields[bfIdx].contestedBy = seat;
+  }
+  if (queryUnitKeywords(state, unit).includes('Weaponmaster') && player.gear.some((g) => CARDS[g.cardId]?.isEquipment)) {
+    queueTrigger(state, { controller: seat, sourceUid: unit.uid, sourceCardId: tokenId, effectId: 'kw-weaponmaster', label: `${CARDS[tokenId].fullName} Weaponmaster: Attach an Equipment` });
   }
   return unit;
 }
@@ -770,6 +896,11 @@ export function moveUnits(
     // Noxian Drummer (`ogn-222-298`): When I move to a battlefield, play a 1 Might Recruit token here
     if (u.cardId === 'ogn-222-298' && destBfIdx !== null) {
       playToken(state, u.controller, 'tok-recruit', destination, false, u.cardId);
+    }
+
+    // Treasure Hunter (`sfd-130-221`): When I move, play a Gold gear token exhausted
+    if (u.cardId === 'sfd-130-221') {
+      playGoldToken(state, u.controller, 'sfd-130-221');
     }
 
     // Miss Fortune, Captain (`ogn-162a-298`): First time I move each turn, ready something else exhausted
@@ -948,6 +1079,19 @@ export function triggerOnPlayUnit(
     });
   }
 
+  // Weaponmaster keyword (Spiritforged): May Equip an Equipment for [A] less
+  if (queryUnitKeywords(state, unit).includes('Weaponmaster') && player.gear.some((g) => CARDS[g.cardId]?.isEquipment)) {
+    queueTrigger(state, {
+      controller: seat,
+      sourceUid: unit.uid,
+      sourceCardId: unit.cardId,
+      effectId: 'kw-weaponmaster',
+      label: `${def.fullName} Weaponmaster: Attach an Equipment for 1 Power less`,
+    });
+  }
+
+  checkFioraMightyTriggers(state, seat, unit, false);
+
   // Card-specific "When you play me" triggers
   const id = unit.cardId;
   const legion = opts.wasLegionActive ?? isLegionActive(state, seat);
@@ -1032,6 +1176,18 @@ export function triggerOnPlayUnit(
     case 'ogs-018-024': // Tibbers, Annie: When you play me, deal 3 to all units at battlefields
       queueTrigger(state, { controller: seat, sourceUid: unit.uid, sourceCardId: id, effectId: 'play-ogs-018-024', label: 'Tibbers, Annie: Deal 3 to all Battlefield units' });
       break;
+    case 'sfd-007-221': // Gem Jammer: give a unit Ganking this turn
+      queueTrigger(state, { controller: seat, sourceUid: unit.uid, sourceCardId: id, effectId: 'play-sfd-gem-jammer', label: 'Gem Jammer: Give a unit Ganking this turn' });
+      break;
+    case 'sfd-062-221': // Bubble Bot: ready another friendly Mech
+      queueTrigger(state, { controller: seat, sourceUid: unit.uid, sourceCardId: id, effectId: 'play-sfd-bubble-bot', label: 'Bubble Bot: Ready another friendly Mech' });
+      break;
+    case 'sfd-058-221': // Ornn, Blacksmith: look at top 4 for a gear
+      queueTrigger(state, { controller: seat, sourceUid: unit.uid, sourceCardId: id, effectId: 'play-sfd-ornn-blacksmith', label: 'Ornn, Blacksmith: Look at top 4 for a Gear' });
+      break;
+    case 'sfd-149-221': // Ezreal, Prodigy: discard 1, draw 2
+      queueTrigger(state, { controller: seat, sourceUid: unit.uid, sourceCardId: id, effectId: 'play-sfd-ezreal-prodigy', label: 'Ezreal, Prodigy: Discard 1, then draw 2' });
+      break;
     case 'ogn-188-298': // Zaunite Bouncer: bounce another unit at a battlefield
       queueTrigger(state, { controller: seat, sourceUid: unit.uid, sourceCardId: id, effectId: 'play-bouncer', label: 'Zaunite Bouncer: Return another battlefield unit to hand' });
       break;
@@ -1081,6 +1237,11 @@ export function triggerOnPlayUnit(
 
 export function triggerOnPlayGear(state: GameState, gear: BoardGear): void {
   const seat = gear.controller;
+  const player = state.players[seat];
+  const gDef = CARDS[gear.cardId];
+  if (!gDef.isToken) player.playedNonTokenGearThisTurn = true;
+  if (gDef.isEquipment) player.playedEquipmentThisTurn = true;
+
   switch (gear.cardId) {
     case 'ogn-017-298': // Iron Ballista: enters exhausted
       gear.exhausted = true;
@@ -1094,8 +1255,26 @@ export function triggerOnPlayGear(state: GameState, gear: BoardGear): void {
     case 'ogn-212-298': // Forge of the Future: play 1M Recruit token at base
       playToken(state, seat, 'tok-recruit', baseOf(seat), false, gear.cardId);
       break;
+    case 'sfd-192-221': // Shurelya's Requiem: ready your units
+      for (const u of state.units) {
+        if (u.controller === seat) readyUnit(state, u, gear.cardId);
+      }
+      logEvent(state, seat, 'UNIT_READY', "Shurelya's Requiem readied all friendly units!", { sourceCardId: gear.cardId });
+      break;
     default:
       break;
+  }
+
+  const hasQuickDraw =
+    gDef.keywords.includes('Quick-Draw') ||
+    (gDef.isEquipment && state.units.some((u) => u.controller === seat && u.cardId === 'sfd-054-221'));
+  if (hasQuickDraw && gDef.isEquipment) {
+    const allies = state.units.filter((u) => u.controller === seat);
+    if (allies.length === 1) {
+      attachEquipment(state, seat, gear, allies[0], gear.cardId);
+    } else if (allies.length > 1) {
+      queueTrigger(state, { controller: seat, sourceUid: gear.uid, sourceCardId: gear.cardId, effectId: 'kw-quick-draw', label: `${gDef.fullName} Quick-Draw: Attach to a friendly unit` });
+    }
   }
 }
 
@@ -1156,6 +1335,38 @@ export function triggerOnAttackDefend(
           logEvent(state, attackerSeat, 'STAT_MOD', 'Dune Drake gained +2 Might this turn.', { sourceCardId: u.cardId, targetUid: u.uid, amount: 2 });
         }
         break;
+      case 'sfd-020-221': {
+        const pay = solvePayment(state, attackerSeat, 0, 1, 'Fury');
+        if (pay) {
+          executePayment(state, attackerSeat, pay, 'Fury');
+          u.tempMightTurn += 2;
+          logEvent(state, attackerSeat, 'STAT_MOD', 'Draven, Vanquisher surged +2 Might on attack!', { sourceCardId: u.cardId, targetUid: u.uid, amount: 2 });
+        }
+        break;
+      }
+      case 'sfd-028-221':
+        if (queryAssaultValue(state, u) > 0 && defenders.length > 0) {
+          queueTrigger(state, { controller: attackerSeat, sourceUid: u.uid, sourceCardId: u.cardId, effectId: 'atk-sfd-lucian-gunslinger', label: 'Lucian, Gunslinger: Deal Assault damage to an enemy here', targetBattlefield: bfIdx });
+        }
+        break;
+      case 'sfd-082-221':
+        if (defenders.length > 0) {
+          queueTrigger(state, { controller: attackerSeat, sourceUid: u.uid, sourceCardId: u.cardId, effectId: 'atkdef-sfd-ezreal-dashing', label: 'Ezreal, Dashing: Deal Might damage to an enemy here', targetBattlefield: bfIdx });
+        }
+        break;
+      case 'sfd-177-221': {
+        const tokens = state.units.filter((x) => x.controller === attackerSeat && x.isToken && x.location !== loc);
+        if (tokens.length > 0) {
+          for (const t of tokens) t.location = loc;
+          logEvent(state, attackerSeat, 'UNIT_MOVE', `Azir, Sovereign rallied ${tokens.length} token unit${tokens.length > 1 ? 's' : ''} to ${locLabel(loc)}!`, { sourceCardId: u.cardId, targetLocation: loc });
+        }
+        break;
+      }
+      case 'sfd-170-221':
+        if (state.players[attackerSeat].mainDeck.length > 0) {
+          queueTrigger(state, { controller: attackerSeat, sourceUid: u.uid, sourceCardId: u.cardId, effectId: 'trig-sfd-reksai-dig', label: "Rek'Sai, Swarm Queen: Reveal top 2 & play one", targetBattlefield: bfIdx });
+        }
+        break;
       case 'ogn-148-298': // Anivia, Primal: deal 3 to all enemy units here
         for (const d of [...defenders]) {
           dealDamageToUnit(state, d, 3, { sourceSeat: attackerSeat, sourceCardId: u.cardId, sourceUid: u.uid });
@@ -1181,6 +1392,25 @@ export function triggerOnAttackDefend(
     } else if (u.cardId === 'ogn-121-298') {
       // Teemo, Strategist: defend -> reveal top 5, deal 1 per Hidden card to an enemy unit here, recycle revealed
       queueTrigger(state, { controller: defenderSeat, sourceUid: u.uid, sourceCardId: u.cardId, effectId: 'def-teemo-strategist', label: 'Teemo, Strategist: Reveal top 5 & deal Hidden damage', targetBattlefield: bfIdx });
+    } else if (u.cardId === 'sfd-082-221' && attackers.length > 0) {
+      queueTrigger(state, { controller: defenderSeat, sourceUid: u.uid, sourceCardId: u.cardId, effectId: 'atkdef-sfd-ezreal-dashing', label: 'Ezreal, Dashing: Deal Might damage to an enemy here', targetBattlefield: bfIdx });
+    } else if (u.cardId === 'sfd-020-221') {
+      const pay = solvePayment(state, defenderSeat, 0, 1, 'Fury');
+      if (pay) {
+        executePayment(state, defenderSeat, pay, 'Fury');
+        u.tempMightTurn += 2;
+      }
+    }
+  }
+
+  if (bf.cardId === 'sfd-215-221' && defenders.length > 0 && state.players[defenderSeat].mainDeck.length > 0) {
+    const dp = state.players[defenderSeat];
+    const top = dp.mainDeck.shift()!;
+    if (CARDS[top.cardId]?.cardType === 'Spell') {
+      dp.hand.push(top);
+      logEvent(state, defenderSeat, 'DRAW', `Ravenbloom Conservatory revealed Spell ${CARDS[top.cardId].fullName} into hand!`, { sourceCardId: bf.cardId, targetCardId: top.cardId });
+    } else {
+      dp.mainDeck.push(top);
     }
   }
 
@@ -1215,6 +1445,64 @@ export function triggerOnConquer(
   if (player.legendCardId === 'ogs-023-024' && myUnitsHere.length >= 4) {
     drawCards(state, seat, 2, 'ogs-023-024');
     logEvent(state, seat, 'TRIGGER_FIRE', 'Might of Demacia triggered (4+ units conquered) — drew 2 cards!', { sourceCardId: 'ogs-023-024', battlefieldIndex: bfIdx, amount: 2 });
+  }
+
+  // Spiritforged Legend, Unit & Battlefield Conquer triggers
+  if (player.legendCardId === 'sfd-187-221' && !player.legendExhausted && player.mainDeck.length > 0) {
+    player.legendExhausted = true;
+    queueTrigger(state, { controller: seat, sourceUid: `legend-${seat}`, sourceCardId: 'sfd-187-221', effectId: 'trig-sfd-reksai-dig', label: 'Void Burrower: Reveal top 2 & play one', targetBattlefield: bfIdx });
+  }
+  if (player.legendCardId === 'sfd-195-221' && player.legendExhausted) {
+    const pay = solvePayment(state, seat, 1, 0, 'Any');
+    if (pay) {
+      executePayment(state, seat, pay, 'Any');
+      player.legendExhausted = false;
+      logEvent(state, seat, 'TRIGGER_FIRE', 'Blade Dancer readied after conquering!', { sourceCardId: 'sfd-195-221' });
+    }
+  }
+  for (const u of [...myUnitsHere]) {
+    if (u.cardId === 'sfd-113-221' && !player.lucianConquerReadiedTurn) {
+      player.lucianConquerReadiedTurn = true;
+      readyUnit(state, u, 'sfd-113-221');
+    }
+    if (u.cardId === 'sfd-069-221') {
+      playGoldToken(state, seat, 'sfd-069-221');
+    }
+    if (u.cardId === 'sfd-120-221' && excessCombatDamage >= 5) {
+      const opp = opponentOf(seat);
+      const foes = state.units.filter((e) => e.controller === opp);
+      if (foes.length > 0) {
+        const res = dealDamageToUnit(state, foes[0], excessCombatDamage, { sourceSeat: seat, sourceCardId: 'sfd-120-221', sourceUid: u.uid });
+        if (res.lethal) killUnit(state, foes[0], { sourceSeat: seat, sourceCardId: 'sfd-120-221' });
+      }
+    }
+    if (u.recallOnConquerThisTurn) {
+      u.recallOnConquerThisTurn = false;
+      recallUnit(state, u, 'Relentless Pursuit');
+    }
+  }
+  if (bf.cardId === 'sfd-210-221' && player.legendExhausted) {
+    const pay = solvePayment(state, seat, 1, 0, 'Any');
+    if (pay) {
+      executePayment(state, seat, pay, 'Any');
+      player.legendExhausted = false;
+      logEvent(state, seat, 'TRIGGER_FIRE', 'Hall of Legends readied your Legend!', { sourceCardId: bf.cardId });
+    }
+  } else if (bf.cardId === 'sfd-217-221') {
+    const otherControlled = state.battlefields.filter((b) => b.index !== bfIdx && b.controller === seat).length;
+    if (otherControlled > 0) drawCards(state, seat, otherControlled, bf.cardId);
+  } else if (bf.cardId === 'sfd-218-221' && myUnitsHere.some((u) => isMighty(state, u))) {
+    const pay = solvePayment(state, seat, 1, 0, 'Any');
+    if (pay) {
+      executePayment(state, seat, pay, 'Any');
+      drawCards(state, seat, 1, bf.cardId);
+    }
+  } else if (bf.cardId === 'sfd-220-221') {
+    const pay = solvePayment(state, seat, 1, 0, 'Any');
+    if (pay) {
+      executePayment(state, seat, pay, 'Any');
+      playGoldToken(state, seat, bf.cardId);
+    }
   }
 
   // Super Mega Death Rocket! (`ogn-252-298`) in trash: discard 1 to return to hand
@@ -1340,6 +1628,19 @@ export function triggerOnHold(state: GameState, seat: Seat, bfIdx: 0 | 1): void 
     default:
       break;
   }
+
+  if (player.legendCardId === 'sfd-201-221' && !player.legendExhausted) {
+    player.legendExhausted = true;
+    playGoldToken(state, seat, 'sfd-201-221');
+  }
+  for (const u of myUnitsHere) {
+    if (u.cardId === 'sfd-058-221' && player.mainDeck.length > 0) {
+      queueTrigger(state, { controller: seat, sourceUid: u.uid, sourceCardId: u.cardId, effectId: 'play-sfd-ornn-blacksmith', label: 'Ornn, Blacksmith: Look at top 4 for a Gear' });
+    }
+    if (u.cardId === 'sfd-089-221') {
+      playToken(state, seat, 'tok-mech', baseOf(seat), false, u.cardId);
+    }
+  }
 }
 
 export function triggerOnStartBeginning(state: GameState, seat: Seat): void {
@@ -1349,6 +1650,11 @@ export function triggerOnStartBeginning(state: GameState, seat: Seat): void {
   const temps = state.units.filter((u) => u.controller === seat && queryUnitKeywords(state, u).includes('Temporary'));
   for (const t of temps) {
     killUnit(state, t, { sourceSeat: seat, sourceCardId: t.cardId });
+  }
+  for (const g of [...player.gear]) {
+    if (!g.attachedToUnitUid && CARDS[g.cardId]?.keywords.includes('Temporary')) {
+      killGear(state, seat, g.uid, g.cardId);
+    }
   }
 
   // First Beginning Phase Battlefield effects (Obelisk of Power, The Arena's Greatest)
@@ -2479,6 +2785,343 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       return;
     }
 
+    // ==================== SPIRITFORGED (SFD) KEYWORDS, SPELLS, ABILITIES & TRIGGERS ====================
+    case 'kw-quick-draw': {
+      const gear = player.gear.find((g) => g.uid === item.sourceUid);
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (!gear || allies.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: gear.cardId,
+        prompt: `${CARDS[gear.cardId].fullName} (Quick-Draw) — Choose a friendly unit to equip`,
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: { op: 'sfd_attach_gear_to_unit', gearUid: gear.uid, sourceCardId: gear.cardId },
+      });
+      return;
+    }
+    case 'kw-weaponmaster': {
+      const unit = getUnit(state, item.sourceUid);
+      const equips = player.gear.filter((g) => CARDS[g.cardId]?.isEquipment && g.attachedToUnitUid !== unit?.uid);
+      if (!unit || equips.length === 0) return;
+      // Pick affordable equipment (Weaponmaster reduces Equip cost by 1 Power!)
+      const valid = equips.filter((g) => {
+        const d = CARDS[g.cardId];
+        const e = d.equipCostEnergy ?? 0;
+        const p = Math.max(0, (d.equipCostPower ?? 1) - 1);
+        return solvePayment(state, seat, e, p, d.domains[0] ?? 'Any', { isGear: true }) !== null;
+      });
+      if (valid.length === 0) return;
+      if (valid.length === 1) {
+        const g = valid[0];
+        const d = CARDS[g.cardId];
+        const pay = solvePayment(state, seat, d.equipCostEnergy ?? 0, Math.max(0, (d.equipCostPower ?? 1) - 1), d.domains[0] ?? 'Any', { isGear: true });
+        if (pay) executePayment(state, seat, pay, d.domains[0] ?? 'Any');
+        attachEquipment(state, seat, g, unit, unit.cardId);
+        return;
+      }
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: unit.cardId,
+        prompt: `${CARDS[unit.cardId].fullName} (Weaponmaster) — Optionally attach an Equipment for 1 Power less`,
+        min: 0,
+        max: 1,
+        options: valid.map((g) => ({ id: g.uid, label: `${CARDS[g.cardId].fullName} (+${CARDS[g.cardId].might}M)`, cardId: g.cardId, uid: g.uid, zone: 'board' })),
+        resume: { op: 'sfd_weaponmaster_pick', unitUid: unit.uid, sourceCardId: unit.cardId },
+      });
+      return;
+    }
+    case 'dk-sfd-021-221': { // Ferrous Forerunner Deathknell: Play two 3M Mech tokens to base
+      playToken(state, seat, 'tok-mech', baseOf(seat), false, 'sfd-021-221');
+      playToken(state, seat, 'tok-mech', baseOf(seat), false, 'sfd-021-221');
+      return;
+    }
+    case 'dk-sfd-155-221': { // Honest Broker Deathknell: Play a Gold gear token exhausted
+      playGoldToken(state, seat, 'sfd-155-221');
+      return;
+    }
+    case 'play-sfd-gem-jammer': {
+      const pool = state.units.filter((u) => u.controller === seat);
+      if (pool.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-007-221', prompt: 'Gem Jammer — Give a unit Ganking this turn', min: 1, max: 1, options: unitOptions(state, pool), resume: { op: 'give_ganking', sourceCardId: 'sfd-007-221' } });
+      return;
+    }
+    case 'play-sfd-bubble-bot': {
+      const mechs = state.units.filter((u) => u.controller === seat && u.uid !== item.sourceUid && CARDS[u.cardId].tags.includes('Mech') && u.exhausted);
+      if (mechs.length === 0) return;
+      readyUnit(state, mechs[0], 'sfd-062-221');
+      return;
+    }
+    case 'play-sfd-ornn-blacksmith': {
+      const top = player.mainDeck.slice(0, 4);
+      const gearCard = top.find((c) => CARDS[c.cardId]?.cardType === 'Gear');
+      if (gearCard) {
+        const idx = player.mainDeck.findIndex((c) => c.uid === gearCard.uid);
+        if (idx >= 0) {
+          player.mainDeck.splice(idx, 1);
+          player.hand.push(gearCard);
+          logEvent(state, seat, 'DRAW', `Ornn, Blacksmith forged ${CARDS[gearCard.cardId].fullName} into hand from top 4!`, { sourceCardId: 'sfd-058-221', targetCardId: gearCard.cardId });
+        }
+      }
+      const rest = player.mainDeck.splice(0, Math.min(gearCard ? 3 : 4, player.mainDeck.length));
+      if (rest.length > 0) {
+        shuffleInPlace(state, rest);
+        player.mainDeck.push(...rest);
+      }
+      return;
+    }
+    case 'play-sfd-ezreal-prodigy': {
+      if (player.hand.length > 0) {
+        requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-149-221', prompt: 'Ezreal, Prodigy — Discard 1 card, then draw 2', min: 1, max: 1, options: handOptions(player.hand), resume: { op: 'sfd_discard_draw2', sourceCardId: 'sfd-149-221' } });
+      } else {
+        drawCards(state, seat, 2, 'sfd-149-221');
+      }
+      return;
+    }
+    case 'atk-sfd-lucian-gunslinger': {
+      const lucian = getUnit(state, item.sourceUid);
+      const loc = bfLoc(item.targetBattlefield ?? 0);
+      const foes = filterTargetableUnits(state, seat, unitsAt(state, loc, opp));
+      if (!lucian || foes.length === 0) return;
+      const dmg = queryAssaultValue(state, lucian);
+      if (dmg <= 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-028-221', prompt: `Lucian, Gunslinger — Deal ${dmg} Assault damage to an enemy unit here`, min: 1, max: 1, options: unitOptions(state, foes), resume: { op: 'dmg_unit', amount: dmg, bonusDmg: 0, sourceCardId: 'sfd-028-221' } });
+      return;
+    }
+    case 'atkdef-sfd-ezreal-dashing': {
+      const ez = getUnit(state, item.sourceUid);
+      const loc = bfLoc(item.targetBattlefield ?? 0);
+      const foes = filterTargetableUnits(state, seat, unitsAt(state, loc, opp));
+      if (!ez || foes.length === 0) return;
+      const dmg = queryUnitMight(state, ez);
+      if (dmg <= 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-082-221', prompt: `Ezreal, Dashing — Deal ${dmg} Might damage to an enemy unit here`, min: 1, max: 1, options: unitOptions(state, foes), resume: { op: 'dmg_unit', amount: dmg, bonusDmg: 0, sourceCardId: 'sfd-082-221' } });
+      return;
+    }
+    case 'trig-sfd-reksai-dig': {
+      const top = player.mainDeck.splice(0, 2);
+      if (top.length === 0) return;
+      // Pick cheapest playable unit/gear/spell from top 2 (banish + play or put to hand), recycle rest
+      const bfIdx = item.targetBattlefield;
+      const best = top.find((c) => {
+        const d = CARDS[c.cardId];
+        return d && solvePayment(state, seat, d.energy, d.power, d.domains[0] ?? 'Any', { isSpell: d.cardType === 'Spell', isGear: d.cardType === 'Gear' }) !== null;
+      });
+      if (best) {
+        const d = CARDS[best.cardId];
+        const pay = solvePayment(state, seat, d.energy, d.power, d.domains[0] ?? 'Any', { isSpell: d.cardType === 'Spell', isGear: d.cardType === 'Gear' });
+        if (pay) {
+          executePayment(state, seat, pay, d.domains[0] ?? 'Any');
+          if (d.cardType === 'Unit') {
+            const dest = item.sourceCardId === 'sfd-170-221' && bfIdx !== undefined ? bfLoc(bfIdx) : baseOf(seat);
+            deployUnitFromCard(state, seat, best, dest, false);
+          } else if (d.cardType === 'Gear') {
+            const gear: BoardGear = { uid: allocUid(state, 'g'), cardId: best.cardId, owner: seat, controller: seat, exhausted: false, playedThisTurn: true };
+            player.gear.push(gear);
+            triggerOnPlayGear(state, gear);
+          } else {
+            player.hand.push(best);
+          }
+          logEvent(state, seat, 'CARD_PLAY', `${CARDS[item.sourceCardId].fullName} unearthed and played ${d.fullName}!`, { sourceCardId: item.sourceCardId, targetCardId: best.cardId });
+        }
+        const rest = top.filter((c) => c.uid !== best.uid);
+        player.mainDeck.push(...rest);
+      } else {
+        player.mainDeck.push(...top);
+      }
+      return;
+    }
+    // Activated Spiritforged Legends & Units
+    case 'act-sfd-193-221': { // Jax Legend: Attach an Equipment you control to a unit you control
+      const equips = player.gear.filter((g) => CARDS[g.cardId]?.isEquipment);
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (equips.length === 0 || allies.length === 0) return;
+      if (equips.length === 1) {
+        requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-193-221', prompt: `Grandmaster at Arms — Attach ${CARDS[equips[0].cardId].fullName} to a friendly unit`, min: 1, max: 1, options: unitOptions(state, allies), resume: { op: 'sfd_attach_gear_to_unit', gearUid: equips[0].uid, sourceCardId: 'sfd-193-221' } });
+        return;
+      }
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-193-221', prompt: 'Grandmaster at Arms (1/2) — Choose an Equipment to attach', min: 1, max: 1, options: equips.map((g) => ({ id: g.uid, label: CARDS[g.cardId].fullName, cardId: g.cardId, uid: g.uid, zone: 'board' })), resume: { op: 'sfd_jax_pick_unit', sourceCardId: 'sfd-193-221' } });
+      return;
+    }
+    case 'act-sfd-197-221': { // Azir Legend: Play a 2M Sand Soldier token to base
+      playToken(state, seat, 'tok-sand-soldier', baseOf(seat), false, 'sfd-197-221');
+      return;
+    }
+    case 'act-sfd-199-221': { // Ezreal Legend: Draw 1
+      drawCards(state, seat, 1, 'sfd-199-221');
+      return;
+    }
+    case 'act-sfd-050-221': { // Azir, Ascendant: Swap positions with a friendly unit & transfer an Equipment
+      const azir = getUnit(state, item.sourceUid);
+      const others = state.units.filter((u) => u.controller === seat && u.uid !== item.sourceUid);
+      if (!azir || others.length === 0) return;
+      player.azirSwappedThisTurn = true;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-050-221', prompt: 'Azir, Ascendant — Choose a friendly unit to swap locations with', min: 1, max: 1, options: unitOptions(state, others), resume: { op: 'sfd_azir_swap', azirUid: azir.uid, sourceCardId: 'sfd-050-221' } });
+      return;
+    }
+    case 'act-sfd-082-221': { // Ezreal, Dashing: [C]: Action — Move me to base
+      const ez = getUnit(state, item.sourceUid);
+      if (ez && isBattlefieldLoc(ez.location)) {
+        moveUnits(state, [ez], baseOf(seat), { exhaust: false, sourceCardId: 'sfd-082-221', movingSeat: seat });
+      }
+      return;
+    }
+    case 'act-sfd-088-221': { // Renata Glasc, Mastermind: at BF draw 1 (or score 1 if 4+4C)
+      const renata = getUnit(state, item.sourceUid);
+      if (!renata || !isBattlefieldLoc(renata.location)) return;
+      const scorePay = !renata.exhausted ? solvePayment(state, seat, 4, 4, 'Mind') : null;
+      if (scorePay && player.points >= state.victoryScore - 2) {
+        executePayment(state, seat, scorePay, 'Mind');
+        renata.exhausted = true;
+        player.points += 1;
+        logEvent(state, seat, 'SCORE_POINT', `Renata Glasc, Mastermind bought 1 Victory Point! (${player.points}/${state.victoryScore})`, { sourceCardId: 'sfd-088-221', amount: 1 });
+        return;
+      }
+      const drawPay = solvePayment(state, seat, 1, 1, 'Mind');
+      if (drawPay) {
+        executePayment(state, seat, drawPay, 'Mind');
+        drawCards(state, seat, 1, 'sfd-088-221');
+      }
+      return;
+    }
+    // Spiritforged Spells
+    case 'sfd-182-221': { // Danger Zone: Give your Mechs +1 Might this turn
+      for (const u of state.units) {
+        if (u.controller === seat && CARDS[u.cardId].tags.includes('Mech')) {
+          const wasM = isMighty(state, u);
+          u.tempMightTurn += 1;
+          checkFioraMightyTriggers(state, seat, u, wasM);
+        }
+      }
+      logEvent(state, seat, 'STAT_MOD', 'Danger Zone gave all friendly Mechs +1 Might this turn!', { sourceCardId: 'sfd-182-221', amount: 1 });
+      return;
+    }
+    case 'sfd-184-221': { // Relentless Pursuit: Move friendly unit, attach up to 1 Equipment, recall on conquer
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (allies.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-184-221', prompt: 'Relentless Pursuit — Choose a friendly unit to move & empower', min: 1, max: 1, options: unitOptions(state, allies), resume: { op: 'sfd_relentless_pursuit', sourceCardId: 'sfd-184-221' } });
+      return;
+    }
+    case 'sfd-188-221': { // Void Rush: Reveal top 2, play one (-2E), draw the other
+      const top = player.mainDeck.splice(0, 2);
+      if (top.length === 0) return;
+      const best = top.find((c) => {
+        const d = CARDS[c.cardId];
+        return d && d.cardType !== 'Spell' && solvePayment(state, seat, Math.max(0, d.energy - 2), d.power, d.domains[0] ?? 'Any', { isGear: d.cardType === 'Gear' }) !== null;
+      });
+      if (best) {
+        const d = CARDS[best.cardId];
+        const pay = solvePayment(state, seat, Math.max(0, d.energy - 2), d.power, d.domains[0] ?? 'Any', { isGear: d.cardType === 'Gear' });
+        if (pay) {
+          executePayment(state, seat, pay, d.domains[0] ?? 'Any');
+          if (d.cardType === 'Unit') deployUnitFromCard(state, seat, best, baseOf(seat), false);
+          else {
+            const g: BoardGear = { uid: allocUid(state, 'g'), cardId: best.cardId, owner: seat, controller: seat, exhausted: false, playedThisTurn: true };
+            player.gear.push(g);
+            triggerOnPlayGear(state, g);
+          }
+          logEvent(state, seat, 'CARD_PLAY', `Void Rush played ${d.fullName} (-2 Energy)!`, { sourceCardId: 'sfd-188-221', targetCardId: best.cardId });
+        }
+        for (const c of top) {
+          if (c.uid !== best.uid) player.hand.push(c);
+        }
+      } else {
+        player.hand.push(...top);
+      }
+      return;
+    }
+    case 'sfd-194-221': { // Counter Strike: Prevent next damage to unit this turn, draw 1
+      const pool = filterTargetableUnits(state, seat, state.units, fromBf);
+      if (pool.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-194-221', prompt: 'Counter Strike — Choose a unit to prevent next damage (draw 1)', min: 1, max: 1, options: unitOptions(state, pool), resume: { op: 'sfd_counter_strike', sourceCardId: 'sfd-194-221', isSpell: true } });
+      return;
+    }
+    case 'sfd-196-221': { // Defiant Dance: Give a unit +2 Might and another unit -2 Might this turn
+      const pool = filterTargetableUnits(state, seat, state.units, fromBf);
+      if (pool.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-196-221', prompt: 'Defiant Dance (1/2) — Choose a unit to gain +2 Might this turn', min: 1, max: 1, options: unitOptions(state, pool), resume: { op: 'sfd_defiant_1', sourceCardId: 'sfd-196-221', isSpell: true } });
+      return;
+    }
+    case 'sfd-198-221': { // Arise!: Play a 2M Sand Soldier per Equipment you control, ready up to 2
+      const count = Math.max(1, player.gear.filter((g) => CARDS[g.cardId]?.isEquipment).length);
+      const locs = validUnitDeployLocations(state, seat, 'tok-sand-soldier');
+      const dest = locs.find((l) => isBattlefieldLoc(l)) ?? baseOf(seat);
+      const spawned: BoardUnit[] = [];
+      for (let i = 0; i < count; i++) {
+        spawned.push(playToken(state, seat, 'tok-sand-soldier', dest, i < 2, 'sfd-198-221'));
+      }
+      logEvent(state, seat, 'TOKEN_PLAY', `Arise! summoned ${spawned.length} Sand Soldier${spawned.length > 1 ? 's' : ''} (2 ready)!`, { sourceCardId: 'sfd-198-221', amount: spawned.length });
+      return;
+    }
+    case 'sfd-200-221': { // Arcane Shift: Blink friendly unit, deal 3 to an enemy unit at a battlefield
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && isBattlefieldLoc(u.location)), fromBf);
+      if (foes.length === 0) return;
+      // Blink cheapest friendly unit in play if any (heals & readies!)
+      const ally = state.units.find((u) => u.controller === seat && u.damage > 0) ?? state.units.find((u) => u.controller === seat);
+      if (ally) {
+        ally.damage = 0;
+        notifyFriendlyUnitChosen(state, seat, ally);
+      }
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-200-221', prompt: 'Arcane Shift — Deal 3 damage to an enemy unit at a Battlefield', min: 1, max: 1, options: unitOptions(state, foes), resume: { op: 'dmg_unit', amount: 3, bonusDmg, sourceCardId: 'sfd-200-221', isSpell: true } });
+      return;
+    }
+    case 'sfd-202-221': { // Hostile Takeover: Take control of enemy unit at a battlefield, ready it, return at end of turn
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && isBattlefieldLoc(u.location)), fromBf);
+      if (foes.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-202-221', prompt: 'Hostile Takeover — Seize control of an enemy Battlefield unit for this turn', min: 1, max: 1, options: unitOptions(state, foes), resume: { op: 'sfd_hostile_takeover', sourceCardId: 'sfd-202-221', isSpell: true } });
+      return;
+    }
+    case 'sfd-204-221': { // On the Hunt: Ready your units
+      for (const u of state.units) {
+        if (u.controller === seat) readyUnit(state, u, 'sfd-204-221');
+      }
+      logEvent(state, seat, 'UNIT_READY', 'On the Hunt readied all friendly units!', { sourceCardId: 'sfd-204-221' });
+      return;
+    }
+    case 'sfd-206-221': { // Riposte: Counter a spell and give a friendly unit +Might equal to its Energy
+      const spells = state.chain.filter((ci) => ci.kind === 'spell' && !ci.countered && ci.uid !== item.uid);
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (spells.length === 0 || allies.length === 0) return;
+      const targetSpell = spells[spells.length - 1];
+      targetSpell.countered = true;
+      const boost = CARDS[targetSpell.sourceCardId]?.energy ?? 2;
+      logEvent(state, seat, 'SPELL_COUNTER', `Riposte countered ${CARDS[targetSpell.sourceCardId].fullName}!`, { sourceCardId: 'sfd-206-221', targetCardId: targetSpell.sourceCardId });
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-206-221', prompt: `Riposte — Choose a friendly unit to gain +${boost} Might this turn`, min: 1, max: 1, options: unitOptions(state, allies), resume: { op: 'sfd_boost_might', amount: boost, sourceCardId: 'sfd-206-221', isSpell: true } });
+      return;
+    }
+    case 'sfd-162-221': { // Blood Money: Kill BF unit with <=2M; if enemy 1 Gold, if friendly 2 Gold
+      const pool = filterTargetableUnits(state, seat, state.units.filter((u) => isBattlefieldLoc(u.location) && queryUnitMight(state, u) <= 2), fromBf);
+      if (pool.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-162-221', prompt: 'Blood Money — Kill a Battlefield unit with 2 Might or less for Gold', min: 1, max: 1, options: unitOptions(state, pool), resume: { op: 'sfd_blood_money', sourceCardId: 'sfd-162-221', isSpell: true } });
+      return;
+    }
+    case 'sfd-003-221': { // Blood Rush: Give a unit Assault 2 this turn
+      const pool = filterTargetableUnits(state, seat, state.units, fromBf);
+      if (pool.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-003-221', prompt: 'Blood Rush — Give a unit Assault 2 this turn', min: 1, max: 1, options: unitOptions(state, pool), resume: { op: 'give_assault', amount: 2, sourceCardId: 'sfd-003-221', isSpell: true } });
+      return;
+    }
+    case 'sfd-031-221': { // Desert's Call: Play a 2M Sand Soldier token
+      const locs = validUnitDeployLocations(state, seat, 'tok-sand-soldier');
+      const dest = locs.find((l) => isBattlefieldLoc(l)) ?? baseOf(seat);
+      playToken(state, seat, 'tok-sand-soldier', dest, false, 'sfd-031-221');
+      return;
+    }
+    case 'sfd-097-221': { // Punch First: Give a unit +5 Might this turn
+      const pool = filterTargetableUnits(state, seat, state.units, fromBf);
+      if (pool.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-097-221', prompt: 'Punch First — Give a unit +5 Might this turn', min: 1, max: 1, options: unitOptions(state, pool), resume: { op: 'sfd_boost_might', amount: 5, sourceCardId: 'sfd-097-221', isSpell: true } });
+      return;
+    }
+    case 'sfd-106-221': { // Show of Strength: Draw 1 for each Mighty friendly unit
+      const mightyCount = state.units.filter((u) => u.controller === seat && isMighty(state, u)).length;
+      if (mightyCount > 0) drawCards(state, seat, mightyCount, 'sfd-106-221');
+      return;
+    }
+
     default:
       break;
   }
@@ -3267,6 +3910,126 @@ export function resumePendingChoice(
         const [spell] = player.trash.splice(idx, 1);
         player.hand.push(spell);
         logEvent(state, seat, 'DRAW', `${seatLabel(seat)} returned ${CARDS[spell.cardId]?.fullName ?? 'Spell'} from Trash to Hand with Annie, Stubborn.`, { sourceCardId: srcId, targetCardId: spell.cardId });
+      }
+      return;
+    }
+    case 'sfd_attach_gear_to_unit': {
+      const g = player.gear.find((x) => x.uid === String(r.gearUid));
+      const u = getUnit(state, selectedIds[0]);
+      if (g && u) attachEquipment(state, seat, g, u, srcId);
+      return;
+    }
+    case 'sfd_weaponmaster_pick': {
+      const g = player.gear.find((x) => x.uid === selectedIds[0]);
+      const u = getUnit(state, String(r.unitUid));
+      if (g && u) {
+        const d = CARDS[g.cardId];
+        const pay = solvePayment(state, seat, d.equipCostEnergy ?? 0, Math.max(0, (d.equipCostPower ?? 1) - 1), d.domains[0] ?? 'Any', { isGear: true });
+        if (pay) {
+          executePayment(state, seat, pay, d.domains[0] ?? 'Any');
+          attachEquipment(state, seat, g, u, srcId);
+        }
+      }
+      return;
+    }
+    case 'sfd_jax_pick_unit': {
+      const g = player.gear.find((x) => x.uid === selectedIds[0]);
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (!g || allies.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: srcId, prompt: `Grandmaster at Arms (2/2) — Attach ${CARDS[g.cardId].fullName} to which unit?`, min: 1, max: 1, options: unitOptions(state, allies), resume: { op: 'sfd_attach_gear_to_unit', gearUid: g.uid, sourceCardId: srcId } });
+      return;
+    }
+    case 'sfd_discard_draw2': {
+      if (selectedIds[0]) discardCardFromHand(state, seat, selectedIds[0], srcId);
+      drawCards(state, seat, 2, srcId);
+      return;
+    }
+    case 'sfd_azir_swap': {
+      const azir = getUnit(state, String(r.azirUid));
+      const ally = getUnit(state, selectedIds[0]);
+      if (!azir || !ally) return;
+      const aLoc = azir.location;
+      azir.location = ally.location;
+      ally.location = aLoc;
+      const eq = player.gear.find((g) => g.attachedToUnitUid === ally.uid);
+      if (eq) attachEquipment(state, seat, eq, azir, srcId);
+      logEvent(state, seat, 'UNIT_MOVE', `Azir, Ascendant swapped positions with ${CARDS[ally.cardId].fullName}!`, { sourceCardId: srcId });
+      return;
+    }
+    case 'sfd_relentless_pursuit': {
+      const u = getUnit(state, selectedIds[0]);
+      if (!u) return;
+      u.recallOnConquerThisTurn = true;
+      notifyFriendlyUnitChosen(state, seat, u);
+      const freeEq = player.gear.find((g) => CARDS[g.cardId]?.isEquipment && !g.attachedToUnitUid);
+      if (freeEq) attachEquipment(state, seat, freeEq, u, srcId);
+      const dests: LocationId[] = (['bf-0', 'bf-1', baseOf(seat)] as LocationId[]).filter((l) => l !== u.location);
+      if (dests.length > 0) {
+        requestChoice(state, { kind: 'choose_mode', seat, sourceCardId: srcId, prompt: `Relentless Pursuit — Move ${CARDS[u.cardId].fullName} to where?`, min: 1, max: 1, options: dests.map((l) => ({ id: l, label: locLabel(l), location: l, zone: 'battlefield' })), resume: { op: 'move_exec', unitUid: u.uid, sourceCardId: srcId } });
+      }
+      return;
+    }
+    case 'sfd_counter_strike': {
+      const u = getUnit(state, selectedIds[0]);
+      if (u) {
+        checkDreamingTree(state, seat, u);
+        if (u.controller === seat) notifyFriendlyUnitChosen(state, seat, u);
+        u.preventNextDamageThisTurn = true;
+        logEvent(state, seat, 'STAT_MOD', `Counter Strike shields ${CARDS[u.cardId].fullName} from its next damage!`, { sourceCardId: srcId, targetUid: u.uid });
+      }
+      drawCards(state, seat, 1, srcId);
+      return;
+    }
+    case 'sfd_defiant_1': {
+      const u = getUnit(state, selectedIds[0]);
+      if (u) {
+        const wasM = isMighty(state, u);
+        checkDreamingTree(state, seat, u);
+        u.tempMightTurn += 2;
+        if (u.controller === seat) notifyFriendlyUnitChosen(state, seat, u);
+        checkFioraMightyTriggers(state, seat, u, wasM);
+      }
+      const others = filterTargetableUnits(state, seat, state.units.filter((x) => x.uid !== selectedIds[0]));
+      if (others.length === 0) return;
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: srcId, prompt: 'Defiant Dance (2/2) — Choose another unit to get -2 Might this turn', min: 1, max: 1, options: unitOptions(state, others), resume: { op: 'debuff_might', amount: 2, sourceCardId: srcId, isSpell: true } });
+      return;
+    }
+    case 'sfd_boost_might': {
+      const u = getUnit(state, selectedIds[0]);
+      if (u) {
+        const wasM = isMighty(state, u);
+        checkDreamingTree(state, seat, u);
+        const amt = Number(r.amount || 2);
+        u.tempMightTurn += amt;
+        if (u.controller === seat) notifyFriendlyUnitChosen(state, seat, u);
+        checkFioraMightyTriggers(state, seat, u, wasM);
+        logEvent(state, seat, 'STAT_MOD', `${CARDS[u.cardId].fullName} gained +${amt} Might this turn!`, { sourceCardId: srcId, targetUid: u.uid, amount: amt });
+      }
+      return;
+    }
+    case 'sfd_hostile_takeover': {
+      const u = getUnit(state, selectedIds[0]);
+      if (!u) return;
+      payDeflectIfNeeded(state, seat, u);
+      u.returnToOwnerEndTurn = u.controller;
+      u.controller = seat;
+      u.exhausted = false;
+      logEvent(state, seat, 'TRIGGER_FIRE', `Hostile Takeover seized control of ${CARDS[u.cardId].fullName} for this turn!`, { sourceCardId: srcId, targetUid: u.uid, targetLocation: u.location });
+      const bfIdx = locToBfIndex(u.location);
+      if (bfIdx !== null) {
+        const bf = state.battlefields[bfIdx];
+        if (bf.controller !== seat) bf.contestedBy = seat;
+      }
+      return;
+    }
+    case 'sfd_blood_money': {
+      const u = getUnit(state, selectedIds[0]);
+      if (!u) return;
+      const wasFriendly = u.controller === seat;
+      payDeflectIfNeeded(state, seat, u);
+      if (killUnit(state, u, { sourceSeat: seat, sourceCardId: srcId, bySpell: true })) {
+        playGoldToken(state, seat, srcId);
+        if (wasFriendly) playGoldToken(state, seat, srcId);
       }
       return;
     }

@@ -860,6 +860,623 @@ export const DECKS: DeckPreset[] = [
       "ogs-007-024",
       "ogs-024-024"
     ]
+  },
+  {
+    "id": "draven-glorious-miracle",
+    "name": "Draven Glorious Miracle",
+    "tagline": "Win combats to chain free draws, flash Quick-Draw Spinning Axes, and cash in Gold for explosive tempo",
+    "archetype": "Combat Miracle",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Las Vegas",
+      "placement": "1st Place — Champion",
+      "tier": "gold",
+      "location": "Las Vegas, NV • Mar 2026",
+      "pilot": "samdsherman"
+    },
+    "legendId": "sfd-185-221",
+    "chosenChampionId": "sfd-020-221",
+    "domains": [
+      "Fury",
+      "Chaos"
+    ],
+    "cards": {
+      "sfd-020-221": 2,
+      "sfd-148-221": 2,
+      "sfd-186-221": 3,
+      "sfd-022-221": 3,
+      "sfd-124-221": 2,
+      "sfd-133-221": 2,
+      "sfd-008-221": 3,
+      "sfd-130-221": 3,
+      "sfd-003-221": 3,
+      "ogn-013-298": 3,
+      "ogn-185-298": 3,
+      "ogn-176-298": 2,
+      "ogn-009-298": 3,
+      "ogn-169-298": 3,
+      "ogn-168-298": 2
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "sfd-220-221",
+      "sfd-217-221",
+      "ogn-285-298"
+    ],
+    "showcaseIds": [
+      "sfd-185-221",
+      "sfd-020-221",
+      "sfd-148-221",
+      "sfd-186-221"
+    ]
+  },
+  {
+    "id": "ezreal-prodigal-control",
+    "name": "Ezreal Prodigal Control",
+    "tagline": "Ping enemy threats twice per turn for free Prodigal draws, blink allies with Arcane Shift, and lock the late game",
+    "archetype": "Spell Control",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Bologna",
+      "placement": "1st Place — Champion (15-0-1)",
+      "tier": "gold",
+      "location": "Bologna, Italy • Feb 2026",
+      "pilot": "Alanzq"
+    },
+    "legendId": "sfd-199-221",
+    "chosenChampionId": "sfd-149-221",
+    "domains": [
+      "Mind",
+      "Chaos"
+    ],
+    "cards": {
+      "sfd-149-221": 2,
+      "sfd-082-221": 3,
+      "sfd-200-221": 3,
+      "sfd-069-221": 3,
+      "sfd-130-221": 2,
+      "sfd-073-221": 2,
+      "sfd-124-221": 2,
+      "ogn-095-298": 3,
+      "ogn-093-298": 3,
+      "ogn-169-298": 3,
+      "ogn-168-298": 2,
+      "ogn-085-298": 2,
+      "ogn-104-298": 2,
+      "ogn-096-298": 3,
+      "ogn-087-298": 2,
+      "ogn-092-298": 2
+    },
+    "runes": {
+      "ogn-089a-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "sfd-215-221",
+      "sfd-210-221",
+      "ogn-291-298"
+    ],
+    "showcaseIds": [
+      "sfd-199-221",
+      "sfd-149-221",
+      "sfd-082-221",
+      "sfd-200-221"
+    ]
+  },
+  {
+    "id": "irelia-blade-tempo",
+    "name": "Irelia Blade Tempo",
+    "tagline": "Target and ready Irelia repeatedly with Defiant Dance & combat tricks to cleave through enemy defenses",
+    "archetype": "Protect the Queen",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Bologna",
+      "placement": "Top 4 & Best-Of Irelia",
+      "tier": "bronze",
+      "location": "Bologna, Italy • Feb 2026",
+      "pilot": "Krowz"
+    },
+    "legendId": "sfd-195-221",
+    "chosenChampionId": "sfd-057-221",
+    "domains": [
+      "Calm",
+      "Chaos"
+    ],
+    "cards": {
+      "sfd-057-221": 2,
+      "sfd-141-221": 3,
+      "sfd-196-221": 3,
+      "sfd-033-221": 3,
+      "sfd-056-221": 2,
+      "sfd-133-221": 2,
+      "sfd-130-221": 2,
+      "ogn-058-298": 3,
+      "ogn-046-298": 3,
+      "ogn-045-298": 3,
+      "ogn-043-298": 2,
+      "ogn-169-298": 3,
+      "ogn-173-298": 3,
+      "ogn-052-298": 3,
+      "ogn-185-298": 2
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "sfd-210-221",
+      "sfd-217-221",
+      "ogn-297-298"
+    ],
+    "showcaseIds": [
+      "sfd-195-221",
+      "sfd-057-221",
+      "sfd-141-221",
+      "sfd-196-221"
+    ]
+  },
+  {
+    "id": "reksai-void-burrow",
+    "name": "Rek'Sai Void Burrow",
+    "tagline": "Conquer fast to unearth top-deck threats with Void Burrower, Void Rush, and Swarm Queen",
+    "archetype": "Top-Deck Tempo",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Las Vegas",
+      "placement": "Top 16 & Best-Of Rek'Sai",
+      "tier": "best-of",
+      "location": "Las Vegas, NV • Mar 2026"
+    },
+    "legendId": "sfd-187-221",
+    "chosenChampionId": "sfd-029-221",
+    "domains": [
+      "Fury",
+      "Order"
+    ],
+    "cards": {
+      "sfd-029-221": 2,
+      "sfd-170-221": 3,
+      "sfd-188-221": 3,
+      "sfd-022-221": 3,
+      "sfd-008-221": 3,
+      "sfd-155-221": 3,
+      "sfd-162-221": 3,
+      "sfd-003-221": 2,
+      "ogn-010-298": 3,
+      "ogn-013-298": 3,
+      "ogn-210-298": 3,
+      "ogn-222-298": 2,
+      "ogn-218-298": 2,
+      "ogn-009-298": 2,
+      "ogn-213-298": 2
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "sfd-210-221",
+      "sfd-220-221",
+      "ogn-294-298"
+    ],
+    "showcaseIds": [
+      "sfd-187-221",
+      "sfd-029-221",
+      "sfd-170-221",
+      "sfd-188-221"
+    ]
+  },
+  {
+    "id": "sivir-miracle-raiders",
+    "name": "Sivir Miracle Raiders",
+    "tagline": "Convert recycled Runes into Gold, unlock Ganking Mercenary Sivir, and double-swing with On the Hunt",
+    "archetype": "Gold Miracle",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Bologna",
+      "placement": "Top 16 & Best-Of Sivir",
+      "tier": "best-of",
+      "location": "Bologna, Italy • Feb 2026",
+      "pilot": "Xtacio"
+    },
+    "legendId": "sfd-203-221",
+    "chosenChampionId": "sfd-143-221",
+    "domains": [
+      "Body",
+      "Chaos"
+    ],
+    "cards": {
+      "sfd-143-221": 2,
+      "sfd-120-221": 2,
+      "sfd-204-221": 3,
+      "sfd-095-221": 3,
+      "sfd-133-221": 2,
+      "sfd-115-221": 2,
+      "sfd-099-221": 3,
+      "sfd-130-221": 3,
+      "sfd-097-221": 3,
+      "sfd-106-221": 2,
+      "ogn-134-298": 3,
+      "ogn-128-298": 3,
+      "ogn-132-298": 2,
+      "ogn-185-298": 3,
+      "ogn-169-298": 3
+    },
+    "runes": {
+      "ogn-126-298": 6,
+      "ogn-166-298": 6
+    },
+    "battlefields": [
+      "sfd-220-221",
+      "sfd-218-221",
+      "ogn-285-298"
+    ],
+    "showcaseIds": [
+      "sfd-203-221",
+      "sfd-143-221",
+      "sfd-120-221",
+      "sfd-204-221"
+    ]
+  },
+  {
+    "id": "azir-shuriman-forge",
+    "name": "Azir Shuriman Forge",
+    "tagline": "Forge cheap Equipment to summon Weaponmaster Sand Soldiers and overwhelm Battlefields with Arise!",
+    "archetype": "Equipment Tokens",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Las Vegas",
+      "placement": "Top 32 & Best-Of Azir",
+      "tier": "best-of",
+      "location": "Las Vegas, NV • Mar 2026"
+    },
+    "legendId": "sfd-197-221",
+    "chosenChampionId": "sfd-177-221",
+    "domains": [
+      "Calm",
+      "Order"
+    ],
+    "cards": {
+      "sfd-177-221": 2,
+      "sfd-050-221": 2,
+      "sfd-198-221": 3,
+      "sfd-031-221": 3,
+      "sfd-033-221": 3,
+      "sfd-056-221": 3,
+      "sfd-155-221": 3,
+      "sfd-162-221": 2,
+      "ogn-052-298": 3,
+      "ogn-210-298": 3,
+      "ogn-211-298": 3,
+      "ogn-045-298": 3,
+      "ogn-058-298": 2,
+      "ogn-206-298": 2,
+      "ogn-213-298": 2
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "sfd-208-221",
+      "sfd-213-221",
+      "ogn-293-298"
+    ],
+    "showcaseIds": [
+      "sfd-197-221",
+      "sfd-177-221",
+      "sfd-050-221",
+      "sfd-198-221"
+    ]
+  },
+  {
+    "id": "fiora-grand-duelist",
+    "name": "Fiora Grand Duelist",
+    "tagline": "Push units to 5+ Mighty with Equipment to ramp Runes, ready Worthy duelists, and counter spells with Riposte",
+    "archetype": "Mighty Duelist",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Las Vegas",
+      "placement": "Top 8 & Best-Of Fiora",
+      "tier": "bronze",
+      "location": "Las Vegas, NV • Mar 2026"
+    },
+    "legendId": "sfd-205-221",
+    "chosenChampionId": "sfd-180-221",
+    "domains": [
+      "Body",
+      "Order"
+    ],
+    "cards": {
+      "sfd-180-221": 2,
+      "sfd-110-221": 3,
+      "sfd-206-221": 3,
+      "sfd-095-221": 3,
+      "sfd-108-221": 3,
+      "sfd-115-221": 2,
+      "sfd-099-221": 3,
+      "sfd-097-221": 3,
+      "sfd-106-221": 3,
+      "sfd-155-221": 2,
+      "ogn-128-298": 3,
+      "ogn-134-298": 2,
+      "ogn-207-298": 3,
+      "ogn-213-298": 2,
+      "ogn-232-298": 2
+    },
+    "runes": {
+      "ogn-126-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "sfd-218-221",
+      "sfd-213-221",
+      "ogn-283-298"
+    ],
+    "showcaseIds": [
+      "sfd-205-221",
+      "sfd-180-221",
+      "sfd-110-221",
+      "sfd-206-221"
+    ]
+  },
+  {
+    "id": "lucian-purifier-arms",
+    "name": "Lucian Purifier Arms",
+    "tagline": "Stack Assault-granting Equipment on Gunslinger & Merciless Lucian for blistering multi-conquer strikes",
+    "archetype": "Equipment Aggro",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Las Vegas",
+      "placement": "Day 2 & Best-Of Lucian",
+      "tier": "best-of",
+      "location": "Las Vegas, NV • Mar 2026"
+    },
+    "legendId": "sfd-183-221",
+    "chosenChampionId": "sfd-028-221",
+    "domains": [
+      "Fury",
+      "Body"
+    ],
+    "cards": {
+      "sfd-028-221": 2,
+      "sfd-113-221": 3,
+      "sfd-184-221": 3,
+      "sfd-022-221": 3,
+      "sfd-095-221": 3,
+      "sfd-108-221": 3,
+      "sfd-115-221": 2,
+      "sfd-008-221": 3,
+      "sfd-099-221": 3,
+      "sfd-003-221": 3,
+      "sfd-097-221": 2,
+      "ogn-013-298": 3,
+      "ogn-128-298": 3,
+      "ogn-009-298": 3
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-126-298": 6
+    },
+    "battlefields": [
+      "sfd-208-221",
+      "sfd-218-221",
+      "ogn-294-298"
+    ],
+    "showcaseIds": [
+      "sfd-183-221",
+      "sfd-028-221",
+      "sfd-113-221",
+      "sfd-184-221"
+    ]
+  },
+  {
+    "id": "jax-weaponmaster-arms",
+    "name": "Jax Weaponmaster Arms",
+    "tagline": "Hot-swap Equipment mid-turn with Grandmaster at Arms, flash gear via Unmatched Jax, and blank hits with Counter Strike",
+    "archetype": "Weaponmaster Midrange",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Las Vegas",
+      "placement": "Best-Of Jax (#1 Jax)",
+      "tier": "best-of",
+      "location": "Las Vegas, NV • Mar 2026"
+    },
+    "legendId": "sfd-193-221",
+    "chosenChampionId": "sfd-119-221",
+    "domains": [
+      "Calm",
+      "Body"
+    ],
+    "cards": {
+      "sfd-119-221": 2,
+      "sfd-054-221": 3,
+      "sfd-194-221": 3,
+      "sfd-033-221": 3,
+      "sfd-056-221": 3,
+      "sfd-095-221": 3,
+      "sfd-108-221": 3,
+      "sfd-115-221": 2,
+      "sfd-099-221": 3,
+      "sfd-097-221": 2,
+      "sfd-106-221": 2,
+      "ogn-045-298": 3,
+      "ogn-058-298": 3,
+      "ogn-128-298": 2,
+      "ogn-052-298": 2
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-126-298": 6
+    },
+    "battlefields": [
+      "sfd-208-221",
+      "sfd-213-221",
+      "ogn-282-298"
+    ],
+    "showcaseIds": [
+      "sfd-193-221",
+      "sfd-119-221",
+      "sfd-054-221",
+      "sfd-194-221"
+    ]
+  },
+  {
+    "id": "ornn-mountain-forge",
+    "name": "Ornn Mountain Forge",
+    "tagline": "Fuel mythic Unique masterwork relics with Fire Below the Mountain and scale Forge God Ornn into an unstoppable titan",
+    "archetype": "Relic Ramp",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Bologna",
+      "placement": "Best-Of Ornn (#1 Ornn)",
+      "tier": "best-of",
+      "location": "Bologna, Italy • Feb 2026"
+    },
+    "legendId": "sfd-189-221",
+    "chosenChampionId": "sfd-058-221",
+    "domains": [
+      "Calm",
+      "Mind"
+    ],
+    "cards": {
+      "sfd-058-221": 2,
+      "sfd-085-221": 3,
+      "sfd-190-221": 1,
+      "sfd-191-221": 1,
+      "sfd-192-221": 1,
+      "sfd-033-221": 3,
+      "sfd-056-221": 3,
+      "sfd-073-221": 3,
+      "sfd-086-221": 3,
+      "sfd-069-221": 3,
+      "ogn-052-298": 3,
+      "ogn-096-298": 3,
+      "ogn-045-298": 3,
+      "ogn-058-298": 3,
+      "ogn-095-298": 2,
+      "ogn-085-298": 2
+    },
+    "runes": {
+      "ogn-042-298": 6,
+      "ogn-089a-298": 6
+    },
+    "battlefields": [
+      "sfd-213-221",
+      "sfd-208-221",
+      "ogn-280-298"
+    ],
+    "showcaseIds": [
+      "sfd-189-221",
+      "sfd-058-221",
+      "sfd-085-221",
+      "sfd-190-221"
+    ]
+  },
+  {
+    "id": "rumble-mech-swarm",
+    "name": "Rumble Mech Swarm",
+    "tagline": "Deploy Shielded & Assaulting Yordle Mechs, ready squads with Bubble Bot, and repeat Danger Zone for lethal swings",
+    "archetype": "Mech Tribal",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Las Vegas",
+      "placement": "Best-Of Rumble (#1 Rumble)",
+      "tier": "best-of",
+      "location": "Las Vegas, NV • Mar 2026"
+    },
+    "legendId": "sfd-181-221",
+    "chosenChampionId": "sfd-026-221",
+    "domains": [
+      "Fury",
+      "Mind"
+    ],
+    "cards": {
+      "sfd-026-221": 2,
+      "sfd-089-221": 3,
+      "sfd-182-221": 3,
+      "sfd-007-221": 3,
+      "sfd-065-221": 3,
+      "sfd-062-221": 3,
+      "sfd-021-221": 3,
+      "sfd-022-221": 2,
+      "sfd-073-221": 3,
+      "sfd-003-221": 2,
+      "ogn-009-298": 3,
+      "ogn-024-298": 2,
+      "ogn-095-298": 3,
+      "ogn-093-298": 2,
+      "ogn-085-298": 2
+    },
+    "runes": {
+      "ogn-007-298": 6,
+      "ogn-089a-298": 6
+    },
+    "battlefields": [
+      "sfd-215-221",
+      "sfd-213-221",
+      "ogn-296-298"
+    ],
+    "showcaseIds": [
+      "sfd-181-221",
+      "sfd-026-221",
+      "sfd-089-221",
+      "sfd-182-221"
+    ]
+  },
+  {
+    "id": "renata-chem-baroness",
+    "name": "Renata Chem-Baroness",
+    "tagline": "Stockpile Gold from Holds & Honest Brokers, seize enemy titans with Hostile Takeover, and buy the winning point",
+    "archetype": "Gold Control",
+    "setCode": "sfd",
+    "tournament": {
+      "event": "Riftbound Regional Qualifier — Bologna",
+      "placement": "Best-Of Renata Glasc (#1 Renata)",
+      "tier": "best-of",
+      "location": "Bologna, Italy • Feb 2026"
+    },
+    "legendId": "sfd-201-221",
+    "chosenChampionId": "sfd-088-221",
+    "domains": [
+      "Mind",
+      "Order"
+    ],
+    "cards": {
+      "sfd-088-221": 2,
+      "sfd-171-221": 3,
+      "sfd-202-221": 3,
+      "sfd-069-221": 3,
+      "sfd-155-221": 3,
+      "sfd-162-221": 3,
+      "sfd-073-221": 2,
+      "sfd-086-221": 2,
+      "ogn-096-298": 3,
+      "ogn-211-298": 3,
+      "ogn-216-298": 2,
+      "ogn-095-298": 2,
+      "ogn-085-298": 2,
+      "ogn-209-298": 3,
+      "ogn-213-298": 3
+    },
+    "runes": {
+      "ogn-089a-298": 6,
+      "ogn-214-298": 6
+    },
+    "battlefields": [
+      "sfd-220-221",
+      "sfd-215-221",
+      "ogn-293-298"
+    ],
+    "showcaseIds": [
+      "sfd-201-221",
+      "sfd-088-221",
+      "sfd-171-221",
+      "sfd-202-221"
+    ]
   }
 ];
 

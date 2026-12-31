@@ -119,6 +119,12 @@ export function BattleArena({
     cardId: string;
     location: LocationId;
   } | null>(null);
+  const [repeatPrompt, setRepeatPrompt] = useState<{
+    sourceZone: 'hand' | 'champion';
+    cardUid: string;
+    cardId: string;
+  } | null>(null);
+  const [equipPromptGearUid, setEquipPromptGearUid] = useState<string | null>(null);
 
   // Drag state (Rule 31: drag-to-play only from hand, plus drag-to-move for units!)
   const [dragCard, setDragCard] = useState<{
@@ -254,6 +260,8 @@ export function BattleArena({
     setPickedIds([]);
     setHideChoiceModal(false);
     setSelectedSquad([]);
+    setEquipPromptGearUid(null);
+    setRepeatPrompt(null);
     onInspect(null);
   }, [state.pendingChoice?.id, state.turn, onInspect]);
 
@@ -551,9 +559,21 @@ export function BattleArena({
 
       // Spells & Gear play when dropped anywhere on the arena
       if (els.some((e) => e.closest('.rf-arena-stage'))) {
+        const hasRepeat = acts.some((a) => a.type === 'PLAY_CARD' && a.cardUid === cardUid && a.repeat === true);
+        const hasNormal = acts.some((a) => a.type === 'PLAY_CARD' && a.cardUid === cardUid && !a.repeat);
+        if (hasRepeat && hasNormal) {
+          setRepeatPrompt({ sourceZone, cardUid, cardId });
+          return;
+        }
         const freeBuffCast = acts.some((a) => a.type === 'PLAY_CARD' && a.cardUid === cardUid && a.extraCost === true);
         const normalCast = acts.some((a) => a.type === 'PLAY_CARD' && a.cardUid === cardUid && !a.extraCost);
-        safeDispatch({ type: 'PLAY_CARD', sourceZone, cardUid, extraCost: !normalCast && freeBuffCast });
+        safeDispatch({
+          type: 'PLAY_CARD',
+          sourceZone,
+          cardUid,
+          extraCost: !normalCast && freeBuffCast,
+          repeat: hasRepeat && !hasNormal,
+        });
       }
     },
     [acts, hideableCardUids, playableCardUids, safeDispatch, showToast, state]
@@ -710,15 +730,22 @@ export function BattleArena({
     const isPickable = Boolean(onBoardChoice && onBoardChoice.options.some((o) => o.id === u.uid));
     const isPicked = pickedIds.includes(u.uid);
     const isSquadSel = groupUids.some((id) => selectedSquad.includes(id));
-    const canMove = isHumanTurn && u.controller === 0 && !u.exhausted && !onBoardChoice && validStandardMoveDestinations(state, u).length > 0;
-    const canAct = isHumanTurn && u.controller === 0 && acts.some((a) => a.type === 'ACTIVATE_UNIT' && a.unitUid === u.uid);
+    const canMove = isHumanTurn && u.controller === 0 && !u.exhausted && !onBoardChoice && !equipPromptGearUid && validStandardMoveDestinations(state, u).length > 0;
+    const canAct = isHumanTurn && u.controller === 0 && !equipPromptGearUid && acts.some((a) => a.type === 'ACTIVATE_UNIT' && a.unitUid === u.uid);
+    const canEquipTarget = Boolean(
+      equipPromptGearUid &&
+      u.controller === 0 &&
+      acts.some((a) => a.type === 'EQUIP_GEAR' && a.gearUid === equipPromptGearUid && a.unitUid === u.uid)
+    );
+    const attachedGear = state.players[u.controller].gear.filter((g) => g.attachedToUnitUid === u.uid);
+    const equipBonus = attachedGear.reduce((sum, g) => sum + (CARDS[g.cardId]?.might ?? 0), 0);
 
     return (
       <div
         key={opts?.stackGroup ? opts.stackGroup.key : u.uid}
         className={[
           'rf-board-unit-slot',
-          isPickable ? 'rf-unit-pickable' : '',
+          isPickable || canEquipTarget ? 'rf-unit-pickable' : '',
           isSquadSel ? 'rf-unit-slot-selected' : '',
           canMove ? 'rf-unit-ready-march' : '',
           opts?.overlapPx ? 'rf-unit-fanned' : '',
@@ -733,11 +760,11 @@ export function BattleArena({
           unit={u}
           liveMight={might}
           compact={!opts?.inModal}
-          playable={canMove || canAct}
-          className={canMove || canAct ? 'rf-unit-playable-card' : ''}
+          playable={canMove || canAct || canEquipTarget}
+          className={canMove || canAct || canEquipTarget ? 'rf-unit-playable-card' : ''}
           selected={isSquadSel || isPicked}
-          targetable={isPickable}
-          dimmed={Boolean(onBoardChoice && !isPickable)}
+          targetable={isPickable || canEquipTarget}
+          dimmed={Boolean((onBoardChoice && !isPickable) || (equipPromptGearUid && !canEquipTarget))}
           countBadge={stackCount > 1 ? stackCount : undefined}
           onInspect={onInspect}
           onPointerDown={
@@ -748,6 +775,14 @@ export function BattleArena({
           onClick={(e) => {
             e.stopPropagation();
             if (Date.now() < suppressClickUntilRef.current) return;
+            if (equipPromptGearUid) {
+              if (canEquipTarget) {
+                const gearUid = equipPromptGearUid;
+                setEquipPromptGearUid(null);
+                safeDispatch({ type: 'EQUIP_GEAR', gearUid, unitUid: u.uid });
+              }
+              return;
+            }
             if (onBoardChoice) {
               handleOnBoardPick(u.uid);
               return;
@@ -762,7 +797,12 @@ export function BattleArena({
             }
           }}
         />
-        {canAct && !onBoardChoice && (
+        {attachedGear.length > 0 && (
+          <span className="rf-unit-equip-badge" data-testid="unit-equip-badge">
+            ⚔ {equipBonus > 0 ? `+${equipBonus}` : attachedGear.length}
+          </span>
+        )}
+        {canAct && !onBoardChoice && !equipPromptGearUid && (
           <button
             type="button"
             className="rf-unit-act-btn"
@@ -1312,16 +1352,51 @@ export function BattleArena({
               <div className="rf-units-row">
                 {p0.gear.map((g) => {
                   const canAct = isHumanTurn && acts.some((a) => a.type === 'ACTIVATE_GEAR' && a.gearUid === g.uid);
+                  const equipActs = isHumanTurn
+                    ? acts.filter((a): a is Extract<Action, { type: 'EQUIP_GEAR' }> => a.type === 'EQUIP_GEAR' && a.gearUid === g.uid)
+                    : [];
+                  const canEquip = equipActs.length > 0;
+                  const isEquipped = Boolean(g.attachedToUnitUid);
+                  const isEquipPicking = equipPromptGearUid === g.uid;
+                  const triggerEquip = () => {
+                    if (isEquipPicking) {
+                      setEquipPromptGearUid(null);
+                    } else if (equipActs.length === 1) {
+                      safeDispatch(equipActs[0]);
+                    } else if (equipActs.length > 1) {
+                      setEquipPromptGearUid(g.uid);
+                    }
+                  };
                   return (
-                    <div key={g.uid} className="rf-gear-slot">
+                    <div key={g.uid} className={`rf-gear-slot ${isEquipped ? 'rf-gear-equipped' : ''}`}>
                       <CardFace
                         cardId={g.cardId}
                         compact
                         exhausted={g.exhausted}
-                        playable={canAct}
+                        playable={canAct || canEquip}
+                        selected={isEquipPicking}
                         onInspect={onInspect}
-                        onClick={() => canAct && safeDispatch({ type: 'ACTIVATE_GEAR', gearUid: g.uid })}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (canAct) safeDispatch({ type: 'ACTIVATE_GEAR', gearUid: g.uid });
+                          else if (canEquip) triggerEquip();
+                        }}
                       />
+                      {isEquipped && !canEquip && (
+                        <span className="rf-gear-attached-pill">⚔ Equipped</span>
+                      )}
+                      {canEquip && (
+                        <button
+                          type="button"
+                          className="rf-unit-act-btn rf-gear-equip-btn"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            triggerEquip();
+                          }}
+                        >
+                          {isEquipPicking ? 'Cancel' : isEquipped ? 'Re-Equip' : 'Equip'}
+                        </button>
+                      )}
                     </div>
                   );
                 })}
@@ -1570,6 +1645,29 @@ export function BattleArena({
         </div>
       </footer>
 
+      {/* Direct On-Board Equipment Targeting Bar */}
+      {equipPromptGearUid && !onBoardChoice && (() => {
+        const g = p0.gear.find((x) => x.uid === equipPromptGearUid);
+        const gDef = g ? CARDS[g.cardId] : null;
+        return (
+          <div className="rf-onboard-pick-bar" data-testid="equip-pick-bar">
+            <div>
+              <strong>Equip {gDef?.name ?? 'Equipment'}</strong>
+              <small>Click any highlighted friendly unit to attach this Equipment</small>
+            </div>
+            <div className="rf-onboard-pick-btns">
+              <button
+                type="button"
+                className="rf-btn rf-btn-ghost rf-btn-sm"
+                onClick={() => setEquipPromptGearUid(null)}
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Option A Midline Direct On-Board Picking Bar */}
       {onBoardChoice && (
         <div className="rf-onboard-pick-bar" data-testid="onboard-pick-bar">
@@ -1719,6 +1817,42 @@ export function BattleArena({
                 }}
               >
                 Accelerate ({queryCardCost(state, 0, acceleratePrompt.cardId, { accelerate: true }).energy}E / {queryCardCost(state, 0, acceleratePrompt.cardId, { accelerate: true }).power}P — READY!)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Repeat Spell Choice Modal (Spiritforged Repeat mechanic!) */}
+      {repeatPrompt && (
+        <div className="rf-modal-backdrop" onClick={() => setRepeatPrompt(null)}>
+          <div className="rf-confirm-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Repeat Spell?</h3>
+            <p>
+              <strong>{CARDS[repeatPrompt.cardId]?.fullName}</strong> has <strong>Repeat</strong>. Cast once or pay the Repeat cost to trigger its effect twice?
+            </p>
+            <div className="rf-modal-actions">
+              <button
+                type="button"
+                className="rf-btn rf-btn-ghost"
+                onClick={() => {
+                  const p = repeatPrompt;
+                  setRepeatPrompt(null);
+                  safeDispatch({ type: 'PLAY_CARD', sourceZone: p.sourceZone, cardUid: p.cardUid, repeat: false });
+                }}
+              >
+                Normal Cast ({queryCardCost(state, 0, repeatPrompt.cardId).energy}E)
+              </button>
+              <button
+                type="button"
+                className="rf-btn rf-btn-gold"
+                onClick={() => {
+                  const p = repeatPrompt;
+                  setRepeatPrompt(null);
+                  safeDispatch({ type: 'PLAY_CARD', sourceZone: p.sourceZone, cardUid: p.cardUid, repeat: true });
+                }}
+              >
+                Repeat ×2 ({queryCardCost(state, 0, repeatPrompt.cardId, { repeat: true }).energy}E / {queryCardCost(state, 0, repeatPrompt.cardId, { repeat: true }).power}P)
               </button>
             </div>
           </div>

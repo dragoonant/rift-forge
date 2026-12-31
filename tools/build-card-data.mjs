@@ -653,6 +653,444 @@ const DECK_SPECS = [
     battlefields: ['ogn-276-298', 'ogn-284-298', 'ogn-288-298'],
     showcaseIds: ['ogs-023-024', 'ogs-013-024', 'ogs-007-024', 'ogs-024-024'],
   },
+  // ==================== SPIRITFORGED (SFD) — 12 CHAMPIONSHIP LEGENDS ====================
+  {
+    id: 'draven-glorious-miracle',
+    name: 'Draven Glorious Miracle',
+    tagline: 'Win combats to chain free draws, flash Quick-Draw Spinning Axes, and cash in Gold for explosive tempo',
+    archetype: 'Combat Miracle',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Las Vegas',
+      placement: '1st Place — Champion',
+      tier: 'gold',
+      location: 'Las Vegas, NV • Mar 2026',
+      pilot: 'samdsherman',
+    },
+    legendId: 'sfd-185-221',
+    chosenChampionId: 'sfd-020-221', // Draven, Vanquisher
+    domains: ['Fury', 'Chaos'],
+    cards: {
+      'sfd-020-221': 2, // +1 Champ = 3 Draven, Vanquisher
+      'sfd-148-221': 2, // Draven, Audacious
+      'sfd-186-221': 3, // Spinning Axe (Sig Quick-Draw +3M)
+      'sfd-022-221': 3, // Long Sword (Quick-Draw +2M)
+      'sfd-124-221': 2, // Doran's Ring (+1M)
+      'sfd-133-221': 2, // Boots of Swiftness (+2M)
+      'sfd-008-221': 3, // Sentinel Adept (Weaponmaster)
+      'sfd-130-221': 3, // Treasure Hunter (Move -> Gold)
+      'sfd-003-221': 3, // Blood Rush (Repeat Assault 2)
+      'ogn-013-298': 3, // Pouty Poro
+      'ogn-185-298': 3, // Traveling Merchant
+      'ogn-176-298': 2, // Sneaky Deckhand
+      'ogn-009-298': 3, // Hextech Ray
+      'ogn-169-298': 3, // Gust
+      'ogn-168-298': 2, // Fight or Flight
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['sfd-220-221', 'sfd-217-221', 'ogn-285-298'],
+    showcaseIds: ['sfd-185-221', 'sfd-020-221', 'sfd-148-221', 'sfd-186-221'],
+  },
+  {
+    id: 'ezreal-prodigal-control',
+    name: 'Ezreal Prodigal Control',
+    tagline: 'Ping enemy threats twice per turn for free Prodigal draws, blink allies with Arcane Shift, and lock the late game',
+    archetype: 'Spell Control',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Bologna',
+      placement: '1st Place — Champion (15-0-1)',
+      tier: 'gold',
+      location: 'Bologna, Italy • Feb 2026',
+      pilot: 'Alanzq',
+    },
+    legendId: 'sfd-199-221',
+    chosenChampionId: 'sfd-149-221', // Ezreal, Prodigy
+    domains: ['Mind', 'Chaos'],
+    cards: {
+      'sfd-149-221': 2, // +1 Champ = 3 Ezreal, Prodigy
+      'sfd-082-221': 3, // Ezreal, Dashing
+      'sfd-200-221': 3, // Arcane Shift (Sig)
+      'sfd-069-221': 3, // Plundering Poro
+      'sfd-130-221': 2, // Treasure Hunter
+      'sfd-073-221': 2, // Experimental Hexplate
+      'sfd-124-221': 2, // Doran's Ring
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 3, // Smoke Screen
+      'ogn-169-298': 3, // Gust
+      'ogn-168-298': 2, // Fight or Flight
+      'ogn-085-298': 2, // Falling Comet
+      'ogn-104-298': 2, // Retreat
+      'ogn-096-298': 3, // Watchful Sentry
+      'ogn-087-298': 2, // Lecturing Yordle
+      'ogn-092-298': 2, // Riptide Rex
+    },
+    runes: { 'ogn-089a-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['sfd-215-221', 'sfd-210-221', 'ogn-291-298'],
+    showcaseIds: ['sfd-199-221', 'sfd-149-221', 'sfd-082-221', 'sfd-200-221'],
+  },
+  {
+    id: 'irelia-blade-tempo',
+    name: 'Irelia Blade Tempo',
+    tagline: 'Target and ready Irelia repeatedly with Defiant Dance & combat tricks to cleave through enemy defenses',
+    archetype: 'Protect the Queen',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Bologna',
+      placement: 'Top 4 & Best-Of Irelia',
+      tier: 'bronze',
+      location: 'Bologna, Italy • Feb 2026',
+      pilot: 'Krowz',
+    },
+    legendId: 'sfd-195-221',
+    chosenChampionId: 'sfd-057-221', // Irelia, Fervent
+    domains: ['Calm', 'Chaos'],
+    cards: {
+      'sfd-057-221': 2, // +1 Champ = 3 Irelia, Fervent
+      'sfd-141-221': 3, // Irelia, Graceful
+      'sfd-196-221': 3, // Defiant Dance (Sig)
+      'sfd-033-221': 3, // Doran's Shield
+      'sfd-056-221': 2, // Sterak's Gage (Quick-Draw +3M)
+      'sfd-133-221': 2, // Boots of Swiftness
+      'sfd-130-221': 2, // Treasure Hunter
+      'ogn-058-298': 3, // Discipline
+      'ogn-046-298': 3, // En Garde
+      'ogn-045-298': 3, // Defy
+      'ogn-043-298': 2, // Charm
+      'ogn-169-298': 3, // Gust
+      'ogn-173-298': 3, // Ride the Wind
+      'ogn-052-298': 3, // Stalwart Poro
+      'ogn-185-298': 2, // Traveling Merchant
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['sfd-210-221', 'sfd-217-221', 'ogn-297-298'],
+    showcaseIds: ['sfd-195-221', 'sfd-057-221', 'sfd-141-221', 'sfd-196-221'],
+  },
+  {
+    id: 'reksai-void-burrow',
+    name: "Rek'Sai Void Burrow",
+    tagline: 'Conquer fast to unearth top-deck threats with Void Burrower, Void Rush, and Swarm Queen',
+    archetype: 'Top-Deck Tempo',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Las Vegas',
+      placement: "Top 16 & Best-Of Rek'Sai",
+      tier: 'best-of',
+      location: 'Las Vegas, NV • Mar 2026',
+    },
+    legendId: 'sfd-187-221',
+    chosenChampionId: 'sfd-029-221', // Rek'Sai, Breacher
+    domains: ['Fury', 'Order'],
+    cards: {
+      'sfd-029-221': 2, // +1 Champ = 3 Rek'Sai, Breacher
+      'sfd-170-221': 3, // Rek'Sai, Swarm Queen
+      'sfd-188-221': 3, // Void Rush (Sig)
+      'sfd-022-221': 3, // Long Sword (Quick-Draw)
+      'sfd-008-221': 3, // Sentinel Adept
+      'sfd-155-221': 3, // Honest Broker
+      'sfd-162-221': 3, // Blood Money
+      'sfd-003-221': 2, // Blood Rush
+      'ogn-010-298': 3, // Legion Rearguard
+      'ogn-013-298': 3, // Pouty Poro
+      'ogn-210-298': 3, // Daring Poro
+      'ogn-222-298': 2, // Noxian Drummer
+      'ogn-218-298': 2, // Vanguard Captain
+      'ogn-009-298': 2, // Hextech Ray
+      'ogn-213-298': 2, // Hidden Blade
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['sfd-210-221', 'sfd-220-221', 'ogn-294-298'],
+    showcaseIds: ['sfd-187-221', 'sfd-029-221', 'sfd-170-221', 'sfd-188-221'],
+  },
+  {
+    id: 'sivir-miracle-raiders',
+    name: 'Sivir Miracle Raiders',
+    tagline: 'Convert recycled Runes into Gold, unlock Ganking Mercenary Sivir, and double-swing with On the Hunt',
+    archetype: 'Gold Miracle',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Bologna',
+      placement: 'Top 16 & Best-Of Sivir',
+      tier: 'best-of',
+      location: 'Bologna, Italy • Feb 2026',
+      pilot: 'Xtacio',
+    },
+    legendId: 'sfd-203-221',
+    chosenChampionId: 'sfd-143-221', // Sivir, Mercenary
+    domains: ['Body', 'Chaos'],
+    cards: {
+      'sfd-143-221': 2, // +1 Champ = 3 Sivir, Mercenary
+      'sfd-120-221': 2, // Sivir, Ambitious
+      'sfd-204-221': 3, // On the Hunt (Sig)
+      'sfd-095-221': 3, // Doran's Blade
+      'sfd-133-221': 2, // Boots of Swiftness
+      'sfd-115-221': 2, // Trinity Force
+      'sfd-099-221': 3, // Veteran Poro (Weaponmaster)
+      'sfd-130-221': 3, // Treasure Hunter
+      'sfd-097-221': 3, // Punch First (+5M!)
+      'sfd-106-221': 2, // Show of Strength
+      'ogn-134-298': 3, // Mobilize
+      'ogn-128-298': 3, // Challenge
+      'ogn-132-298': 2, // First Mate
+      'ogn-185-298': 3, // Traveling Merchant
+      'ogn-169-298': 3, // Gust
+    },
+    runes: { 'ogn-126-298': 6, 'ogn-166-298': 6 },
+    battlefields: ['sfd-220-221', 'sfd-218-221', 'ogn-285-298'],
+    showcaseIds: ['sfd-203-221', 'sfd-143-221', 'sfd-120-221', 'sfd-204-221'],
+  },
+  {
+    id: 'azir-shuriman-forge',
+    name: 'Azir Shuriman Forge',
+    tagline: 'Forge cheap Equipment to summon Weaponmaster Sand Soldiers and overwhelm Battlefields with Arise!',
+    archetype: 'Equipment Tokens',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Las Vegas',
+      placement: 'Top 32 & Best-Of Azir',
+      tier: 'best-of',
+      location: 'Las Vegas, NV • Mar 2026',
+    },
+    legendId: 'sfd-197-221',
+    chosenChampionId: 'sfd-177-221', // Azir, Sovereign
+    domains: ['Calm', 'Order'],
+    cards: {
+      'sfd-177-221': 2, // +1 Champ = 3 Azir, Sovereign
+      'sfd-050-221': 2, // Azir, Ascendant
+      'sfd-198-221': 3, // Arise! (Sig)
+      'sfd-031-221': 3, // Desert's Call (Repeat Sand Soldier)
+      'sfd-033-221': 3, // Doran's Shield
+      'sfd-056-221': 3, // Sterak's Gage (Quick-Draw +3M)
+      'sfd-155-221': 3, // Honest Broker
+      'sfd-162-221': 2, // Blood Money
+      'ogn-052-298': 3, // Stalwart Poro
+      'ogn-210-298': 3, // Daring Poro
+      'ogn-211-298': 3, // Faithful Manufactor
+      'ogn-045-298': 3, // Defy
+      'ogn-058-298': 2, // Discipline
+      'ogn-206-298': 2, // Back to Back
+      'ogn-213-298': 2, // Hidden Blade
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['sfd-208-221', 'sfd-213-221', 'ogn-293-298'],
+    showcaseIds: ['sfd-197-221', 'sfd-177-221', 'sfd-050-221', 'sfd-198-221'],
+  },
+  {
+    id: 'fiora-grand-duelist',
+    name: 'Fiora Grand Duelist',
+    tagline: 'Push units to 5+ Mighty with Equipment to ramp Runes, ready Worthy duelists, and counter spells with Riposte',
+    archetype: 'Mighty Duelist',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Las Vegas',
+      placement: 'Top 8 & Best-Of Fiora',
+      tier: 'bronze',
+      location: 'Las Vegas, NV • Mar 2026',
+    },
+    legendId: 'sfd-205-221',
+    chosenChampionId: 'sfd-180-221', // Fiora, Worthy
+    domains: ['Body', 'Order'],
+    cards: {
+      'sfd-180-221': 2, // +1 Champ = 3 Fiora, Worthy
+      'sfd-110-221': 3, // Fiora, Peerless (1v1 double Might!)
+      'sfd-206-221': 3, // Riposte (Sig)
+      'sfd-095-221': 3, // Doran's Blade
+      'sfd-108-221': 3, // Warmog's Armor
+      'sfd-115-221': 2, // Trinity Force
+      'sfd-099-221': 3, // Veteran Poro
+      'sfd-097-221': 3, // Punch First (+5M!)
+      'sfd-106-221': 3, // Show of Strength
+      'sfd-155-221': 2, // Honest Broker
+      'ogn-128-298': 3, // Challenge
+      'ogn-134-298': 2, // Mobilize
+      'ogn-207-298': 3, // Call to Glory
+      'ogn-213-298': 2, // Hidden Blade
+      'ogn-232-298': 2, // Fiora, Victorious
+    },
+    runes: { 'ogn-126-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['sfd-218-221', 'sfd-213-221', 'ogn-283-298'],
+    showcaseIds: ['sfd-205-221', 'sfd-180-221', 'sfd-110-221', 'sfd-206-221'],
+  },
+  {
+    id: 'lucian-purifier-arms',
+    name: 'Lucian Purifier Arms',
+    tagline: 'Stack Assault-granting Equipment on Gunslinger & Merciless Lucian for blistering multi-conquer strikes',
+    archetype: 'Equipment Aggro',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Las Vegas',
+      placement: 'Day 2 & Best-Of Lucian',
+      tier: 'best-of',
+      location: 'Las Vegas, NV • Mar 2026',
+    },
+    legendId: 'sfd-183-221',
+    chosenChampionId: 'sfd-028-221', // Lucian, Gunslinger
+    domains: ['Fury', 'Body'],
+    cards: {
+      'sfd-028-221': 2, // +1 Champ = 3 Lucian, Gunslinger
+      'sfd-113-221': 3, // Lucian, Merciless (Weaponmaster + Conquer ready!)
+      'sfd-184-221': 3, // Relentless Pursuit (Sig)
+      'sfd-022-221': 3, // Long Sword (Quick-Draw +2M)
+      'sfd-095-221': 3, // Doran's Blade (+2M)
+      'sfd-108-221': 3, // Warmog's Armor
+      'sfd-115-221': 2, // Trinity Force
+      'sfd-008-221': 3, // Sentinel Adept (Weaponmaster)
+      'sfd-099-221': 3, // Veteran Poro (Weaponmaster)
+      'sfd-003-221': 3, // Blood Rush (Repeat Assault 2)
+      'sfd-097-221': 2, // Punch First
+      'ogn-013-298': 3, // Pouty Poro
+      'ogn-128-298': 3, // Challenge
+      'ogn-009-298': 3, // Hextech Ray
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-126-298': 6 },
+    battlefields: ['sfd-208-221', 'sfd-218-221', 'ogn-294-298'],
+    showcaseIds: ['sfd-183-221', 'sfd-028-221', 'sfd-113-221', 'sfd-184-221'],
+  },
+  {
+    id: 'jax-weaponmaster-arms',
+    name: 'Jax Weaponmaster Arms',
+    tagline: 'Hot-swap Equipment mid-turn with Grandmaster at Arms, flash gear via Unmatched Jax, and blank hits with Counter Strike',
+    archetype: 'Weaponmaster Midrange',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Las Vegas',
+      placement: 'Best-Of Jax (#1 Jax)',
+      tier: 'best-of',
+      location: 'Las Vegas, NV • Mar 2026',
+    },
+    legendId: 'sfd-193-221',
+    chosenChampionId: 'sfd-119-221', // Jax, Unrelenting
+    domains: ['Calm', 'Body'],
+    cards: {
+      'sfd-119-221': 2, // +1 Champ = 3 Jax, Unrelenting
+      'sfd-054-221': 3, // Jax, Unmatched (all Equipment gain Quick-Draw!)
+      'sfd-194-221': 3, // Counter Strike (Sig)
+      'sfd-033-221': 3, // Doran's Shield
+      'sfd-056-221': 3, // Sterak's Gage
+      'sfd-095-221': 3, // Doran's Blade
+      'sfd-108-221': 3, // Warmog's Armor
+      'sfd-115-221': 2, // Trinity Force
+      'sfd-099-221': 3, // Veteran Poro
+      'sfd-097-221': 2, // Punch First
+      'sfd-106-221': 2, // Show of Strength
+      'ogn-045-298': 3, // Defy
+      'ogn-058-298': 3, // Discipline
+      'ogn-128-298': 2, // Challenge
+      'ogn-052-298': 2, // Stalwart Poro
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-126-298': 6 },
+    battlefields: ['sfd-208-221', 'sfd-213-221', 'ogn-282-298'],
+    showcaseIds: ['sfd-193-221', 'sfd-119-221', 'sfd-054-221', 'sfd-194-221'],
+  },
+  {
+    id: 'ornn-mountain-forge',
+    name: 'Ornn Mountain Forge',
+    tagline: 'Fuel mythic Unique masterwork relics with Fire Below the Mountain and scale Forge God Ornn into an unstoppable titan',
+    archetype: 'Relic Ramp',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Bologna',
+      placement: 'Best-Of Ornn (#1 Ornn)',
+      tier: 'best-of',
+      location: 'Bologna, Italy • Feb 2026',
+    },
+    legendId: 'sfd-189-221',
+    chosenChampionId: 'sfd-058-221', // Ornn, Blacksmith
+    domains: ['Calm', 'Mind'],
+    cards: {
+      'sfd-058-221': 2, // +1 Champ = 3 Ornn, Blacksmith
+      'sfd-085-221': 3, // Ornn, Forge God (+1M per friendly gear!)
+      'sfd-190-221': 1, // Forgefire Cape (Unique Sig)
+      'sfd-191-221': 1, // Rabadon's Deathcrown (Unique Sig)
+      'sfd-192-221': 1, // Shurelya's Requiem (Unique Sig)
+      'sfd-033-221': 3, // Doran's Shield
+      'sfd-056-221': 3, // Sterak's Gage
+      'sfd-073-221': 3, // Experimental Hexplate
+      'sfd-086-221': 3, // World Atlas
+      'sfd-069-221': 3, // Plundering Poro
+      'ogn-052-298': 3, // Stalwart Poro
+      'ogn-096-298': 3, // Watchful Sentry
+      'ogn-045-298': 3, // Defy
+      'ogn-058-298': 3, // Discipline
+      'ogn-095-298': 2, // Stupefy
+      'ogn-085-298': 2, // Falling Comet
+    },
+    runes: { 'ogn-042-298': 6, 'ogn-089a-298': 6 },
+    battlefields: ['sfd-213-221', 'sfd-208-221', 'ogn-280-298'],
+    showcaseIds: ['sfd-189-221', 'sfd-058-221', 'sfd-085-221', 'sfd-190-221'],
+  },
+  {
+    id: 'rumble-mech-swarm',
+    name: 'Rumble Mech Swarm',
+    tagline: 'Deploy Shielded & Assaulting Yordle Mechs, ready squads with Bubble Bot, and repeat Danger Zone for lethal swings',
+    archetype: 'Mech Tribal',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Las Vegas',
+      placement: 'Best-Of Rumble (#1 Rumble)',
+      tier: 'best-of',
+      location: 'Las Vegas, NV • Mar 2026',
+    },
+    legendId: 'sfd-181-221',
+    chosenChampionId: 'sfd-026-221', // Rumble, Hotheaded
+    domains: ['Fury', 'Mind'],
+    cards: {
+      'sfd-026-221': 2, // +1 Champ = 3 Rumble, Hotheaded
+      'sfd-089-221': 3, // Rumble, Scrapper (+1M to Mechs + Hold Mech token!)
+      'sfd-182-221': 3, // Danger Zone (Sig Repeat +1M Mechs!)
+      'sfd-007-221': 3, // Gem Jammer (Mech)
+      'sfd-065-221': 3, // Forecaster (Mechs gain Vision!)
+      'sfd-062-221': 3, // Bubble Bot (Ready another Mech!)
+      'sfd-021-221': 3, // Ferrous Forerunner (Deathknell -> 2 Mechs!)
+      'sfd-022-221': 2, // Long Sword
+      'sfd-073-221': 3, // Experimental Hexplate
+      'sfd-003-221': 2, // Blood Rush
+      'ogn-009-298': 3, // Hextech Ray
+      'ogn-024-298': 2, // Void Seeker
+      'ogn-095-298': 3, // Stupefy
+      'ogn-093-298': 2, // Smoke Screen
+      'ogn-085-298': 2, // Falling Comet
+    },
+    runes: { 'ogn-007-298': 6, 'ogn-089a-298': 6 },
+    battlefields: ['sfd-215-221', 'sfd-213-221', 'ogn-296-298'],
+    showcaseIds: ['sfd-181-221', 'sfd-026-221', 'sfd-089-221', 'sfd-182-221'],
+  },
+  {
+    id: 'renata-chem-baroness',
+    name: 'Renata Chem-Baroness',
+    tagline: 'Stockpile Gold from Holds & Honest Brokers, seize enemy titans with Hostile Takeover, and buy the winning point',
+    archetype: 'Gold Control',
+    setCode: 'sfd',
+    tournament: {
+      event: 'Riftbound Regional Qualifier — Bologna',
+      placement: 'Best-Of Renata Glasc (#1 Renata)',
+      tier: 'best-of',
+      location: 'Bologna, Italy • Feb 2026',
+    },
+    legendId: 'sfd-201-221',
+    chosenChampionId: 'sfd-088-221', // Renata Glasc, Mastermind
+    domains: ['Mind', 'Order'],
+    cards: {
+      'sfd-088-221': 2, // +1 Champ = 3 Renata Glasc, Mastermind
+      'sfd-171-221': 3, // Renata Glasc, Industrialist (Tokens enter ready!)
+      'sfd-202-221': 3, // Hostile Takeover (Sig Hidden Mind Control!)
+      'sfd-069-221': 3, // Plundering Poro (Conquer -> Gold)
+      'sfd-155-221': 3, // Honest Broker (Deathknell -> Gold)
+      'sfd-162-221': 3, // Blood Money (Kill <=2M -> Gold)
+      'sfd-073-221': 2, // Experimental Hexplate
+      'sfd-086-221': 2, // World Atlas
+      'ogn-096-298': 3, // Watchful Sentry
+      'ogn-211-298': 3, // Faithful Manufactor
+      'ogn-216-298': 2, // Soaring Scout
+      'ogn-095-298': 2, // Stupefy
+      'ogn-085-298': 2, // Falling Comet
+      'ogn-209-298': 3, // Cull the Weak
+      'ogn-213-298': 3, // Hidden Blade
+    },
+    runes: { 'ogn-089a-298': 6, 'ogn-214-298': 6 },
+    battlefields: ['sfd-220-221', 'sfd-215-221', 'ogn-293-298'],
+    showcaseIds: ['sfd-201-221', 'sfd-088-221', 'sfd-171-221', 'sfd-202-221'],
+  },
 ];
 
 // Also include the 6 Domain Seals + iconic deck-builder staples so players have rich Deck Builder variety
@@ -715,6 +1153,31 @@ function parseKeywords(rawText) {
   if (/^\[Temporary\]/m.test(txt)) kws.push('Temporary');
   if (/^\[Vision\]/m.test(txt)) kws.push('Vision');
   if (/must be assigned combat damage last/i.test(txt)) kws.push('Backline');
+  if (/^\[Equip\]/m.test(txt)) kws.push('Equip');
+  if (/^\[Quick-Draw\]/m.test(txt)) kws.push('Quick-Draw');
+  if (/^\[Weaponmaster\]/m.test(txt)) kws.push('Weaponmaster');
+  if (/^\[Repeat\]/m.test(txt)) kws.push('Repeat');
+  if (/^\[Unique\]/m.test(txt)) kws.push('Unique');
+
+  let equipCostEnergy = 0;
+  let equipCostPower = 0;
+  const eqMatch = txt.match(/^\[Equip\]\s*([^\n(]+)/m);
+  if (eqMatch) {
+    const seg = eqMatch[1];
+    const eNums = [...seg.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]));
+    equipCostEnergy = eNums.reduce((s, n) => s + n, 0);
+    equipCostPower = (seg.match(/\[[CA]\]/g) || []).length;
+  }
+
+  let repeatCostEnergy = 0;
+  let repeatCostPower = 0;
+  const repMatch = txt.match(/^\[Repeat\]\s*([^\n(]+)/m);
+  if (repMatch) {
+    const seg = repMatch[1];
+    const eNums = [...seg.matchAll(/\[(\d+)\]/g)].map((m) => Number(m[1]));
+    repeatCostEnergy = eNums.reduce((s, n) => s + n, 0);
+    repeatCostPower = (seg.match(/\[[CA]\]/g) || []).length;
+  }
 
   const assaultMatch = txt.match(/^\[Assault(?:\s+(\d+))?\]/m);
   if (assaultMatch) {
@@ -732,7 +1195,16 @@ function parseKeywords(rawText) {
     deflectValue = deflectMatch[1] ? Number(deflectMatch[1]) : 1;
   }
 
-  return { keywords: [...new Set(kws)], assaultValue, shieldValue, deflectValue };
+  return {
+    keywords: [...new Set(kws)],
+    assaultValue,
+    shieldValue,
+    deflectValue,
+    equipCostEnergy,
+    equipCostPower,
+    repeatCostEnergy,
+    repeatCostPower,
+  };
 }
 
 // Convert official symbol notation into clean original-wording rules summary (KB Rule 3 Mallet posture)
@@ -773,6 +1245,11 @@ function rewriteRulesText(c) {
       .replace(/\[Tank\]/g, 'Tank')
       .replace(/\[Temporary\]/g, 'Temporary')
       .replace(/\[Vision\]/g, 'Vision')
+      .replace(/\[Equip\]/g, 'Equip')
+      .replace(/\[Quick-Draw\]/g, 'Quick-Draw')
+      .replace(/\[Weaponmaster\]/g, 'Weaponmaster')
+      .replace(/\[Repeat\]/g, 'Repeat')
+      .replace(/\[Unique\]/g, 'Unique')
       .replace(/\[>\]/g, '—')
       .replace(/\s+/g, ' ')
       .trim()
@@ -815,6 +1292,14 @@ function parseActivated(c) {
     'ogn-078-298': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Lee Sin, Ascetic
     'ogn-164a-298': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: false }, // Sett, Brawler
     'ogs-014-024': { hasActivated: true, activatedTiming: 'reaction', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Lux, Crownguard (+2 Spell Energy)
+    // Spiritforged Legends & Units
+    'sfd-189-221': { hasActivated: true, activatedTiming: 'reaction', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Ornn Legend (+1 Gear Power)
+    'sfd-193-221': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 1, activatedCostPower: 0, activatedExhausts: true }, // Jax Legend (Attach Equipment)
+    'sfd-197-221': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 1, activatedCostPower: 0, activatedExhausts: true }, // Azir Legend (Sand Soldier token)
+    'sfd-199-221': { hasActivated: true, activatedTiming: 'reaction', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true }, // Ezreal Legend (Draw 1)
+    'sfd-050-221': { hasActivated: true, activatedTiming: 'action', activatedCostEnergy: 0, activatedCostPower: 1, activatedExhausts: false }, // Azir, Ascendant
+    'sfd-082-221': { hasActivated: true, activatedTiming: 'action', activatedCostEnergy: 0, activatedCostPower: 1, activatedExhausts: false }, // Ezreal, Dashing
+    'sfd-088-221': { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 1, activatedCostPower: 1, activatedExhausts: false }, // Renata Glasc, Mastermind
   };
   return activatedMap[code] || (raw.includes('[T]:') ? { hasActivated: true, activatedTiming: 'main', activatedCostEnergy: 0, activatedCostPower: 0, activatedExhausts: true } : {});
 }
@@ -823,10 +1308,11 @@ function parseActivated(c) {
 const cardDefs = {};
 for (const id of [...poolIds].sort()) {
   const c = requireCard(id);
-  const { keywords, assaultValue, shieldValue, deflectValue } = parseKeywords(c.abilityEffective);
+  const { keywords, assaultValue, shieldValue, deflectValue, equipCostEnergy, equipCostPower, repeatCostEnergy, repeatCostPower } = parseKeywords(c.abilityEffective);
   const labels = c.cardTypeLabels || [];
   const domains = (c.domains || []).filter((d) => ['Fury', 'Calm', 'Mind', 'Body', 'Chaos', 'Order'].includes(d));
   const act = parseActivated(c);
+  const isEquipment = (c.tags || []).includes('Equipment') || keywords.includes('Equip');
   cardDefs[id] = {
     id,
     name: c.name,
@@ -837,6 +1323,8 @@ for (const id of [...poolIds].sort()) {
     cardType: c.cardType,
     isChampion: labels.includes('Champion'),
     isSignature: labels.includes('Signature'),
+    ...(isEquipment ? { isEquipment: true, equipCostEnergy, equipCostPower } : {}),
+    ...(keywords.includes('Repeat') ? { repeatCostEnergy, repeatCostPower } : {}),
     domains,
     tags: c.tags || [],
     energy: c.energy ?? 0,
@@ -894,6 +1382,68 @@ export const TOKENS: Record<string, CardDef> = {
     keywords: ['Temporary'],
     rulesText: 'Temporary — Kill this unit at the start of your Beginning Phase before scoring.',
     effectId: 'tok-sprite',
+  },
+  'tok-gold': {
+    id: 'tok-gold',
+    name: 'Gold',
+    fullName: 'Gold',
+    setCode: 'sfd',
+    rarity: 'Token',
+    cardType: 'Gear',
+    isChampion: false,
+    isSignature: false,
+    isToken: true,
+    domains: [],
+    tags: ['Gold'],
+    energy: 0,
+    power: 0,
+    might: 0,
+    keywords: ['Reaction'],
+    rulesText: 'Kill this, Exhaust: Reaction — Add 1 Any Power.',
+    effectId: 'tok-gold',
+    hasActivated: true,
+    activatedTiming: 'reaction',
+    activatedCostEnergy: 0,
+    activatedCostPower: 0,
+    activatedExhausts: true,
+  },
+  'tok-sand-soldier': {
+    id: 'tok-sand-soldier',
+    name: 'Sand Soldier',
+    fullName: 'Sand Soldier',
+    setCode: 'sfd',
+    rarity: 'Token',
+    cardType: 'Unit',
+    isChampion: false,
+    isSignature: false,
+    isToken: true,
+    domains: [],
+    tags: ['Sand Soldier'],
+    energy: 0,
+    power: 0,
+    might: 2,
+    keywords: [],
+    rulesText: '2 Might Sand Soldier token.',
+    effectId: 'tok-sand-soldier',
+  },
+  'tok-mech': {
+    id: 'tok-mech',
+    name: 'Mech',
+    fullName: 'Mech',
+    setCode: 'sfd',
+    rarity: 'Token',
+    cardType: 'Unit',
+    isChampion: false,
+    isSignature: false,
+    isToken: true,
+    domains: [],
+    tags: ['Mech'],
+    energy: 0,
+    power: 0,
+    might: 3,
+    keywords: [],
+    rulesText: '3 Might Mech token.',
+    effectId: 'tok-mech',
   },
 };
 `;

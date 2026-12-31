@@ -20,7 +20,12 @@ export type Keyword =
   | 'Tank'
   | 'Temporary'
   | 'Vision'
-  | 'Backline';
+  | 'Backline'
+  | 'Equip'
+  | 'Quick-Draw'
+  | 'Weaponmaster'
+  | 'Repeat'
+  | 'Unique';
 
 export type LocationId = 'base-0' | 'base-1' | 'bf-0' | 'bf-1';
 
@@ -66,6 +71,11 @@ export interface CardDef {
   activatedCostEnergy?: number;
   activatedCostPower?: number;
   activatedExhausts?: boolean;
+  isEquipment?: boolean;
+  equipCostEnergy?: number;
+  equipCostPower?: number;
+  repeatCostEnergy?: number;
+  repeatCostPower?: number;
 }
 
 export interface TournamentInfo {
@@ -130,6 +140,9 @@ export interface BoardUnit {
   combatRole: 'none' | 'attacker' | 'defender';
   killOnDamageThisTurn?: boolean;
   saveFromDeathThisTurn?: boolean;
+  preventNextDamageThisTurn?: boolean;
+  recallOnConquerThisTurn?: boolean;
+  returnToOwnerEndTurn?: Seat | null;
   recallSaveCost?: Domain | 'Any' | null;
   playedFromHidden?: boolean;
   usedModesThisTurn?: string[];
@@ -142,6 +155,8 @@ export interface BoardGear {
   owner: Seat;
   controller: Seat;
   exhausted: boolean;
+  attachedToUnitUid?: string | null;
+  isToken?: boolean;
   playedFromHidden?: boolean;
   playedThisTurn?: boolean;
 }
@@ -179,6 +194,7 @@ export interface RunePool {
   anyPower: number;
   spellOnlyEnergy: number;
   spellOnlyPower: number;
+  gearOnlyPower: number;
 }
 
 export interface PlayerState {
@@ -215,6 +231,13 @@ export interface PlayerState {
   delayedEndReadyRunes: number;
   extraTurnsQueued: number;
   mulliganDone: boolean;
+  playedEquipmentThisTurn?: boolean;
+  playedNonTokenGearThisTurn?: boolean;
+  enemyTargetsChosenThisTurn?: number;
+  powerSpentThisTurn?: number;
+  dravenAudaciousScoredTurn?: boolean;
+  lucianConquerReadiedTurn?: boolean;
+  azirSwappedThisTurn?: boolean;
 }
 
 export interface ChainItem {
@@ -374,8 +397,10 @@ export type Action =
       location?: LocationId;
       accelerate?: boolean;
       extraCost?: boolean;
+      repeat?: boolean;
       battlefieldIndex?: 0 | 1;
     }
+  | { type: 'EQUIP_GEAR'; gearUid: string; unitUid: string }
   | { type: 'HIDE_CARD'; sourceZone: 'hand' | 'champion'; cardUid: string; battlefieldIndex: 0 | 1 }
   | { type: 'MOVE_UNITS'; unitUids: string[]; destination: LocationId }
   | { type: 'ACTIVATE_LEGEND' }

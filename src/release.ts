@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.6.0',
-  title: 'Proving Grounds & Roster UI',
+  version: '0.7.0',
+  title: 'Spiritforged Set 2 Expansion',
 } as const;

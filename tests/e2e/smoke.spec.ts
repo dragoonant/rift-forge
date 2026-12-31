@@ -16,7 +16,7 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     // Rule 42: Release badge visible above fold
     const badge = page.getByTestId('release-version-badge');
     await expect(badge).toBeVisible();
-    await expect(badge).toContainText('v0.6.0');
+    await expect(badge).toContainText('v0.7.0');
 
     // Rule 24: userSelect === none on body
     const userSelect = await page.evaluate(() => getComputedStyle(document.body).userSelect);
@@ -33,6 +33,10 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     await expect(page.getByTestId('set-tab-ogs')).toBeVisible();
     await page.getByTestId('set-tab-ogs').click();
     await expect(page.getByTestId('roster-tile-annie-dark-child')).toBeVisible();
+    await expect(page.getByTestId('set-tab-sfd')).toBeVisible();
+    await page.getByTestId('set-tab-sfd').click();
+    await expect(page.getByTestId('roster-tile-draven-glorious-miracle')).toBeVisible();
+    await expect(page.getByTestId('roster-tile-ezreal-prodigal-control')).toBeVisible();
     await page.getByTestId('set-tab-all').click();
     await page.screenshot({ path: path.join(OUT, 'picker-desktop.png') });
 
@@ -163,6 +167,9 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
       ['yasuo-wind-tempest', 'leona-solari-dawn'],
       ['teemo-bandle-ambush', 'viktor-arcane-swarm'],
       ['missfortune-bilgewater-raid', 'sett-arena-boss'],
+      ['annie-dark-child', 'masteryi-wuju-ramp'],
+      ['draven-glorious-miracle', 'ezreal-prodigal-control'],
+      ['ornn-mountain-forge', 'rumble-mech-swarm'],
     ];
 
     await page.setViewportSize({ width: 1280, height: 720 });
