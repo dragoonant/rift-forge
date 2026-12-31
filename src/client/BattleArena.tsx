@@ -102,7 +102,26 @@ export function BattleArena({
   const [logOpen, setLogOpen] = useState(false);
   const [pileView, setPileView] = useState<PileView | null>(null);
   const [inspectBf, setInspectBf] = useState<0 | 1 | null>(null);
-  const [bfOverflow, setBfOverflow] = useState<[boolean, boolean]>([false, false]);
+  const [bfOverflow, setBfOverflow] = useState<[[boolean, boolean], [boolean, boolean]]>([
+    [false, false],
+    [false, false],
+  ]);
+  const bfOverflowHandlers = useMemo(() => {
+    const mk = (bfIdx: 0 | 1, sideIdx: 0 | 1) => (ov: boolean) =>
+      setBfOverflow((prev) => {
+        if (prev[bfIdx][sideIdx] === ov) return prev;
+        const next: [[boolean, boolean], [boolean, boolean]] = [
+          [prev[0][0], prev[0][1]],
+          [prev[1][0], prev[1][1]],
+        ];
+        next[bfIdx][sideIdx] = ov;
+        return next;
+      });
+    return [
+      [mk(0, 0), mk(0, 1)],
+      [mk(1, 0), mk(1, 1)],
+    ] as const;
+  }, []);
   const [toast, setToast] = useState<string | null>(null);
   const [hideChoiceModal, setHideChoiceModal] = useState(false);
   const [pickedIds, setPickedIds] = useState<string[]>([]);
@@ -1153,7 +1172,7 @@ export function BattleArena({
               const totalUnitsHere = foeUnits.length + myUnits.length;
               const foeMightSum = foeUnits.reduce((s, u) => s + queryUnitMight(state, u), 0);
               const myMightSum = myUnits.reduce((s, u) => s + queryUnitMight(state, u), 0);
-              const showExpandBtn = totalUnitsHere >= 4 || bfOverflow[bf.index];
+              const showExpandBtn = totalUnitsHere >= 4 || bfOverflow[bf.index][0] || bfOverflow[bf.index][1];
               const hideEmptyTrap = hasBothSides && bf.hiddenCards.length === 0 && !canHideHere;
 
               return (
@@ -1303,11 +1322,7 @@ export function BattleArena({
                       allowStacking={!onBoardChoice}
                       totalMight={foeMightSum}
                       sideLabel="enemy"
-                      onOverflowChange={(ov) =>
-                        setBfOverflow((prev) =>
-                          prev[bf.index] === ov ? prev : bf.index === 0 ? [ov, prev[1]] : [prev[0], ov]
-                        )
-                      }
+                      onOverflowChange={bfOverflowHandlers[bf.index][0]}
                       renderGroup={(grp, _idx, overlapPx, isScrollable) =>
                         renderUnitOnBoard(grp.lead, { stackGroup: grp, overlapPx, isScrollable })
                       }
@@ -1319,11 +1334,7 @@ export function BattleArena({
                       allowStacking={!onBoardChoice}
                       totalMight={myMightSum}
                       sideLabel="friendly"
-                      onOverflowChange={(ov) =>
-                        setBfOverflow((prev) =>
-                          prev[bf.index] === ov ? prev : bf.index === 0 ? [ov, prev[1]] : [prev[0], ov]
-                        )
-                      }
+                      onOverflowChange={bfOverflowHandlers[bf.index][1]}
                       renderGroup={(grp, _idx, overlapPx, isScrollable) =>
                         renderUnitOnBoard(grp.lead, { stackGroup: grp, overlapPx, isScrollable })
                       }

@@ -323,8 +323,8 @@ export function DeckPicker({
   return (
     <div className="rf-picker-screen rf-lol-draft-screen">
       {/* Top Bar */}
-      <header className="rf-sub-topbar">
-        <button type="button" className="rf-btn rf-btn-ghost" onClick={onBack}>
+      <header className="rf-sub-topbar rf-lol-topbar">
+        <button type="button" className="rf-btn rf-btn-ghost rf-btn-sm" onClick={onBack}>
           ← Back
         </button>
         <h1>
@@ -360,11 +360,54 @@ export function DeckPicker({
         </div>
       </header>
 
-      {/* POC 1: Authentic 3-Column League of Legends Draft Stage */}
-      <main className="rf-lol-draft-stage">
+      {/* Mobile / Duo Compact Seat Switcher Strip (hidden on desktop >= 1081px) */}
+      <div className="rf-lol-mobile-seats" data-testid="mobile-seat-switcher">
+        <button
+          type="button"
+          className={`rf-lol-mobile-seat is-you ${pickingSide === 'p0' ? 'is-active' : ''}`}
+          onClick={() => setPickingSide('p0')}
+          data-testid="mobile-seat-p0"
+        >
+          <div className="rf-lol-mobile-thumb">
+            {(cardArtUrl(p0.legendId) ?? cardArtUrl(p0.chosenChampionId)) && (
+              <img src={(cardArtUrl(p0.legendId) ?? cardArtUrl(p0.chosenChampionId))!} alt="" draggable={false} />
+            )}
+          </div>
+          <div className="rf-lol-mobile-seat-meta">
+            <span className="rf-lol-mobile-seat-tag is-you">
+              YOUR LEGEND {pickingSide === 'p0' ? '• PICKING' : ''}
+            </span>
+            <strong>{shortChampionName(p0)}</strong>
+            <small>{p0.name}</small>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          className={`rf-lol-mobile-seat is-foe ${pickingSide === 'p1' ? 'is-active' : ''}`}
+          onClick={() => setPickingSide('p1')}
+          data-testid="mobile-seat-p1"
+        >
+          <div className="rf-lol-mobile-thumb">
+            {(cardArtUrl(p1.legendId) ?? cardArtUrl(p1.chosenChampionId)) && (
+              <img src={(cardArtUrl(p1.legendId) ?? cardArtUrl(p1.chosenChampionId))!} alt="" draggable={false} />
+            )}
+          </div>
+          <div className="rf-lol-mobile-seat-meta">
+            <span className="rf-lol-mobile-seat-tag is-foe">
+              OPPONENT {pickingSide === 'p1' ? '• PICKING' : ''}
+            </span>
+            <strong>{shortChampionName(p1)}</strong>
+            <small>{p1.name}</small>
+          </div>
+        </button>
+      </div>
+
+      {/* POC 1: Authentic 3-Column League of Legends Draft Stage (scrolls cleanly on Mobile / Duo) */}
+      <main className="rf-lol-draft-stage" data-testid="draft-stage">
         {renderDraftRail('YOUR LEGEND', p0, m0, 'p0')}
 
-        {/* Center: Pure Square Champion Face Grid + Filters + Lock In */}
+        {/* Center: Pure Square Champion Face Grid + Filters */}
         <section className="rf-lol-center-stage" data-testid="legend-roster-browser">
           <div className="rf-lol-filter-bar">
             <div className="rf-lol-filter-row">
@@ -494,39 +537,45 @@ export function DeckPicker({
               )}
             </div>
           </div>
-
-          {/* Anchored Bottom League Lock-In Footer */}
-          <div className="rf-lol-lock-footer">
-            <div className="rf-lol-diff-inline">
-              <span className="rf-bay-tag">AI</span>
-              <div className="rf-diff-pills">
-                {(['easy', 'normal', 'hard'] as AiDifficulty[]).map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    className={`rf-btn rf-btn-sm ${difficulty === d ? 'rf-btn-gold' : 'rf-btn-ghost'}`}
-                    onClick={() => setDifficulty(d)}
-                    data-testid={`diff-${d}`}
-                  >
-                    {d[0].toUpperCase() + d.slice(1)}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <button
-              type="button"
-              className="rf-btn rf-btn-primary rf-lol-lock-btn"
-              onClick={() => onStart(p0, p1, difficulty)}
-              data-testid="btn-start-match"
-            >
-              Lock In &amp; Enter Rift
-            </button>
-          </div>
         </section>
 
         {renderDraftRail('OPPONENT', p1, m1, 'p1')}
       </main>
+
+      {/* Always-Visible Anchored Bottom Lock-In Footer (Desktop + Mobile + iPhone Duo + Landscape) */}
+      <footer className="rf-lol-lock-footer">
+        <div className="rf-lol-footer-matchup">
+          <span className="rf-lol-footer-you">{shortChampionName(p0)}</span>
+          <span className="rf-lol-footer-vs">VS</span>
+          <span className="rf-lol-footer-foe">{shortChampionName(p1)}</span>
+        </div>
+
+        <div className="rf-lol-diff-inline">
+          <span className="rf-bay-tag">AI</span>
+          <div className="rf-diff-pills">
+            {(['easy', 'normal', 'hard'] as AiDifficulty[]).map((d) => (
+              <button
+                key={d}
+                type="button"
+                className={`rf-btn rf-btn-sm ${difficulty === d ? 'rf-btn-gold' : 'rf-btn-ghost'}`}
+                onClick={() => setDifficulty(d)}
+                data-testid={`diff-${d}`}
+              >
+                {d[0].toUpperCase() + d.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          className="rf-btn rf-btn-primary rf-lol-lock-btn"
+          onClick={() => onStart(p0, p1, difficulty)}
+          data-testid="btn-start-match"
+        >
+          Lock In &amp; Enter Rift
+        </button>
+      </footer>
 
       {/* Peek Full Deck Visual Card Grid Modal (Rule 33) */}
       {peekDeck && (

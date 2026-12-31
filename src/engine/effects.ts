@@ -1301,7 +1301,7 @@ export function triggerOnPlayUnit(
     player.nextUnitAnyBfAndBuff = false;
     buffUnit(state, unit, 'rad-154-167');
   }
-  if (player.legendCardId === 'ven-145-166' && !player.legendExhausted && def.energy >= 7) {
+  if (player.legendCardId === 'ven-145-166' && !player.legendExhausted && (def?.energy ?? 0) >= 7) {
     // Nasus Legend: 7+ Energy unit readies up to 2 runes
     player.legendExhausted = true;
     let rd = 0;
@@ -2274,7 +2274,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
         if (ci.kind !== 'spell' || ci.countered) return false;
         if (item.effectId === 'ogn-045-298') {
           const d = CARDS[ci.sourceCardId];
-          return d.energy <= 4 && d.power <= 1;
+          return Boolean(d && d.energy <= 4 && d.power <= 1);
         }
         return true;
       });
@@ -2964,7 +2964,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'trig-kaisa-evo': {
       const spells = player.trash.filter((c) => {
         const d = CARDS[c.cardId];
-        return d.cardType === 'Spell' && d.energy < player.points && solvePayment(state, seat, 0, d.power, d.domains[0] ?? 'Any', { isSpell: true, powerDomainsAllowed: d.domains.length > 0 ? d.domains : undefined }) !== null;
+        return Boolean(d && d.cardType === 'Spell' && d.energy < player.points && solvePayment(state, seat, 0, d.power, d.domains[0] ?? 'Any', { isSpell: true, powerDomainsAllowed: d.domains.length > 0 ? d.domains : undefined }) !== null);
       });
       if (spells.length === 0) return;
       requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'ogn-112a-298', prompt: "Kai'Sa, Evolutionary — Optionally play a Spell from Trash (ignoring Energy cost), then recycle it", min: 0, max: 1, options: spells.map((c) => ({ id: c.uid, label: CARDS[c.cardId].fullName, cardId: c.cardId, uid: c.uid, zone: 'trash' })), resume: { op: 'kaisa_evo_cast' } });
@@ -4048,7 +4048,7 @@ export function resumePendingChoice(
     case 'get_excited_discard': {
       const disc = discardCardFromHand(state, seat, selectedIds[0], srcId);
       if (!disc) return;
-      const dmg = CARDS[disc.cardId].energy;
+      const dmg = CARDS[disc.cardId]?.energy ?? 0;
       const pool = filterTargetableUnits(state, seat, state.units.filter((u) => isBattlefieldLoc(u.location)), r.fromBf as 0 | 1 | undefined);
       if (pool.length === 0 || dmg <= 0) return;
       requestChoice(state, { kind: 'select_target', seat, sourceCardId: srcId, prompt: `Get Excited! — Deal ${dmg} damage to a unit at a Battlefield`, min: 1, max: 1, options: unitOptions(state, pool), resume: { op: 'dmg_unit', amount: dmg, bonusDmg, sourceCardId: srcId, isSpell: true } });

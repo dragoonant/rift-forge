@@ -450,6 +450,9 @@ export function queryCardCost(
   }
 ): { energy: number; power: number; powerDomain: Domain | 'Any'; powerDomains?: Domain[] } {
   const def = CARDS[cardId];
+  if (!def) {
+    return { energy: 0, power: 0, powerDomain: 'Any' };
+  }
   const player = state.players[seat];
   const opp = opponentOf(seat);
   const primaryDomain: Domain | 'Any' = def.domains.length === 1 ? def.domains[0] : (def.domains[0] ?? 'Any');

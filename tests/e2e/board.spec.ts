@@ -254,4 +254,206 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
 
     expect(errors).toEqual([]);
   });
+
+  test('Mobile & iPhone Duo Deck Select: scrollable stage, opponent picking & pinned Lock-In', async ({ browser }) => {
+    const mobileVps = [
+      { name: 'duo-single', width: 540, height: 720 },
+      { name: 'phone-portrait', width: 390, height: 844 },
+      { name: 'phone-landscape', width: 844, height: 390 },
+    ];
+
+    for (const vp of mobileVps) {
+      const ctx = await browser.newContext({
+        viewport: { width: vp.width, height: vp.height },
+        hasTouch: true,
+        isMobile: true,
+      });
+      const page = await ctx.newPage();
+      const errors: string[] = [];
+      page.on('pageerror', (e) => errors.push(String(e)));
+
+      await page.goto('/');
+      await page.getByTestId('btn-quick-duel').tap();
+      await expect(page.getByTestId('legend-roster-grid')).toBeVisible();
+
+      // Seat switcher, Lock-In button, and Legend grid must be strictly inside the visible viewport!
+      const startBtn = page.getByTestId('btn-start-match');
+      const seatP0 = page.getByTestId('mobile-seat-p0');
+      const seatP1 = page.getByTestId('mobile-seat-p1');
+      await expect(startBtn).toBeVisible();
+      await expect(seatP0).toBeVisible();
+      await expect(seatP1).toBeVisible();
+
+      const startBox = await startBtn.boundingBox();
+      const seat1Box = await seatP1.boundingBox();
+      expect(startBox && seat1Box).toBeTruthy();
+      expect(startBox!.y).toBeGreaterThanOrEqual(0);
+      expect(startBox!.y + startBox!.height).toBeLessThanOrEqual(vp.height + 2);
+      expect(startBox!.x + startBox!.width).toBeLessThanOrEqual(vp.width + 2);
+      expect(seat1Box!.y).toBeGreaterThanOrEqual(0);
+      expect(seat1Box!.y + seat1Box!.height).toBeLessThanOrEqual(vp.height + 2);
+
+      // Select OPPONENT seat and pick a new Legend directly from the face grid
+      await seatP1.tap();
+      await expect(seatP1).toHaveClass(/is-active/);
+      const dariusTile = page.getByTestId('roster-tile-darius-noxian-legion');
+      await dariusTile.scrollIntoViewIfNeeded();
+      await dariusTile.tap();
+      await expect(seatP1).toContainText('Darius');
+
+      // Stage must genuinely scroll vertically to inspect deck dossiers while Lock-In stays pinned inside viewport!
+      const scrollCheck = await page.evaluate(() => {
+        const stage = document.querySelector('[data-testid="draft-stage"]') as HTMLElement | null;
+        if (!stage) return { scrollable: false, moved: false };
+        const scrollable = stage.scrollHeight > stage.clientHeight + 20;
+        stage.scrollTop = 260;
+        const moved = stage.scrollTop > 20;
+        stage.scrollTop = 0;
+        return { scrollable, moved };
+      });
+      expect(scrollCheck.scrollable).toBe(true);
+      expect(scrollCheck.moved).toBe(true);
+
+      await page.screenshot({ path: path.join(OUT, `picker-${vp.name}.png`) });
+
+      // Lock-In must start the match cleanly
+      await startBtn.tap();
+      await passCoinFlip(page, true);
+      await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+      expect(errors).toEqual([]);
+      await ctx.close();
+    }
+  });
+
+  test('Portrait <-> Landscape rotation settles immediately with zero resize oscillation', async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    const assertLayoutStable = async (selectors: string[]) => {
+      await page.waitForTimeout(250);
+      const drift = await page.evaluate(async (sels) => {
+        const sample = () =>
+          sels.map((s) => {
+            const el = document.querySelector(s);
+            if (!el) return null;
+            const r = el.getBoundingClientRect();
+            return { w: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.x), y: Math.round(r.y) };
+          });
+        const first = sample();
+        let maxDelta = 0;
+        for (let f = 0; f < 14; f++) {
+          await new Promise((r) => requestAnimationFrame(r));
+          const cur = sample();
+          for (let i = 0; i < first.length; i++) {
+            const a = first[i];
+            const b = cur[i];
+            if (!a || !b) continue;
+            maxDelta = Math.max(
+              maxDelta,
+              Math.abs(a.w - b.w),
+              Math.abs(a.h - b.h),
+              Math.abs(a.x - b.x),
+              Math.abs(a.y - b.y)
+            );
+          }
+        }
+        return maxDelta;
+      }, selectors);
+      expect(drift).toBeLessThanOrEqual(1);
+    };
+
+    // 1. Rotate live on Deck Select: 390x844 -> 844x390 -> 540x720 -> 720x540
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').tap();
+    await expect(page.getByTestId('btn-start-match')).toBeVisible();
+
+    for (const sz of [
+      { width: 844, height: 390 },
+      { width: 390, height: 844 },
+      { width: 540, height: 720 },
+      { width: 720, height: 540 },
+    ]) {
+      await page.setViewportSize(sz);
+      await assertLayoutStable(['[data-testid="draft-stage"]', '[data-testid="btn-start-match"]', '[data-testid="legend-roster-browser"]']);
+    }
+
+    // 2. Rotate live during Battle Arena with crowded units on a Battlefield (exercises BattlefieldUnitRow ResizeObserver!)
+    await page.getByTestId('btn-start-match').tap();
+    await passCoinFlip(page, true);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    if (await mullBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await mullBtn.tap();
+    }
+    await page.waitForTimeout(350);
+
+    // Inject crowded two-sided units on BF 0 to stress-test ResizeObserver + overflow state on rotation
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) return;
+      const save = JSON.parse(raw);
+      const mkUnit = (uid: string, cardId: string, seat: 0 | 1) => ({
+        uid,
+        cardId,
+        owner: seat,
+        controller: seat,
+        location: 'bf-0',
+        exhausted: false,
+        damage: 0,
+        buffs: 0,
+        stunned: false,
+        movedThisTurn: 0,
+        isToken: false,
+        tempMightTurn: 0,
+        tempMightCombat: 0,
+        tempKeywordsTurn: [],
+        tempAssaultTurn: 0,
+        tempShieldTurn: 0,
+        tempShieldCombat: 0,
+        combatRole: 'none',
+      });
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.units = [
+        mkUnit('r-my-1', 'ogn-039-298', 0),
+        mkUnit('r-my-2', 'ogn-084-298', 0),
+        mkUnit('r-my-3', 'ogn-096-298', 0),
+        mkUnit('r-my-4', 'ogn-103-298', 0),
+        mkUnit('r-my-5', 'ogn-087-298', 0),
+        mkUnit('r-my-6', 'ogn-001-298', 0),
+        mkUnit('r-foe-1', 'ogn-030-298', 1),
+        mkUnit('r-foe-2', 'ogn-003-298', 1),
+      ];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+    await page.reload();
+    await page.getByTestId('btn-continue').tap();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    for (const sz of [
+      { width: 390, height: 844 },
+      { width: 844, height: 390 },
+      { width: 540, height: 720 },
+      { width: 720, height: 540 },
+    ]) {
+      await page.setViewportSize(sz);
+      await assertLayoutStable([
+        '[data-testid="battle-arena"]',
+        '[data-testid="battlefield-0"]',
+        '[data-testid="battlefield-1"]',
+        '[data-testid="bf-0-mine-row"]',
+        '[data-testid="player-hand"]',
+      ]);
+    }
+    await page.screenshot({ path: path.join(OUT, 'battle-rotated-landscape.png') });
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
 });

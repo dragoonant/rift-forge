@@ -88,11 +88,24 @@ export function App() {
     const onCtx = (e: Event) => {
       if (!isEditable(e.target)) e.preventDefault();
     };
+    let orientTimer: number | null = null;
+    const onOrientationChange = () => {
+      setZoomReq(null);
+      window.scrollTo(0, 0);
+      if (orientTimer !== null) window.clearTimeout(orientTimer);
+      orientTimer = window.setTimeout(() => {
+        window.scrollTo(0, 0);
+        orientTimer = null;
+      }, 140);
+    };
     document.addEventListener('selectstart', onSelect);
     document.addEventListener('contextmenu', onCtx);
+    window.addEventListener('orientationchange', onOrientationChange);
     return () => {
       document.removeEventListener('selectstart', onSelect);
       document.removeEventListener('contextmenu', onCtx);
+      window.removeEventListener('orientationchange', onOrientationChange);
+      if (orientTimer !== null) window.clearTimeout(orientTimer);
     };
   }, []);
 
