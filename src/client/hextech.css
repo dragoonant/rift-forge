@@ -1813,7 +1813,39 @@ button.rf-pile-stack:hover .rf-stack-body {
   }
 }
 
+/* Music track switcher pill in top HUD bar */
+.rf-music-btn {
+  display: inline-flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  max-width: 170px;
+  border-color: rgba(212, 175, 55, 0.36);
+  color: #fde68a;
+}
+.rf-music-btn:hover {
+  border-color: #67e8f9;
+  color: #e0f2fe;
+}
+.rf-music-glyph {
+  font-size: 11px;
+  color: #67e8f9;
+  flex-shrink: 0;
+}
+.rf-music-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Phase Track responsive compaction across Tablet, Foldable & Phone viewports */
+@media (max-width: 1240px) {
+  .rf-music-label {
+    display: none;
+  }
+}
 @media (max-width: 1120px) {
   .rf-phase-step-full {
     display: none;

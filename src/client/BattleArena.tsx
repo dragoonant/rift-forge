@@ -1,7 +1,7 @@
 // Arcane Hextech Runesmith Arena — Main Battle Screen (KB Rules 8, 21–24, 28–36, 38–40)
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { requestAiAction } from '../ai/index.ts';
-import { audio, logEventToSfx } from '../audio/audio.ts';
+import { audio, domainToBattleTrack, logEventToSfx, MUSIC_LABELS, type MusicTrackId } from '../audio/audio.ts';
 import { CARDS } from '../data/cards.ts';
 import {
   activeSeat,
@@ -304,17 +304,40 @@ export function BattleArena({
     }
   }, [state.log, speed, autoPlay]);
 
-  // Music escalation based on highest Victory Points on board
+  // Regional Runeterra battle music + climax escalation + manual track switcher
+  const [manualTrack, setManualTrack] = useState<MusicTrackId | null>(null);
+  const [trackLabel, setTrackLabel] = useState<string>(() => audio.getCurrentTrackLabel());
+
+  useEffect(() => {
+    return audio.subscribe(() => {
+      setTrackLabel(audio.getCurrentTrackLabel());
+    });
+  }, []);
+
+  // Reset manual track override when starting a brand-new match seed
+  useEffect(() => {
+    setManualTrack(null);
+  }, [state.meta.seed]);
+
   useEffect(() => {
     if (state.winner === 0) {
       audio.playMusic('victory');
     } else if (state.winner === 1) {
       audio.playMusic('defeat');
+    } else if (manualTrack) {
+      audio.playMusic(manualTrack);
     } else {
       const maxPts = Math.max(state.players[0].points, state.players[1].points);
-      audio.playMusic(maxPts >= state.victoryScore - 2 ? 'tense' : 'battle');
+      if (maxPts >= state.victoryScore - 2) {
+        audio.playMusic(Math.abs(state.meta.seed) % 2 === 0 ? 'tense-showdown' : 'tense');
+      } else {
+        const myDom = CARDS[state.players[0].legendCardId]?.domains[0] ?? 'Mind';
+        const foeDom = CARDS[state.players[1].legendCardId]?.domains[0] ?? 'Fury';
+        const regionDom = Math.abs(state.meta.seed) % 2 === 0 ? myDom : foeDom;
+        audio.playMusic(domainToBattleTrack(regionDom));
+      }
     }
-  }, [state.winner, state.players, state.victoryScore]);
+  }, [state.winner, state.players, state.victoryScore, state.meta.seed, manualTrack]);
 
   // Keyboard shortcuts (`L` toggles Log Drawer, `Escape` cancels drag/zoom/modals)
   useEffect(() => {
@@ -872,6 +895,19 @@ export function BattleArena({
               </button>
             ))}
           </div>
+          <button
+            type="button"
+            className="rf-btn rf-btn-ghost rf-btn-xs rf-music-btn"
+            data-testid="btn-next-track"
+            onClick={() => {
+              const next = audio.cycleBattleMusic();
+              setManualTrack(next);
+              showToast(`Now Playing: ${MUSIC_LABELS[next]}`);
+            }}
+          >
+            <span className="rf-music-glyph" aria-hidden="true">♪</span>
+            <span className="rf-music-label">{trackLabel}</span>
+          </button>
           <button type="button" className="rf-btn rf-btn-ghost rf-btn-xs" onClick={onToggleMute}>
             {muted ? 'Muted' : 'SFX'}
           </button>

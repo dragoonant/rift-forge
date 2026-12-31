@@ -16,7 +16,7 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     // Rule 42: Release badge visible above fold
     const badge = page.getByTestId('release-version-badge');
     await expect(badge).toBeVisible();
-    await expect(badge).toContainText('v0.5.1');
+    await expect(badge).toContainText('v0.5.2');
 
     // Rule 24: userSelect === none on body
     const userSelect = await page.evaluate(() => getComputedStyle(document.body).userSelect);
@@ -65,6 +65,13 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     await expect(phaseTrack).toBeVisible();
     await expect(phaseTrack.locator('.rf-phase-step')).toHaveCount(7);
     await expect(phaseTrack.locator('.rf-phase-step.is-active')).toHaveAttribute('data-phase', 'MAIN');
+
+    // Verify regional music switcher cycles tracks cleanly
+    const musicBtn = page.getByTestId('btn-next-track');
+    await expect(musicBtn).toBeVisible();
+    const trackBefore = await musicBtn.textContent();
+    await musicBtn.click();
+    await expect(musicBtn).not.toHaveText(trackBefore || '');
 
     // Verify hand cards clearly distinguish playable vs unplayable during player's turn
     const handCards = page.locator('[data-testid="player-hand"] .rf-hand-card-wrap');

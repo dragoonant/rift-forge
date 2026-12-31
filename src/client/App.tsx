@@ -68,9 +68,11 @@ export function App() {
     writePrefs(prefs);
   }, [prefs]);
 
-  // Title music on non-battle screens
+  // Title & Runeterra Map Room music on non-battle screens
   useEffect(() => {
-    if (screen !== 'battle') {
+    if (screen === 'picker' || screen === 'builder' || screen === 'cup' || screen === 'dojo') {
+      audio.playMusic('picker');
+    } else if (screen !== 'battle') {
       audio.playMusic('title');
     }
   }, [screen]);

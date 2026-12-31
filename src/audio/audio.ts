@@ -1,7 +1,7 @@
 // Rift Forge — Audio Director (KB Rules 9, 34, 35)
 // Single AudioContext, iOS Safari unlock, seamless equal-power crossfade looping music,
 // and multi-take non-repeating Runeterra arcane SFX. Populated by tools/audio/gen-elevenlabs.mjs.
-import type { LogEvent } from '../engine/types.ts';
+import type { Domain, LogEvent } from '../engine/types.ts';
 
 export type SfxKind =
   | 'card-play'
@@ -18,7 +18,72 @@ export type SfxKind =
   | 'conquer-fanfare'
   | 'turn-chime';
 
-export type MusicTrackId = 'title' | 'battle' | 'tense' | 'victory' | 'defeat';
+export type MusicTrackId =
+  | 'title'
+  | 'picker'
+  | 'battle'
+  | 'battle-piltover'
+  | 'battle-noxus'
+  | 'battle-ionia'
+  | 'battle-freljord'
+  | 'battle-demacia'
+  | 'battle-bilgewater'
+  | 'tense'
+  | 'tense-showdown'
+  | 'victory'
+  | 'defeat';
+
+export const BATTLE_PLAYLIST: readonly MusicTrackId[] = [
+  'battle-piltover',
+  'battle-noxus',
+  'battle-ionia',
+  'battle-freljord',
+  'battle-demacia',
+  'battle-bilgewater',
+  'battle',
+];
+
+export const TENSE_PLAYLIST: readonly MusicTrackId[] = ['tense-showdown', 'tense'];
+
+export const MATCH_CYCLE_PLAYLIST: readonly MusicTrackId[] = [
+  ...BATTLE_PLAYLIST,
+  ...TENSE_PLAYLIST,
+];
+
+export const MUSIC_LABELS: Record<MusicTrackId, string> = {
+  title: 'Rift Forge',
+  picker: 'Map Room',
+  battle: 'Runeterra Classic',
+  'battle-piltover': 'Piltover & Zaun',
+  'battle-noxus': 'Noxus Warhost',
+  'battle-ionia': 'Ionia Spirit',
+  'battle-freljord': 'Freljord Wilds',
+  'battle-demacia': 'Demacia Vanguard',
+  'battle-bilgewater': 'Bilgewater Raiders',
+  tense: 'Arcane Climax',
+  'tense-showdown': 'Final Showdown',
+  victory: 'Victory',
+  defeat: 'Defeat',
+};
+
+export function domainToBattleTrack(domain: Domain): MusicTrackId {
+  switch (domain) {
+    case 'Mind':
+      return 'battle-piltover';
+    case 'Fury':
+      return 'battle-noxus';
+    case 'Calm':
+      return 'battle-ionia';
+    case 'Body':
+      return 'battle-freljord';
+    case 'Order':
+      return 'battle-demacia';
+    case 'Chaos':
+      return 'battle-bilgewater';
+    default:
+      return 'battle';
+  }
+}
 
 export interface AudioManifest {
   sfx: Record<SfxKind, string[]>;
@@ -87,9 +152,17 @@ export const AUDIO_MANIFEST: AudioManifest = {
   },
   "music": {
     "title": "./audio/music/title.mp3?v=64765c22",
+    "picker": "./audio/music/picker.mp3?v=80532117",
     "battle": "./audio/music/battle.mp3?v=211f41bc",
-    "victory": "./audio/music/victory.mp3?v=644cdac9",
+    "battle-piltover": "./audio/music/battle-piltover.mp3?v=58bf0ed2",
+    "battle-noxus": "./audio/music/battle-noxus.mp3?v=374f412e",
+    "battle-ionia": "./audio/music/battle-ionia.mp3?v=672a8f7a",
+    "battle-freljord": "./audio/music/battle-freljord.mp3?v=af307b58",
+    "battle-demacia": "./audio/music/battle-demacia.mp3?v=588fa1b6",
+    "battle-bilgewater": "./audio/music/battle-bilgewater.mp3?v=757cea93",
     "tense": "./audio/music/tense.mp3?v=661ce6ca",
+    "tense-showdown": "./audio/music/tense-showdown.mp3?v=e53cd628",
+    "victory": "./audio/music/victory.mp3?v=644cdac9",
     "defeat": "./audio/music/defeat.mp3?v=e768743e"
   }
 };
@@ -158,6 +231,8 @@ class AudioDirector {
   private lastPlayedAt = new Map<SfxKind, number>();
   private currentTrack: MusicTrackId | null = null;
   private currentSource: AudioBufferSourceNode | null = null;
+  private currentTrackGain: GainNode | null = null;
+  private listeners = new Set<() => void>();
   private muted = false;
   private unlocked = false;
 
@@ -336,9 +411,36 @@ class AudioDirector {
     osc.stop(ctx.currentTime + 0.17);
   }
 
+  public getCurrentTrack(): MusicTrackId | null {
+    return this.currentTrack;
+  }
+
+  public getCurrentTrackLabel(): string {
+    return this.currentTrack ? MUSIC_LABELS[this.currentTrack] : 'Runeterra';
+  }
+
+  public subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  }
+
+  private emitChange(): void {
+    for (const fn of this.listeners) fn();
+  }
+
+  public cycleBattleMusic(): MusicTrackId {
+    const idx = this.currentTrack ? MATCH_CYCLE_PLAYLIST.indexOf(this.currentTrack) : -1;
+    const next = MATCH_CYCLE_PLAYLIST[(idx + 1) % MATCH_CYCLE_PLAYLIST.length];
+    this.playMusic(next);
+    return next;
+  }
+
   public playMusic(track: MusicTrackId): void {
     if (this.currentTrack === track && this.currentSource) return;
     this.currentTrack = track;
+    this.emitChange();
     const url = AUDIO_MANIFEST.music[track];
     if (!url) return;
 
@@ -351,15 +453,30 @@ class AudioDirector {
     const want = track;
     void this.loadBuffer(url).then((buf) => {
       if (!buf || this.currentTrack !== want || !this.ctx || !this.musicGain) return;
-      if (this.currentSource) {
+      const now = this.ctx.currentTime;
+      const xfadeSec = 0.75;
+
+      // Smoothly crossfade out any previous track instead of cutting abruptly
+      if (this.currentSource && this.currentTrackGain) {
+        const oldSrc = this.currentSource;
+        const oldGain = this.currentTrackGain;
         try {
-          this.currentSource.stop();
+          oldGain.gain.cancelScheduledValues(now);
+          oldGain.gain.setValueAtTime(oldGain.gain.value, now);
+          oldGain.gain.linearRampToValueAtTime(0.0001, now + xfadeSec);
+          oldSrc.stop(now + xfadeSec + 0.05);
         } catch {
-          // ignore
+          try {
+            oldSrc.stop();
+          } catch {
+            // ignore
+          }
         }
         this.currentSource = null;
+        this.currentTrackGain = null;
       }
-      const isLoop = want === 'title' || want === 'battle' || want === 'tense';
+
+      const isLoop = want !== 'victory' && want !== 'defeat';
       let playBuf = buf;
       if (isLoop) {
         const cachedLoop = this.loopBuffers.get(url);
@@ -370,17 +487,24 @@ class AudioDirector {
           this.loopBuffers.set(url, playBuf);
         }
       }
+      const trackGain = this.ctx.createGain();
+      trackGain.gain.setValueAtTime(0.0001, now);
+      trackGain.gain.linearRampToValueAtTime(1, now + xfadeSec);
+      trackGain.connect(this.musicGain);
+
       const src = this.ctx.createBufferSource();
       src.buffer = playBuf;
       src.loop = isLoop;
-      src.connect(this.musicGain);
-      src.start();
+      src.connect(trackGain);
+      src.start(now);
       this.currentSource = src;
+      this.currentTrackGain = trackGain;
     });
   }
 
   public stopMusic(): void {
     this.currentTrack = null;
+    this.emitChange();
     if (this.currentSource) {
       try {
         this.currentSource.stop();
@@ -389,6 +513,7 @@ class AudioDirector {
       }
       this.currentSource = null;
     }
+    this.currentTrackGain = null;
   }
 }
 

@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.5.1',
-  title: 'Turn Cues & Phase Track',
+  version: '0.5.2',
+  title: 'Runeterra Regional Soundtrack',
 } as const;
