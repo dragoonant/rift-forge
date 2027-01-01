@@ -20,8 +20,8 @@ export function CardZoom({
   const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
   const vh = typeof window !== 'undefined' ? window.innerHeight : 720;
   const isNarrow = vw < 700;
-  const cardW = isNarrow ? Math.min(220, vw - 24) : 264;
-  const cardH = Math.min(Math.round(cardW * 1.42), vh - 24);
+  const cardW = isNarrow ? Math.min(224, vw - 24) : 272;
+  const cardH = Math.min(Math.round(cardW * 1.46), vh - 24);
   const glossary = extractGlossaryForCard(def);
   const glossW = glossary.length > 0 && !isNarrow && vw >= 900 ? 232 : 0;
   const totalW = cardW + (glossW ? glossW + 10 : 0);
@@ -116,7 +116,10 @@ export function CardZoom({
       style={{ left, top }}
       onClick={req.pinned ? onDismiss : undefined}
     >
-      <div className="rf-zoom-card" style={{ width: cardW, '--rf-dom': domColor } as React.CSSProperties}>
+      <div
+        className="rf-zoom-card"
+        style={{ width: cardW, minHeight: cardH, maxHeight: vh - 24, '--rf-dom': domColor } as React.CSSProperties}
+      >
         <div className="rf-zoom-art">
           {art ? (
             <img src={art} alt={def.fullName} draggable={false} />
@@ -125,25 +128,28 @@ export function CardZoom({
               {primaryDomain ? <DomainIcon domain={primaryDomain} size={52} /> : <span className="rf-bf-sigil">◈</span>}
             </div>
           )}
-          <div className="rf-zoom-top-row">
-            <div className="rf-zoom-cost">
-              {(def.cardType === 'Unit' || def.cardType === 'Spell' || def.cardType === 'Gear') && (
-                <span className="rf-energy-pip rf-energy-lg">{def.energy}</span>
-              )}
-              {def.power > 0 && primaryDomain && (
-                <span className="rf-power-pips">
-                  {Array.from({ length: def.power }).map((_, i) => (
-                    <DomainIcon key={i} domain={primaryDomain} size={16} />
-                  ))}
-                </span>
-              )}
-              {(def.cardType === 'Legend' || def.cardType === 'Rune') &&
-                def.domains.map((d) => <DomainIcon key={d} domain={d} size={18} />)}
-            </div>
-            {def.cardType === 'Unit' && (
-              <div className="rf-might-badge rf-might-lg">{liveMight}</div>
+        </div>
+        <div className="rf-zoom-feather" aria-hidden="true" />
+        <div className="rf-zoom-brass-trim" aria-hidden="true" />
+
+        <div className="rf-zoom-top-row">
+          <div className="rf-zoom-cost">
+            {(def.cardType === 'Unit' || def.cardType === 'Spell' || def.cardType === 'Gear') && (
+              <span className="rf-energy-pip rf-energy-lg">{def.energy}</span>
             )}
+            {def.power > 0 && primaryDomain && (
+              <span className="rf-power-pips">
+                {Array.from({ length: def.power }).map((_, i) => (
+                  <DomainIcon key={i} domain={primaryDomain} size={16} />
+                ))}
+              </span>
+            )}
+            {(def.cardType === 'Legend' || def.cardType === 'Rune') &&
+              def.domains.map((d) => <DomainIcon key={d} domain={d} size={18} />)}
           </div>
+          {def.cardType === 'Unit' && (
+            <div className="rf-might-badge rf-might-lg">{liveMight}</div>
+          )}
         </div>
 
         <div className="rf-zoom-body">

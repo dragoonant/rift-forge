@@ -16,7 +16,7 @@ test.describe('Rift Forge — Real-Browser Smoke, Autosave & Multi-Deck Sweep', 
     // Rule 42: Release badge visible above fold
     const badge = page.getByTestId('release-version-badge');
     await expect(badge).toBeVisible();
-    await expect(badge).toContainText('v0.9.2');
+    await expect(badge).toContainText('v0.9.3');
 
     // Rule 24: userSelect === none on body
     const userSelect = await page.evaluate(() => getComputedStyle(document.body).userSelect);

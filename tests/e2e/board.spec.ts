@@ -157,6 +157,7 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     expect(zBox2).not.toBeNull();
     const cursorCoversZoom2 = hx >= zBox2!.x && hx <= zBox2!.x + zBox2!.width && hy >= zBox2!.y && hy <= zBox2!.y + zBox2!.height;
     expect(cursorCoversZoom2).toBe(false);
+    await page.screenshot({ path: path.join(OUT, 'battle-card-zoom.png') });
 
     expect(errors).toEqual([]);
   });
@@ -973,5 +974,269 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     expect(banishCount).toBe(1);
 
     expect(errors).toEqual([]);
+  });
+
+  test('Mobile Spell Chain: 380ms touch long-tap inspects spell card away from finger without accidental click', async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').tap();
+    await page.getByTestId('btn-start-match').tap();
+    await passCoinFlip(page, true);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    if (await mullBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await mullBtn.tap();
+    }
+    await page.waitForTimeout(400);
+
+    // 1. Seed a live 3-spell Chain where Stupefy (chain-2) is pickable as a counter target!
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      const mkUnit = (uid: string, cardId: string, seat: 0 | 1, location: string) => ({
+        uid,
+        cardId,
+        owner: seat,
+        controller: seat,
+        location,
+        exhausted: false,
+        damage: 0,
+        buffs: 0,
+        stunned: false,
+        movedThisTurn: 0,
+        isToken: false,
+        tempMightTurn: 0,
+        tempMightCombat: 0,
+        tempKeywordsTurn: [],
+        tempAssaultTurn: 0,
+        tempDeflectTurn: 0,
+        tempShieldTurn: 0,
+        tempShieldCombat: 0,
+        combatRole: 'none',
+      });
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.chainPriority = 0;
+      save.state.chainPassed = [false, false];
+      save.state.units = [
+        mkUnit('m-foe-1', 'ogn-030-298', 1, 'bf-0'),
+        mkUnit('m-my-1', 'ogn-039-298', 0, 'bf-1'),
+      ];
+      save.state.chain = [
+        {
+          uid: 'chain-1',
+          kind: 'spell',
+          controller: 0,
+          sourceUid: 'src-1',
+          sourceCardId: 'ogn-009-298', // Hextech Ray
+          effectId: 'ogn-009-298',
+          label: 'Hextech Ray',
+          targetUids: ['m-foe-1'],
+          targetLocations: ['bf-0'],
+          targetsDeclared: true,
+        },
+        {
+          uid: 'chain-2',
+          kind: 'spell',
+          controller: 1,
+          sourceUid: 'src-2',
+          sourceCardId: 'ogn-095-298', // Stupefy
+          effectId: 'ogn-095-298',
+          label: 'Stupefy',
+          targetUids: ['m-my-1'],
+          targetLocations: ['bf-1'],
+          targetsDeclared: true,
+        },
+        {
+          uid: 'chain-3',
+          kind: 'spell',
+          controller: 0,
+          sourceUid: 'src-3',
+          sourceCardId: 'ogn-045-298', // Defy
+          effectId: 'ogn-045-298',
+          label: 'Defy',
+          targetUids: [],
+          targetChainUid: 'chain-2',
+          targetsDeclared: true,
+        },
+      ];
+      save.state.pendingChoice = {
+        id: 'mobile-counter-pick',
+        seat: 0,
+        sourceCardId: 'ogn-045-298',
+        prompt: 'Choose a spell on the Chain to counter',
+        min: 1,
+        max: 1,
+        kind: 'select_target',
+        options: [
+          { id: 'chain-2', label: 'Stupefy', uid: 'chain-2', cardId: 'ogn-095-298', zone: 'chain' },
+        ],
+      };
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').tap();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    const overlay = page.getByTestId('spell-chain-overlay');
+    await expect(overlay).toBeVisible();
+    await expect(overlay).toHaveAttribute('data-chain-mode', 'live');
+
+    // Helper: dispatch touch pointerdown, wait past 380ms threshold, verify CardZoom, then release + synthetic click
+    const orb1 = page.getByTestId('chain-orb-1'); // #2 Stupefy (selectable!)
+    await expect(orb1).toHaveClass(/is-pickable/);
+    const box1 = await orb1.boundingBox();
+    expect(box1).not.toBeNull();
+    const tx = box1!.x + box1!.width / 2;
+    const ty = box1!.y + box1!.height / 2;
+
+    await orb1.dispatchEvent('pointerdown', {
+      pointerId: 1,
+      pointerType: 'touch',
+      isPrimary: true,
+      clientX: tx,
+      clientY: ty,
+      bubbles: true,
+    });
+
+    // Wait past 380ms long-tap threshold -> CardZoom must appear with Stupefy card & rules text!
+    const zoom = page.getByTestId('card-zoom');
+    await expect(zoom).toBeVisible({ timeout: 1500 });
+    await expect(zoom).toContainText('Stupefy');
+    await expect(zoom).toContainText('Give a unit -1 Might this turn');
+    await expect(orb1).toHaveClass(/is-inspecting/);
+
+    // Rule 43: zoomed spell card must NOT sit underneath the touch point!
+    const zBox = await zoom.boundingBox();
+    expect(zBox).not.toBeNull();
+    const fingerInsideZoom = tx >= zBox!.x && tx <= zBox!.x + zBox!.width && ty >= zBox!.y && ty <= zBox!.y + zBox!.height;
+    expect(fingerInsideZoom).toBe(false);
+    await page.screenshot({ path: path.join(OUT, 'battle-mobile-chain-longtap.png') });
+
+    // Release finger + fire synthetic click -> CardZoom closes AND pickable orb is NOT accidentally selected!
+    await orb1.dispatchEvent('pointerup', {
+      pointerId: 1,
+      pointerType: 'touch',
+      isPrimary: true,
+      clientX: tx,
+      clientY: ty,
+      bubbles: true,
+    });
+    await orb1.dispatchEvent('click', { bubbles: true, cancelable: true });
+    await expect(zoom).toBeHidden();
+    await expect(orb1).not.toHaveClass(/is-picked/);
+    // Pending choice banner must still be active (was not submitted by long-tap)
+    await expect(page.getByTestId('spell-chain-overlay')).toBeVisible();
+
+    // 2. Beat mode: uncontested spell cast on mobile -> long-tap opens CardZoom, pauses beat bar, release keeps beat alive!
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.chain = [];
+      save.state.chainPriority = null;
+      save.state.players[0].hand = [{ uid: 'hr-mob-1', cardId: 'ogn-009-298', owner: 0, controller: 0 }];
+      save.state.players[0].runes = [
+        { uid: 'rf-m1', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false },
+        { uid: 'rf-m2', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false },
+      ];
+      save.state.players[1].hand = [];
+      save.state.players[1].runes = [];
+      save.state.units = [
+        {
+          uid: 'beat-mob-foe',
+          cardId: 'ogn-030-298',
+          owner: 1,
+          controller: 1,
+          location: 'bf-0',
+          exhausted: false,
+          damage: 0,
+          buffs: 0,
+          stunned: false,
+          movedThisTurn: 0,
+          isToken: false,
+          tempMightTurn: 0,
+          tempMightCombat: 0,
+          tempKeywordsTurn: [],
+          tempAssaultTurn: 0,
+          tempDeflectTurn: 0,
+          tempShieldTurn: 0,
+          tempShieldCombat: 0,
+          combatRole: 'none',
+        },
+      ];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').tap();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    // Cast Hextech Ray by dragging it onto Battlefield 0
+    const hrCard = page.locator('[data-testid="player-hand"] .rf-card').first();
+    const hrBox = await hrCard.boundingBox();
+    const bf0Box = await page.getByTestId('battlefield-0').boundingBox();
+    expect(hrBox && bf0Box).toBeTruthy();
+
+    await page.mouse.move(hrBox!.x + hrBox!.width / 2, hrBox!.y + hrBox!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(bf0Box!.x + bf0Box!.width / 2, bf0Box!.y + bf0Box!.height / 2, { steps: 6 });
+    await page.mouse.up();
+
+    await expect(overlay).toBeVisible({ timeout: 3000 });
+    await expect(overlay).toHaveAttribute('data-chain-mode', 'beat');
+
+    const beatOrb = page.getByTestId('chain-orb-0');
+    const bBox = await beatOrb.boundingBox();
+    expect(bBox).not.toBeNull();
+    const bx = bBox!.x + bBox!.width / 2;
+    const by = bBox!.y + bBox!.height / 2;
+
+    await beatOrb.dispatchEvent('pointerdown', {
+      pointerId: 2,
+      pointerType: 'touch',
+      isPrimary: true,
+      clientX: bx,
+      clientY: by,
+      bubbles: true,
+    });
+
+    await expect(zoom).toBeVisible({ timeout: 1500 });
+    await expect(zoom).toContainText('Hextech Ray');
+    await expect(zoom).toContainText('Deal 3 to a unit at a battlefield.');
+    await expect(overlay.locator('.rf-chain-beat-fill')).toHaveClass(/is-paused/);
+
+    // Release + synthetic click must close zoom WITHOUT dismissing the beat immediately!
+    await beatOrb.dispatchEvent('pointerup', {
+      pointerId: 2,
+      pointerType: 'touch',
+      isPrimary: true,
+      clientX: bx,
+      clientY: by,
+      bubbles: true,
+    });
+    await beatOrb.dispatchEvent('click', { bubbles: true, cancelable: true });
+    await expect(zoom).toBeHidden();
+    await expect(overlay).toBeVisible();
+
+    // Short tap on backdrop still skips the beat immediately
+    await page.getByTestId('chain-beat-skip-backdrop').tap({ position: { x: 40, y: 120 } });
+    await expect(overlay).toBeHidden();
+
+    expect(errors).toEqual([]);
+    await ctx.close();
   });
 });
