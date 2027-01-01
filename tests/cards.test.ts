@@ -267,6 +267,42 @@ describe('Per-Card & Legend Behaviour Tests (All 12 Origins Legends)', () => {
     expect(s2.units.find((u) => u.uid === ally.uid)!.exhausted).toBe(true);
   });
 
+  it('Moonfall & Shadow Dash cannot be cast with no friendly units on a Battlefield, and pull enemies TO your occupied Battlefield', () => {
+    const s0 = createGame({
+      seed: 26,
+      p0DeckId: 'jinx-zaun-rush',
+      p1DeckId: 'viktor-arcane-swarm',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    s0.players[0].runes = [
+      { uid: 'rm1', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+      { uid: 'rm2', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+      { uid: 'rm3', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+      { uid: 'rc1', cardId: 'ogn-166-298', domain: 'Chaos', exhausted: false },
+      { uid: 'rc2', cardId: 'ogn-166-298', domain: 'Chaos', exhausted: false },
+    ];
+    s0.players[0].hand = [
+      { uid: 'sp-moon', cardId: 'unl-198-219', owner: 0, controller: 0 },
+      { uid: 'sp-dash', cardId: 'ven-148-166', owner: 0, controller: 0 },
+    ];
+    // Opponent has Vi on BF II, P0 has NO units on any battlefield -> NEITHER Moonfall nor Shadow Dash may be played!
+    const foeVi = deployUnitFromCard(s0, 1, { uid: 'foe-vi', cardId: 'ogn-036-298', owner: 1, controller: 1 }, 'bf-1', false);
+    const actsNoBf = legalActions(s0);
+    expect(actsNoBf.some((a) => a.type === 'PLAY_CARD' && a.cardUid === 'sp-moon')).toBe(false);
+    expect(actsNoBf.some((a) => a.type === 'PLAY_CARD' && a.cardUid === 'sp-dash')).toBe(false);
+
+    // Put a friendly unit on BF I -> now Moonfall IS legal, pulls Vi from BF II TO BF I (where P0 has units), and gives Vi -2 Might!
+    deployUnitFromCard(s0, 0, { uid: 'my-bf0', cardId: 'ogn-052-298', owner: 0, controller: 0 }, 'bf-0', false);
+    expect(legalActions(s0).some((a) => a.type === 'PLAY_CARD' && a.cardUid === 'sp-moon')).toBe(true);
+    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'sp-moon' });
+    expect(s1.pendingChoice?.sourceCardId).toBe('unl-198-219');
+    const s2 = apply(s1, { type: 'CHOOSE', choiceId: s1.pendingChoice!.id, selectedIds: [foeVi.uid] });
+    const movedVi = s2.units.find((u) => u.uid === foeVi.uid)!;
+    expect(movedVi.location).toBe('bf-0');
+    expect(movedVi.tempMightTurn).toBe(-2);
+  });
+
   it('every one of the 12 Origins decks creates cleanly and produces legal opening actions', () => {
     for (let i = 0; i < DECKS.length; i++) {
       const s = createGame({

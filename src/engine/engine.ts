@@ -732,6 +732,16 @@ function canSpellHaveTargets(state: GameState, seat: Seat, cardId: string, fromH
     case 'rad-140-167': // Chronobreak
     case 'rad-148-167': // Ntofo Strikes
       return allUnits.some((u) => u.controller === seat);
+    case 'unl-198-219': // Moonfall: must have units at a Battlefield!
+      return state.battlefields.some((bf) => unitsAt(state, bfLoc(bf.index), seat).length > 0);
+    case 'ven-148-166': // Shadow Dash: must have units at a Battlefield AND a targetable enemy unit outside it!
+      return state.battlefields.some(
+        (bf) =>
+          unitsAt(state, bfLoc(bf.index), seat).length > 0 &&
+          filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && u.location !== bfLoc(bf.index))).length > 0
+      );
+    case 'rad-144-167': // Realm of Death: requires a friendly unit and an enemy unit
+      return allUnits.some((u) => u.controller === seat) && targetableAll.some((u) => u.controller === opp);
     case 'ven-154-166': { // Public Execution
       const maxM = allUnits.filter((u) => u.controller === seat).reduce((m, u) => Math.max(m, queryUnitMight(state, u)), 0);
       return targetableAll.some((u) => u.controller === opp && queryUnitMight(state, u) < maxM);

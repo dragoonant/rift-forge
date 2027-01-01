@@ -3755,12 +3755,47 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       }
       return;
     }
-    case 'unl-198-219': { // Moonfall (Diana Sig): Pull enemy to friendly BF & give enemy units there -2M
-      const bfIdx = state.battlefields.find((b) => unitsAt(state, bfLoc(b.index), seat).length > 0)?.index ?? 0;
-      const loc = bfLoc(bfIdx);
-      const outsideFoe = state.units.find((u) => u.controller === opp && u.location !== loc);
-      if (outsideFoe) moveUnits(state, [outsideFoe], loc, { exhaust: false, sourceCardId: 'unl-198-219', movingSeat: seat });
-      for (const f of unitsAt(state, loc, opp)) f.tempMightTurn -= 2;
+    case 'unl-198-219': { // Moonfall (Diana Sig): Choose a BF where you have units; optionally move up to 1 enemy unit there, then give enemy units there -2M
+      const myBfs = state.battlefields.filter((b) => unitsAt(state, bfLoc(b.index), seat).length > 0);
+      if (myBfs.length === 0) return;
+      if (myBfs.length === 1) {
+        const bfIdx = myBfs[0].index;
+        const loc = bfLoc(bfIdx);
+        const outsideFoes = filterTargetableUnits(
+          state,
+          seat,
+          state.units.filter((u) => u.controller === opp && u.location !== loc)
+        );
+        if (outsideFoes.length > 0) {
+          requestChoice(state, {
+            kind: 'select_target',
+            seat,
+            sourceCardId: 'unl-198-219',
+            prompt: `Moonfall — Optionally move up to 1 enemy unit to ${CARDS[myBfs[0].cardId].fullName} (enemy units there get -2 Might)`,
+            min: 0,
+            max: 1,
+            options: unitOptions(state, outsideFoes),
+            resume: { op: 'moonfall_pull', bfIdx, sourceCardId: 'unl-198-219' },
+          });
+        } else {
+          for (const f of unitsAt(state, loc, opp)) f.tempMightTurn -= 2;
+        }
+        return;
+      }
+      requestChoice(state, {
+        kind: 'choose_mode',
+        seat,
+        sourceCardId: 'unl-198-219',
+        prompt: 'Moonfall — Choose a battlefield where you have units',
+        min: 1,
+        max: 1,
+        options: myBfs.map((b) => ({
+          id: String(b.index),
+          label: `BF ${b.index === 0 ? 'I' : 'II'}: ${CARDS[b.cardId].fullName}`,
+          zone: 'mode' as const,
+        })),
+        resume: { op: 'moonfall_pick_bf', sourceCardId: 'unl-198-219' },
+      });
       return;
     }
     case 'unl-200-219': { // Mirror Image (LeBlanc Sig): Play ready Temporary Reflection copying strongest unit
@@ -3868,14 +3903,34 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       if (dealSpellDmg(target, dmg)) channelRunes(state, seat, 1, true, 'ven-146-166');
       return;
     }
-    case 'ven-148-166': { // Shadow Dash (Shen Sig): Pull enemy to friendly BF; if 2 allies there, each +1M
-      const bfIdx = state.battlefields.find((b) => unitsAt(state, bfLoc(b.index), seat).length > 0)?.index ?? 0;
-      const loc = bfLoc(bfIdx);
-      const foe = state.units.find((u) => u.controller === opp && u.location !== loc);
-      if (foe) moveUnits(state, [foe], loc, { exhaust: false, sourceCardId: 'ven-148-166', movingSeat: seat });
-      const allies = unitsAt(state, loc, seat);
-      if (allies.length === 2) {
-        for (const a of allies) a.tempMightTurn += 1;
+    case 'ven-148-166': { // Shadow Dash (Shen Sig): Pull enemy to a BF where you have units; if exactly 2 allies there, each +1M
+      const myBfs = state.battlefields.filter((b) => unitsAt(state, bfLoc(b.index), seat).length > 0);
+      if (myBfs.length === 0) return;
+      const chosenBf = myBfs.find((b) => unitsAt(state, bfLoc(b.index), seat).length === 2) ?? myBfs[0];
+      const loc = bfLoc(chosenBf.index);
+      const outsideFoes = filterTargetableUnits(
+        state,
+        seat,
+        state.units.filter((u) => u.controller === opp && u.location !== loc)
+      );
+      if (outsideFoes.length === 1) {
+        payDeflectIfNeeded(state, seat, outsideFoes[0]);
+        moveUnits(state, [outsideFoes[0]], loc, { exhaust: false, sourceCardId: 'ven-148-166', movingSeat: seat });
+        const allies = unitsAt(state, loc, seat);
+        if (allies.length === 2) {
+          for (const a of allies) a.tempMightTurn += 1;
+        }
+      } else if (outsideFoes.length > 1) {
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'ven-148-166',
+          prompt: `Shadow Dash — Choose an enemy unit to move to ${CARDS[chosenBf.cardId].fullName}`,
+          min: 1,
+          max: 1,
+          options: unitOptions(state, outsideFoes),
+          resume: { op: 'shadow_dash_pull', bfIdx: chosenBf.index, sourceCardId: 'ven-148-166' },
+        });
       }
       return;
     }
@@ -4789,6 +4844,62 @@ export function resumePendingChoice(
       if (donor && self && spendBuff(state, donor)) {
         buffUnit(state, self, srcId);
         readyUnit(state, self, srcId);
+      }
+      return;
+    }
+    case 'moonfall_pick_bf': {
+      const bfIdx = (Number(selectedIds[0]) === 1 ? 1 : 0) as 0 | 1;
+      const loc = bfLoc(bfIdx);
+      if (unitsAt(state, loc, seat).length === 0) return;
+      const outsideFoes = filterTargetableUnits(
+        state,
+        seat,
+        state.units.filter((u) => u.controller === opp && u.location !== loc)
+      );
+      if (outsideFoes.length > 0) {
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'unl-198-219',
+          prompt: `Moonfall — Optionally move up to 1 enemy unit to ${CARDS[state.battlefields[bfIdx].cardId].fullName} (enemy units there get -2 Might)`,
+          min: 0,
+          max: 1,
+          options: unitOptions(state, outsideFoes),
+          resume: { op: 'moonfall_pull', bfIdx, sourceCardId: 'unl-198-219' },
+        });
+      } else {
+        for (const f of unitsAt(state, loc, opp)) f.tempMightTurn -= 2;
+      }
+      return;
+    }
+    case 'moonfall_pull': {
+      const bfIdx = (Number(r.bfIdx) === 1 ? 1 : 0) as 0 | 1;
+      const loc = bfLoc(bfIdx);
+      if (unitsAt(state, loc, seat).length === 0) return;
+      if (selectedIds.length > 0) {
+        const foe = getUnit(state, selectedIds[0]);
+        if (foe && foe.controller === opp && foe.location !== loc) {
+          payDeflectIfNeeded(state, seat, foe);
+          moveUnits(state, [foe], loc, { exhaust: false, sourceCardId: 'unl-198-219', movingSeat: seat });
+        }
+      }
+      for (const f of unitsAt(state, loc, opp)) {
+        f.tempMightTurn -= 2;
+      }
+      return;
+    }
+    case 'shadow_dash_pull': {
+      const bfIdx = (Number(r.bfIdx) === 1 ? 1 : 0) as 0 | 1;
+      const loc = bfLoc(bfIdx);
+      if (unitsAt(state, loc, seat).length === 0) return;
+      const foe = getUnit(state, selectedIds[0]);
+      if (foe && foe.controller === opp && foe.location !== loc) {
+        payDeflectIfNeeded(state, seat, foe);
+        moveUnits(state, [foe], loc, { exhaust: false, sourceCardId: 'ven-148-166', movingSeat: seat });
+      }
+      const allies = unitsAt(state, loc, seat);
+      if (allies.length === 2) {
+        for (const a of allies) a.tempMightTurn += 1;
       }
       return;
     }
