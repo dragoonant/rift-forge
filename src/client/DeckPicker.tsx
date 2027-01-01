@@ -1,7 +1,7 @@
 // League-of-Legends-Style 3-Column Draft Legend Select (POC 1)
 // Left Rail: YOUR LEGEND Deck Dossier | Center: Square Champion Face Grid + Filters + Lock-In | Right Rail: OPPONENT Deck Dossier
 // Built to scale effortlessly across all 58+ Champion Legends (Origins -> Proving Grounds -> Spiritforged -> Unleashed -> Vendetta -> Radiance)
-import { useMemo, useState } from 'react';
+import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import { CARDS } from '../data/cards.ts';
 import { DECKS } from '../data/decks.ts';
 import type { AiDifficulty, DeckPreset, Domain, TournamentInfo } from '../engine/types.ts';
@@ -134,6 +134,33 @@ export function DeckPicker({
   const [search, setSearch] = useState('');
   const [difficulty, setDifficulty] = useState<AiDifficulty>(initialDifficulty);
   const [peekDeck, setPeekDeck] = useState<DeckPreset | null>(null);
+  const faceScrollRef = useRef<HTMLDivElement>(null);
+  const [gridBox, setGridBox] = useState<{ w: number; h: number }>({ w: 0, h: 0 });
+
+  // Measure the center portrait viewport once via ResizeObserver (rAF-coalesced, 2px deadband)
+  // so portraits dynamically scale to fill the center window on Ultrawide, 4K, 1440p, FHD & filtered sets!
+  useEffect(() => {
+    const el = faceScrollRef.current;
+    if (!el) return;
+    let raf: number | null = null;
+    const sync = () => {
+      raf = null;
+      const w = Math.floor(el.clientWidth);
+      const h = Math.floor(el.clientHeight);
+      setGridBox((prev) => (Math.abs(prev.w - w) >= 2 || Math.abs(prev.h - h) >= 2 ? { w, h } : prev));
+    };
+    const schedule = () => {
+      if (raf !== null) return;
+      raf = window.requestAnimationFrame(sync);
+    };
+    schedule();
+    const ro = new ResizeObserver(schedule);
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      if (raf !== null) window.cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const p0 = useMemo(() => allDecks.find((d) => d.id === p0Id) ?? allDecks[0], [allDecks, p0Id]);
   const p1 = useMemo(() => allDecks.find((d) => d.id === p1Id) ?? allDecks[1] ?? allDecks[0], [allDecks, p1Id]);
@@ -197,6 +224,60 @@ export function DeckPicker({
     { label: 'Synergy', k: 'synergy' },
     { label: 'Scale', k: 'lategame' },
   ];
+
+  // Dynamically compute optimal square portrait tile size & column count to fill the center window cleanly
+  const dynamicGridStyle = useMemo<CSSProperties | undefined>(() => {
+    const n = filteredDecks.length;
+    const { w, h } = gridBox;
+    // Keep mobile / compact viewports on the responsive scrollable CSS grid
+    if (n === 0 || w < 480 || h < 310) return undefined;
+
+    const gap = w >= 1200 ? 10 : 8;
+    const labelH = w >= 1600 ? 22 : 18;
+    const minTile = 66;
+    const maxTile = 224;
+    const usableW = Math.max(0, w - 10);
+    const usableH = Math.max(0, h - 10);
+    const maxCols = Math.min(n, Math.max(1, Math.floor((usableW + gap) / (minTile + gap))));
+
+    let bestCols = 1;
+    let bestTile = 0;
+    let bestWaste = Infinity;
+
+    for (let cols = 1; cols <= maxCols; cols++) {
+      const rows = Math.ceil(n / cols);
+      const wMax = (usableW - (cols - 1) * gap) / cols;
+      const hMax = (usableH - (rows - 1) * gap) / rows - labelH;
+      const tile = Math.floor(Math.min(wMax, hMax));
+      const waste = rows * cols - n;
+      if (tile > bestTile || (tile === bestTile && waste < bestWaste)) {
+        bestTile = tile;
+        bestCols = cols;
+        bestWaste = waste;
+      }
+    }
+
+    if (bestTile < minTile) {
+      // Viewport is too compact to fit all N tiles at >= 66px without scrolling -> let CSS auto-fill scroll cleanly
+      return undefined;
+    }
+
+    const tilePx = Math.min(maxTile, bestTile);
+    const cols =
+      bestTile > maxTile
+        ? Math.min(n, Math.max(1, Math.floor((usableW + gap) / (tilePx + gap))))
+        : bestCols;
+    const namePx = Math.max(10.5, Math.min(14, Math.round(tilePx * 0.082 * 2) / 2));
+
+    return {
+      gridTemplateColumns: `repeat(${cols}, ${tilePx}px)`,
+      gap: `${gap}px`,
+      justifyContent: 'center',
+      alignContent: 'center',
+      minHeight: '100%',
+      ['--lol-name-size' as string]: `${namePx}px`,
+    };
+  }, [filteredDecks.length, gridBox]);
 
   const renderTournamentPlaque = (t: TournamentInfo | undefined, testId: string) => {
     if (!t) return null;
@@ -472,9 +553,13 @@ export function DeckPicker({
             </div>
           </div>
 
-          {/* Scrollable League-Style Square Face Grid */}
-          <div className="rf-lol-face-scroll">
-            <div className="rf-lol-face-grid" data-testid="legend-roster-grid">
+          {/* Dynamically Fitted League-Style Square Face Grid */}
+          <div className="rf-lol-face-scroll" ref={faceScrollRef}>
+            <div
+              className="rf-lol-face-grid"
+              style={dynamicGridStyle}
+              data-testid="legend-roster-grid"
+            >
               {filteredDecks.map((d) => {
                 const thumb = cardArtUrl(d.legendId) ?? cardArtUrl(d.chosenChampionId);
                 const isYou = d.id === p0.id;

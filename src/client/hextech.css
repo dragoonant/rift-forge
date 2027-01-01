@@ -2769,13 +2769,13 @@ button.rf-pile-stack:hover .rf-stack-body {
 }
 .rf-lol-face-name {
   width: 100%;
-  font-size: 10.5px;
+  font-size: var(--lol-name-size, 10.5px);
   font-weight: 800;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .rf-lol-lock-footer {

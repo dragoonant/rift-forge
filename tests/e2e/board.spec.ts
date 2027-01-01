@@ -484,6 +484,8 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
       save.state.turnPlayer = 0;
       save.state.phase = 'MAIN';
       save.state.pendingChoice = null;
+      save.state.players[1].hand = [];
+      save.state.players[1].championZone = null;
       save.state.players[0].legendEmpowered = false;
       save.state.players[0].legendExhausted = false;
       save.state.players[0].runes = [
@@ -620,5 +622,32 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
 
     expect(errors).toEqual([]);
     await ctx.close();
+  });
+
+  test('Legend Select portraits dynamically expand to fill center panel on Ultrawide & FHD', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    // 1. Ultrawide (3440x1440): 58 portraits should scale up >= 150px and fill the center box cleanly with zero scrollbar!
+    await page.setViewportSize({ width: 3440, height: 1440 });
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').click();
+    await expect(page.getByTestId('legend-roster-grid')).toBeVisible();
+    await page.waitForTimeout(200);
+
+    const uwTile = await page.getByTestId('roster-tile-kaisa-void-arcana').boundingBox();
+    expect(uwTile).not.toBeNull();
+    expect(uwTile!.width).toBeGreaterThanOrEqual(150);
+    await page.screenshot({ path: path.join(OUT, 'picker-ultrawide.png') });
+
+    // 2. FHD (1920x1080): 58 portraits should scale up >= 96px and fit inside the center panel!
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.waitForTimeout(200);
+    const fhdTile = await page.getByTestId('roster-tile-kaisa-void-arcana').boundingBox();
+    expect(fhdTile).not.toBeNull();
+    expect(fhdTile!.width).toBeGreaterThanOrEqual(96);
+    await page.screenshot({ path: path.join(OUT, 'picker-fhd.png') });
+
+    expect(errors).toEqual([]);
   });
 });
