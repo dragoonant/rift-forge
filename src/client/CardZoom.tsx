@@ -150,6 +150,11 @@ export function CardZoom({
           {def.cardType === 'Unit' && (
             <div className="rf-might-badge rf-might-lg">{liveMight}</div>
           )}
+          {def.cardType === 'Gear' && def.might > 0 && (
+            <div className="rf-might-badge rf-might-lg rf-might-equip" data-testid="zoom-equip-might">
+              +{def.might}
+            </div>
+          )}
         </div>
 
         <div className="rf-zoom-body">
@@ -163,8 +168,11 @@ export function CardZoom({
             {def.tags.length > 0 && <span>• {def.tags.join(', ')}</span>}
           </div>
 
-          {(req.unit || (req.ownerXp !== undefined && req.ownerXp >= 0)) && (
+          {(req.unit || (req.ownerXp !== undefined && req.ownerXp >= 0) || (def.cardType === 'Gear' && def.might > 0)) && (
             <div className="rf-zoom-status">
+              {def.cardType === 'Gear' && def.might > 0 && (
+                <span className="rf-st-buff">⚔ Equipped unit gets +{def.might} Might</span>
+              )}
               {req.unit && <span>Status: {req.unit.exhausted ? 'Exhausted' : 'Ready'}</span>}
               {req.ownerXp !== undefined && <span className="rf-st-xp">✦ {req.ownerXp} XP</span>}
               {req.unit?.empowered && <span className="rf-st-emp">★ Empowered</span>}

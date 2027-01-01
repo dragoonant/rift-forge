@@ -258,7 +258,7 @@ export function CardFace({
         </div>
       )}
 
-      {/* Might Medallion (Units) */}
+      {/* Might Medallion (Units & Equipment +Might Bonus!) */}
       {def.cardType === 'Unit' && (
         <div
           className={[
@@ -269,6 +269,11 @@ export function CardFace({
           ].join(' ')}
         >
           <span>{displayMight}</span>
+        </div>
+      )}
+      {def.cardType === 'Gear' && def.might > 0 && (
+        <div className="rf-might-badge rf-might-equip" data-testid="equip-might-badge">
+          <span>+{def.might}</span>
         </div>
       )}
 

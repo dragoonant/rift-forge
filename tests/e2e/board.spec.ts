@@ -1239,4 +1239,57 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     expect(errors).toEqual([]);
     await ctx.close();
   });
+
+  test('Equipment Gear cards display +Might bonus badge on CardFace and CardZoom', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').click();
+    await page.getByTestId('btn-start-match').click();
+    await passCoinFlip(page, false);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
+    await mullBtn.click();
+    await page.waitForTimeout(400);
+
+    // Seed Sterak's Gage (+3 Might) & Long Sword (+2 Might) into hand + Base gear
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.players[0].hand = [
+        { uid: 'eq-h1', cardId: 'sfd-056-221', owner: 0, controller: 0 }, // Sterak's Gage (+3)
+        { uid: 'eq-h2', cardId: 'sfd-022-221', owner: 0, controller: 0 }, // Long Sword (+2)
+      ];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').click();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    const badges = page.locator('[data-testid="player-hand"] [data-testid="equip-might-badge"]');
+    await expect(badges).toHaveCount(2);
+    await expect(badges.nth(0)).toHaveText('+3');
+    await expect(badges.nth(1)).toHaveText('+2');
+
+    // Hover Sterak's Gage -> CardZoom shows +3 badge AND "Equipped unit gets +3 Might" line
+    const firstCard = page.locator('[data-testid="player-hand"] .rf-card').first();
+    const box = await firstCard.boundingBox();
+    expect(box).not.toBeNull();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    const zoom = page.getByTestId('card-zoom');
+    await expect(zoom).toBeVisible();
+    await expect(zoom.getByTestId('zoom-equip-might')).toHaveText('+3');
+    await expect(zoom).toContainText('Equipped unit gets +3 Might');
+    await page.screenshot({ path: path.join(OUT, 'battle-equip-zoom.png') });
+
+    expect(errors).toEqual([]);
+  });
 });
