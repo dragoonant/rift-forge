@@ -29,14 +29,45 @@ export function MatchEndFinale({
     const hp = state.players[humanSeat];
     const opp = state.players[humanSeat === 0 ? 1 : 0];
 
-    // Find finishing card (last signature spell, conquer unit, or chosen champion)
+    // Pick the real finishing Champion or Unit (NEVER a Battlefield, Rune, or Gear!)
     let heroCardId: string = wp.chosenChampionCardId;
+    let heroBadgeLabel = 'FINISHING CHAMPION';
+
+    // 1. Check the winning Battlefield (last CONQUER / HOLD by winner) for the strongest winning unit there
+    let lastWinBfIdx: 0 | 1 | undefined;
     for (let i = state.log.length - 1; i >= 0; i--) {
       const ev = state.log[i];
-      if (ev.seat !== winnerSeat) continue;
-      if ((ev.type === 'SPELL_RESOLVE' || ev.type === 'CARD_PLAY' || ev.type === 'CONQUER') && ev.sourceCardId && CARDS[ev.sourceCardId]) {
-        heroCardId = ev.sourceCardId;
+      if (ev.seat === winnerSeat && (ev.type === 'CONQUER' || ev.type === 'HOLD') && ev.battlefieldIndex !== undefined) {
+        lastWinBfIdx = ev.battlefieldIndex;
         break;
+      }
+    }
+    const bfUnits =
+      lastWinBfIdx !== undefined
+        ? state.units.filter((u) => u.controller === winnerSeat && u.location === `bf-${lastWinBfIdx}`)
+        : [];
+    const bfChampions = bfUnits.filter((u) => CARDS[u.cardId]?.isChampion);
+    const bfNonTokens = bfUnits.filter((u) => !u.isToken && CARDS[u.cardId]?.cardType === 'Unit');
+
+    if (bfChampions.length > 0) {
+      bfChampions.sort((a, b) => (CARDS[b.cardId]?.might ?? 0) - (CARDS[a.cardId]?.might ?? 0));
+      heroCardId = bfChampions[0].cardId;
+      heroBadgeLabel = 'FINISHING CHAMPION';
+    } else if (bfNonTokens.length > 0) {
+      bfNonTokens.sort((a, b) => (CARDS[b.cardId]?.might ?? 0) - (CARDS[a.cardId]?.might ?? 0));
+      heroCardId = bfNonTokens[0].cardId;
+      heroBadgeLabel = 'FINISHING UNIT';
+    } else {
+      // 2. Fall back to the winner's last played Champion unit, else their deck's Chosen Champion
+      for (let i = state.log.length - 1; i >= 0; i--) {
+        const ev = state.log[i];
+        if (ev.seat !== winnerSeat || !ev.sourceCardId) continue;
+        const c = CARDS[ev.sourceCardId];
+        if (c && c.cardType === 'Unit' && c.isChampion) {
+          heroCardId = c.id;
+          heroBadgeLabel = 'FINISHING CHAMPION';
+          break;
+        }
       }
     }
 
@@ -56,6 +87,7 @@ export function MatchEndFinale({
     return {
       didWin,
       winnerName: wp.deckName,
+      heroBadgeLabel,
       heroName,
       heroArt,
       heroVid,
@@ -113,7 +145,7 @@ export function MatchEndFinale({
             <p className="rf-finale-reason">{state.winReason ?? `${summary.winnerName} reached ${summary.victoryScore} Victory Points.`}</p>
           </div>
           <div className="rf-finale-mvp">
-            <small>FINISHING CHAMPION</small>
+            <small>{summary.heroBadgeLabel}</small>
             <strong>{summary.heroName}</strong>
           </div>
         </div>

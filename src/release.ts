@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.8.6',
-  title: 'Live XP Badges',
+  version: '0.8.7',
+  title: 'Match Finale Hero Fix',
 } as const;
