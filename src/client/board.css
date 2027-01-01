@@ -425,11 +425,100 @@
   color: #fff;
 }
 .rf-bf-rule-line {
+  position: relative;
   font-size: 10.5px;
   color: #b7cae6;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
+  line-height: 1.25;
+  flex-shrink: 0;
+}
+.rf-bf-rule-track {
+  display: inline-block;
+  white-space: nowrap;
+  will-change: transform;
+}
+.rf-bf-rule-scrolling {
+  mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 94%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 94%, transparent 100%);
+}
+.rf-bf-rule-scrolling .rf-bf-rule-track {
+  animation: rfBfRuleScroll var(--rf-ticker-dur, 8s) linear infinite;
+}
+.rf-bf-rule-scrolling:hover .rf-bf-rule-track {
+  animation-play-state: paused;
+}
+@keyframes rfBfRuleScroll {
+  0%, 16% { transform: translateX(0); }
+  76%, 94% { transform: translateX(var(--rf-ticker-shift, 0px)); }
+  100% { transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rf-bf-rule-scrolling {
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  .rf-bf-rule-scrolling .rf-bf-rule-track {
+    animation: none !important;
+  }
+}
+
+/* Split-Half Battlefield Drop Overlay when dragging a Hidden card (Left = Regular Deploy, Right = Purple Hide) */
+.rf-bf-hidden-split-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 45;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 10px;
+  overflow: hidden;
+  backdrop-filter: blur(2px);
+}
+.rf-bf-split-half {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 6px;
+  text-align: center;
+  user-select: none;
+}
+.rf-bf-split-half strong {
+  font-size: clamp(10px, 1.3vw, 13px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.85);
+}
+.rf-bf-split-half small {
+  font-size: clamp(8.5px, 1vw, 10.5px);
+  font-weight: 700;
+  opacity: 0.92;
+}
+.rf-bf-split-icon {
+  font-size: clamp(15px, 2vw, 22px);
+  line-height: 1;
+}
+.rf-bf-split-half.is-deploy.is-ready {
+  background: linear-gradient(135deg, rgba(8, 145, 178, 0.72), rgba(14, 116, 144, 0.82));
+  border-right: 1.5px solid rgba(253, 230, 138, 0.7);
+  color: #ecfeff;
+  box-shadow: inset 0 0 22px rgba(34, 211, 238, 0.35);
+}
+.rf-bf-split-half.is-deploy.is-dim {
+  background: rgba(15, 23, 42, 0.78);
+  border-right: 1.5px solid rgba(148, 163, 184, 0.35);
+  color: #94a3b8;
+}
+.rf-bf-split-half.is-hide {
+  background: linear-gradient(135deg, rgba(126, 34, 206, 0.82), rgba(88, 28, 135, 0.92));
+  border-left: 1.5px solid rgba(216, 180, 254, 0.85);
+  color: #faf5ff;
+  box-shadow: inset 0 0 28px rgba(192, 132, 252, 0.52);
 }
 .rf-bf-hidden-strip {
   display: flex;
@@ -948,8 +1037,11 @@
   .rf-hand-dock {
     grid-template-columns: auto minmax(0, 1fr);
   }
-  .rf-dock-right-info, .rf-foe-hand-label, .rf-speed-group, .rf-dock-hint, .rf-bf-rule-line {
+  .rf-dock-right-info, .rf-foe-hand-label, .rf-speed-group, .rf-dock-hint {
     display: none;
+  }
+  .rf-bf-rule-line {
+    font-size: 9px;
   }
   .rf-base-header { font-size: 9px; }
   .rf-res-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1003,8 +1095,11 @@
     width: 100%;
     min-width: 0;
   }
-  .rf-bf-rule-line, .rf-bf-hidden-strip, .rf-spire-pips, .rf-dock-hint {
+  .rf-bf-hidden-strip, .rf-spire-pips, .rf-dock-hint {
     display: none;
+  }
+  .rf-bf-rule-line {
+    font-size: 8.5px;
   }
   .rf-board-center {
     grid-template-rows: minmax(52px, 0.85fr) minmax(88px, 1.45fr) minmax(56px, 0.9fr);

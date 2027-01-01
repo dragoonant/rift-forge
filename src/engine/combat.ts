@@ -7,6 +7,7 @@ import {
   killUnit,
   logEvent,
   playGoldToken,
+  queueTrigger,
   recallUnit,
   resolveChainEffect,
   seatLabel,
@@ -143,6 +144,20 @@ export function openShowdown(state: GameState, bfIdx: 0 | 1): void {
       `SHOWDOWN at ${CARDS[bf.cardId].fullName} — players may play Action/Reaction spells or Hidden traps.`,
       { sourceCardId: bf.cardId, battlefieldIndex: bfIdx }
     );
+  }
+
+  // Diana, Lunari (`unl-079-219`): When a showdown begins here, may pay 1E to Predict + draw top if Spell
+  for (const u of unitsAt(state, loc)) {
+    if (u.cardId === 'unl-079-219') {
+      queueTrigger(state, {
+        controller: u.controller,
+        sourceUid: u.uid,
+        sourceCardId: u.cardId,
+        effectId: 'trig-diana-showdown',
+        label: 'Diana, Lunari — Showdown Predict',
+        targetBattlefield: bfIdx,
+      });
+    }
   }
 }
 

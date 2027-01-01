@@ -5682,7 +5682,12 @@ export const BASE_CARDS: Record<string, CardDef> = {
     ],
     "assaultValue": 1,
     "rulesText": "I enter ready. • Assault • Action— Discard 1, 1 Energy, 1 Domain Power : Banish me, then play me to your base, ignoring my cost.",
-    "effectId": "rad-021-167"
+    "effectId": "rad-021-167",
+    "hasActivated": true,
+    "activatedTiming": "action",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 1,
+    "activatedExhausts": false
   },
   "rad-023a-167": {
     "id": "rad-023a-167",
@@ -10606,7 +10611,12 @@ export const BASE_CARDS: Record<string, CardDef> = {
     "might": 5,
     "keywords": [],
     "rulesText": "When I conquer, play a 0 Might Shadow Clone unit token to your base. • Action— 1 Energy, 1 Domain Power : Move me and a Shadow Clone you control to each other's locations.",
-    "effectId": "ven-112-166"
+    "effectId": "ven-112-166",
+    "hasActivated": true,
+    "activatedTiming": "action",
+    "activatedCostEnergy": 1,
+    "activatedCostPower": 1,
+    "activatedExhausts": false
   },
   "ven-113-166": {
     "id": "ven-113-166",

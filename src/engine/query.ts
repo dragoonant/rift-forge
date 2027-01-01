@@ -448,6 +448,8 @@ export function queryCardCost(
     repeat?: boolean;
     ignoreEnergy?: boolean;
     ignoreAll?: boolean;
+    location?: LocationId;
+    sourceZone?: 'hand' | 'champion' | 'hidden' | 'trash';
   }
 ): { energy: number; power: number; powerDomain: Domain | 'Any'; powerDomains?: Domain[] } {
   const def = CARDS[cardId];
@@ -571,24 +573,66 @@ export function queryCardCost(
       energy = Math.max(0, energy - 1);
       power = Math.max(0, power - 1);
     }
+    // Hunters' Circle (`rad-163-167`): first unit or gear played here on your turn costs 1E less
+    if (
+      (def.cardType === 'Unit' || def.cardType === 'Gear') &&
+      !player.huntersCircleUsed &&
+      opts?.location &&
+      isBattlefieldLoc(opts.location) &&
+      state.battlefields[locToBfIndex(opts.location)!].cardId === 'rad-163-167'
+    ) {
+      energy = Math.max(0, energy - 1);
+    }
+    // Irelia, Graceful (`sfd-141-221`): your spells cost 1E or 1P less when you control her
+    if (
+      def.cardType === 'Spell' &&
+      state.units.some((u) => u.controller === seat && u.cardId === 'sfd-141-221')
+    ) {
+      if (energy > 0) energy = Math.max(0, energy - 1);
+      else if (power > 0) power = Math.max(0, power - 1);
+    }
+    // Sandswept Tomb (`ven-164-166`): spells cost 1P less while you have a friendly unit here
+    if (
+      def.cardType === 'Spell' &&
+      power > 0 &&
+      state.battlefields.some(
+        (bf) => bf.cardId === 'ven-164-166' && unitsAt(state, bfLoc(bf.index), seat).length > 0
+      )
+    ) {
+      power = Math.max(0, power - 1);
+    }
+    // Starry-Eyed Songstress (`rad-151-167`): exhaust Legend + 3 ready friendly units for -2E on spells
+    if (
+      def.cardType === 'Spell' &&
+      opts?.extraCost &&
+      player.legendCardId === 'rad-151-167' &&
+      !player.legendExhausted &&
+      state.units.filter((u) => u.controller === seat && !u.exhausted).length >= 3
+    ) {
+      energy = Math.max(0, energy - 2);
+    }
   }
 
   // Optional additional costs (Accelerate, Repeat)
   const hasEzrealProdigy = state.units.some((u) => u.controller === seat && u.cardId === 'sfd-149-221');
-  if (opts?.accelerate && def.keywords.includes('Accelerate')) {
+  const hasRekSaiBreacher =
+    opts?.sourceZone !== undefined &&
+    opts.sourceZone !== 'hand' &&
+    state.units.some((u) => u.controller === seat && u.cardId === 'sfd-029-221');
+  if (opts?.accelerate && (def.keywords.includes('Accelerate') || hasRekSaiBreacher)) {
     energy += hasEzrealProdigy ? 0 : 1;
     power += 1;
   }
-  if (opts?.repeat && def.keywords.includes('Repeat')) {
-    let rE = def.repeatCostEnergy ?? 0;
-    const rP = def.repeatCostPower ?? 0;
+  if (opts?.repeat && (def.keywords.includes('Repeat') || player.nextSpellFreeRepeat)) {
+    let rE = def.keywords.includes('Repeat') ? (def.repeatCostEnergy ?? 0) : def.energy;
+    const rP = def.keywords.includes('Repeat') ? (def.repeatCostPower ?? 0) : def.power;
     if (hasEzrealProdigy && rE > 0) rE = Math.max(0, rE - 1);
     energy += rE;
     power += rP;
   }
   if (opts?.extraCost) {
-    if (cardId === 'ogn-044-298') {
-      // Clockwork Keeper: pay [C] additional to draw 1
+    if (cardId === 'ogn-044-298' || cardId === 'unl-028a-219') {
+      // Clockwork Keeper / Pyke, Dockside Butcher: pay +1 Power additional cost
       power += 1;
     }
     if (cardId === 'ogn-146-298' || cardId === 'ogn-207-298') {
@@ -618,6 +662,7 @@ export function validUnitDeployLocations(state: GameState, seat: Seat, cardId: s
     (u) => u.controller === seat && u.cardId === 'ogn-193-298'
   );
   const canPlayToOpenBf =
+    cardId === 'ogn-174-298' || // Sai Scout
     cardId === 'ogn-176-298' || // Sneaky Deckhand
     cardId === 'ogn-193-298' || // Miss Fortune, Buccaneer
     hasMissFortuneBuccaneer;

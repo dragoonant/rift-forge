@@ -36,6 +36,7 @@ import {
   type SpotlightBeat,
 } from './battleBeats.ts';
 import { BattleFxLayer } from './BattleFxLayer.tsx';
+import { BattlefieldRuleTicker } from './BattlefieldRuleTicker.tsx';
 import { BattlefieldUnitRow, type UnitStackGroup } from './BattlefieldUnitRow.tsx';
 import { ArenaBackdrop, HexcoreConduit, PileStack } from './BoardParts.tsx';
 import { CardBack } from './CardBack.tsx';
@@ -1222,6 +1223,24 @@ export function BattleArena({
               const myMightSum = myUnits.reduce((s, u) => s + queryUnitMight(state, u), 0);
               const showExpandBtn = totalUnitsHere >= 4 || bfOverflow[bf.index][0] || bfOverflow[bf.index][1];
               const hideEmptyTrap = hasBothSides && bf.hiddenCards.length === 0 && !canHideHere;
+              const draggingHideableHere = Boolean(
+                dragCard &&
+                dragCard.kind === 'card' &&
+                hideableCardUids.get(dragCard.uid)?.includes(bf.index)
+              );
+              const draggingPlayableHere = Boolean(
+                dragCard &&
+                dragCard.kind === 'card' &&
+                playableCardUids.has(dragCard.uid) &&
+                (CARDS[dragCard.cardId]?.cardType !== 'Unit' ||
+                  acts.some((a) => a.type === 'PLAY_CARD' && a.cardUid === dragCard.uid && a.location === loc))
+              );
+              const dragCardType = dragCard?.kind === 'card' ? CARDS[dragCard.cardId]?.cardType : undefined;
+              const hideCostLabel = p0.freeHideThisTurn
+                ? 'Free'
+                : p0.legendCardId === 'ogn-263-298'
+                  ? '1 Energy or 1 Power'
+                  : '1 Power';
 
               return (
                 <div
@@ -1308,7 +1327,39 @@ export function BattleArena({
                       </span>
                     </div>
                   </div>
-                  {!hasBothSides && <div className="rf-bf-rule-line">{def?.rulesText}</div>}
+                  {!hasBothSides && def?.rulesText && (
+                    <BattlefieldRuleTicker text={def.rulesText} testId={`bf-rule-${bf.index}`} />
+                  )}
+
+                  {/* Split-Half Battlefield Drop Overlay when dragging a Hidden card: Left = Deploy/Play, Right = Purple Hide Facedown */}
+                  {draggingHideableHere && (
+                    <div className="rf-bf-hidden-split-overlay" data-testid={`bf-hidden-split-${bf.index}`}>
+                      <div
+                        className={`rf-bf-split-half is-deploy ${draggingPlayableHere ? 'is-ready' : 'is-dim'}`}
+                        data-drop-loc={loc}
+                        data-testid={`bf-split-deploy-${bf.index}`}
+                      >
+                        <span className="rf-bf-split-icon" aria-hidden="true">⚡</span>
+                        <strong>
+                          {draggingPlayableHere
+                            ? dragCardType === 'Unit'
+                              ? 'DEPLOY HERE'
+                              : 'PLAY FACE-UP'
+                            : 'CANNOT DEPLOY'}
+                        </strong>
+                        <small>{draggingPlayableHere ? 'Regular play' : 'Need more Energy'}</small>
+                      </div>
+                      <div
+                        className="rf-bf-split-half is-hide"
+                        data-drop-hidden={bf.index}
+                        data-testid={`bf-split-hide-${bf.index}`}
+                      >
+                        <span className="rf-bf-split-icon" aria-hidden="true">✦</span>
+                        <strong>HIDE FACEDOWN</strong>
+                        <small>{hideCostLabel}</small>
+                      </div>
+                    </div>
+                  )}
 
                   {/* Hidden Facedown Trap Slot (auto-collapses when empty during active 2-sided combat for extra unit room!) */}
                   {!hideEmptyTrap && (

@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.8.2',
-  title: 'Jayce Ready & Empower Legend',
+  version: '0.8.3',
+  title: 'Card Audit, Split Hide & Ticker',
 } as const;

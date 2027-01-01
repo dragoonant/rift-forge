@@ -11,14 +11,18 @@ import {
 import {
   attachEquipment,
   deployUnitFromCard,
+  doPredict,
   drawCards,
+  exhaustUnit,
   filterTargetableUnits,
+  gainXp,
   killGear,
   killUnit,
   locLabel,
   logEvent,
   moveUnits,
   notifyEmpower,
+  playGoldToken,
   readyUnit,
   recallUnit,
   resolveChainEffect,
@@ -368,6 +372,21 @@ function beginTurn(state: GameState, seat: Seat): void {
   state.phase = 'MAIN';
   clearRunePool(state.players[0].runePool);
   clearRunePool(state.players[1].runePool);
+  // Reset per-turn Battlefield / Legend trackers
+  player.piltovanForgeUsed = false;
+  player.huntersCircleUsed = false;
+  player.rakelstakeUsed = false;
+  player.nextSpellFreeRepeat = false;
+  // Lady of Clockwork (`rad-145-167`): At start of Main Phase, may pay 1E to animate a friendly Gear
+  if (player.legendCardId === 'rad-145-167' && player.gear.length > 0 && solvePayment(state, seat, 1, 0, 'Any')) {
+    state.pendingQueue.push({
+      controller: seat,
+      sourceUid: `legend-${seat}`,
+      sourceCardId: 'rad-145-167',
+      effectId: 'trig-lady-of-clockwork',
+      label: 'Lady of Clockwork — Animate Friendly Gear',
+    });
+  }
   runCleanupAndDrain(state);
 }
 
@@ -825,72 +844,63 @@ export function legalActions(state: GameState): Action[] {
     if (!def) continue;
     if (!canPlayCardNow(state, seat, card.cardId, false)) continue;
 
-    // Cruel Patron additional cost check: must control a friendly unit to sacrifice
-    if (card.cardId === 'ogn-208-298' && !state.units.some((u) => u.controller === seat)) continue;
+    // Cruel Patron / Ekko, Ingenious additional cost check: must control a friendly unit
+    if ((card.cardId === 'ogn-208-298' || card.cardId === 'rad-061-167') && !state.units.some((u) => u.controller === seat)) continue;
 
     if (def.cardType === 'Unit') {
       const locs = validUnitDeployLocations(state, seat, card.cardId);
-      const baseCost = queryCardCost(state, seat, card.cardId);
-      if (solvePayment(state, seat, baseCost.energy, baseCost.power, baseCost.powerDomain)) {
-        for (const loc of locs) {
+      const hasRekSaiAcc = zone !== 'hand' && state.units.some((u) => u.controller === seat && u.cardId === 'sfd-029-221');
+      for (const loc of locs) {
+        const baseCost = queryCardCost(state, seat, card.cardId, { location: loc, sourceZone: zone });
+        if (solvePayment(state, seat, baseCost.energy, baseCost.power, baseCost.powerDomain)) {
           actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc, accelerate: false });
         }
-      }
-      // Accelerate option
-      if (def.keywords.includes('Accelerate')) {
-        const accCost = queryCardCost(state, seat, card.cardId, { accelerate: true });
-        if (solvePayment(state, seat, accCost.energy, accCost.power, accCost.powerDomain)) {
-          for (const loc of locs) {
+        // Accelerate option (native, Rek'Sai Breacher from non-hand, or Firelights' Hideout)
+        if (def.keywords.includes('Accelerate') || hasRekSaiAcc || player.nextUnitHasAccelerate) {
+          const accCost = queryCardCost(state, seat, card.cardId, { accelerate: true, location: loc, sourceZone: zone });
+          const effAccE = !def.keywords.includes('Accelerate') && !hasRekSaiAcc && player.nextUnitHasAccelerate ? accCost.energy + 1 : accCost.energy;
+          const effAccP = !def.keywords.includes('Accelerate') && !hasRekSaiAcc && player.nextUnitHasAccelerate ? accCost.power + 1 : accCost.power;
+          if (solvePayment(state, seat, effAccE, effAccP, accCost.powerDomain)) {
             actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc, accelerate: true });
           }
         }
-      }
-      // Clockwork Keeper optional extra [C] draw
-      if (card.cardId === 'ogn-044-298') {
-        const exCost = queryCardCost(state, seat, card.cardId, { extraCost: true });
-        if (solvePayment(state, seat, exCost.energy, exCost.power, exCost.powerDomain)) {
-          for (const loc of locs) {
+        // Clockwork Keeper / Pyke, Dockside Butcher optional extra +1 Power
+        if (card.cardId === 'ogn-044-298' || card.cardId === 'unl-028a-219') {
+          const exCost = queryCardCost(state, seat, card.cardId, { extraCost: true, location: loc, sourceZone: zone });
+          if (solvePayment(state, seat, exCost.energy, exCost.power, exCost.powerDomain)) {
             actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc, extraCost: true });
           }
         }
-      }
-      // Poppy, Defender of the Meek (`unl-178-219`): spend 3 XP -> -3E
-      if (card.cardId === 'unl-178-219' && (player.xp || 0) >= 3) {
-        const exCost = queryCardCost(state, seat, card.cardId, { extraCost: true });
-        if (solvePayment(state, seat, exCost.energy, exCost.power, exCost.powerDomain)) {
-          for (const loc of locs) {
+        // Poppy, Defender of the Meek (`unl-178-219`): spend 3 XP -> -3E
+        if (card.cardId === 'unl-178-219' && (player.xp || 0) >= 3) {
+          const exCost = queryCardCost(state, seat, card.cardId, { extraCost: true, location: loc, sourceZone: zone });
+          if (solvePayment(state, seat, exCost.energy, exCost.power, exCost.powerDomain)) {
             actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc, extraCost: true });
-          }
-        }
-      }
-      // Firelights' Hideout (`rad-162-167`): next unit has Accelerate
-      if (player.nextUnitHasAccelerate && !def.keywords.includes('Accelerate')) {
-        const accE = baseCost.energy + 1;
-        const accP = baseCost.power + 1;
-        if (solvePayment(state, seat, accE, accP, baseCost.powerDomain)) {
-          for (const loc of locs) {
-            actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc, accelerate: true });
           }
         }
       }
     } else if (def.cardType === 'Gear') {
-      const baseCost = queryCardCost(state, seat, card.cardId);
-      if (solvePayment(state, seat, baseCost.energy, baseCost.power, baseCost.powerDomain, { isGear: true, powerDomainsAllowed: baseCost.powerDomains })) {
-        if (def.isDeploy) {
-          actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: 'bf-0' });
-          actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: 'bf-1' });
-        } else {
+      if (def.isDeploy) {
+        for (const loc of ['bf-0', 'bf-1'] as LocationId[]) {
+          const baseCost = queryCardCost(state, seat, card.cardId, { location: loc, sourceZone: zone });
+          if (solvePayment(state, seat, baseCost.energy, baseCost.power, baseCost.powerDomain, { isGear: true, powerDomainsAllowed: baseCost.powerDomains })) {
+            actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, location: loc });
+          }
+        }
+      } else {
+        const baseCost = queryCardCost(state, seat, card.cardId, { sourceZone: zone });
+        if (solvePayment(state, seat, baseCost.energy, baseCost.power, baseCost.powerDomain, { isGear: true, powerDomainsAllowed: baseCost.powerDomains })) {
           actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid });
         }
       }
     } else if (def.cardType === 'Spell') {
       if (!canSpellHaveTargets(state, seat, card.cardId)) continue;
-      const baseCost = queryCardCost(state, seat, card.cardId);
+      const baseCost = queryCardCost(state, seat, card.cardId, { sourceZone: zone });
       if (solvePayment(state, seat, baseCost.energy, baseCost.power, baseCost.powerDomain, { isSpell: true, powerDomainsAllowed: baseCost.powerDomains })) {
         actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid });
       }
-      if (def.keywords.includes('Repeat')) {
-        const repCost = queryCardCost(state, seat, card.cardId, { repeat: true });
+      if (def.keywords.includes('Repeat') || player.nextSpellFreeRepeat) {
+        const repCost = queryCardCost(state, seat, card.cardId, { repeat: true, sourceZone: zone });
         if (solvePayment(state, seat, repCost.energy, repCost.power, repCost.powerDomain, { isSpell: true, powerDomainsAllowed: repCost.powerDomains })) {
           actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, repeat: true });
         }
@@ -898,6 +908,18 @@ export function legalActions(state: GameState): Action[] {
       // Wallop / Call to Glory: spend a buff to play free
       if ((card.cardId === 'ogn-146-298' || card.cardId === 'ogn-207-298') && state.units.some((u) => u.controller === seat && u.buffs > 0)) {
         actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, extraCost: true });
+      }
+      // Starry-Eyed Songstress (`rad-151-167`): exhaust Legend + 3 ready friendly units for -2E
+      if (
+        player.legendCardId === 'rad-151-167' &&
+        !player.legendExhausted &&
+        baseCost.energy >= 2 &&
+        state.units.filter((u) => u.controller === seat && !u.exhausted).length >= 3
+      ) {
+        const seraCost = queryCardCost(state, seat, card.cardId, { extraCost: true, sourceZone: zone });
+        if (solvePayment(state, seat, seraCost.energy, seraCost.power, seraCost.powerDomain, { isSpell: true, powerDomainsAllowed: seraCost.powerDomains })) {
+          actions.push({ type: 'PLAY_CARD', sourceZone: zone, cardUid: card.uid, extraCost: true });
+        }
       }
     }
 
@@ -1001,6 +1023,15 @@ export function legalActions(state: GameState): Action[] {
       if (canAfford && validEffect) {
         actions.push({ type: 'ACTIVATE_LEGEND' });
       }
+    } else if (
+      isNeutralOpen &&
+      !player.legendExhausted &&
+      state.battlefields.some((bf) => bf.controller === seat && bf.cardId === 'sfd-208-221') &&
+      player.gear.some((g) => CARDS[g.cardId]?.isEquipment) &&
+      state.units.some((u) => u.controller === seat)
+    ) {
+      // Forge of the Fluft (`sfd-208-221`): While you control this BF, friendly legends have "Exhaust: Attach an Equipment you control"
+      actions.push({ type: 'ACTIVATE_LEGEND' });
     }
   }
 
@@ -1053,7 +1084,10 @@ export function legalActions(state: GameState): Action[] {
     }
   }
 
-  // 5. Activated Gear Abilities
+  // 5. Activated Gear Abilities (with Piltovan Forge -1E discount on first activation!)
+  const hasPiltovanDiscount =
+    !player.piltovanForgeUsed &&
+    state.battlefields.some((bf) => bf.controller === seat && bf.cardId === 'ven-161-166');
   for (const g of player.gear) {
     const gDef = CARDS[g.cardId];
     if (!gDef.hasActivated) continue;
@@ -1061,7 +1095,8 @@ export function legalActions(state: GameState): Action[] {
     const timingOk =
       gDef.activatedTiming === 'reaction' ? true : gDef.activatedTiming === 'action' ? !isClosed : isNeutralOpen;
     if (!timingOk) continue;
-    if (!solvePayment(state, seat, gDef.activatedCostEnergy ?? 0, gDef.activatedCostPower ?? 0, 'Any')) continue;
+    const gEnergy = Math.max(0, (gDef.activatedCostEnergy ?? 0) - (hasPiltovanDiscount ? 1 : 0));
+    if (!solvePayment(state, seat, gEnergy, gDef.activatedCostPower ?? 0, 'Any')) continue;
     let validEffect = true;
     if (g.cardId === 'ogn-017-298') validEffect = state.units.some((u) => isBattlefieldLoc(u.location));
     if (g.cardId === 'ogn-021-298') validEffect = player.cardsPlayedThisTurn >= (g.playedThisTurn ? 2 : 1);
@@ -1072,31 +1107,51 @@ export function legalActions(state: GameState): Action[] {
     if (validEffect) actions.push({ type: 'ACTIVATE_GEAR', gearUid: g.uid });
   }
 
-  // 6. Activated Unit Abilities (Neutral Open)
-  if (isNeutralOpen) {
-    for (const u of state.units) {
-      if (u.controller !== seat) continue;
-      if (u.cardId === 'ogn-036-298' && player.trash.length > 0) {
+  // 6. Activated Unit Abilities (Neutral Open + Action-timing unit abilities)
+  for (const u of state.units) {
+    if (u.controller !== seat) continue;
+    if (!isClosed) {
+      if (u.cardId === 'rad-021-167' && player.hand.length > 0 && solvePayment(state, seat, 1, 1, 'Fury')) {
         actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
-      } else if (u.cardId === 'ogn-078-298' && !u.exhausted) {
-        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
-      } else if (u.cardId === 'ogn-164a-298' && u.buffs > 0) {
-        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
-      } else if (u.cardId === 'sfd-050-221' && !player.azirSwappedThisTurn && state.units.some((x) => x.controller === seat && x.uid !== u.uid) && solvePayment(state, seat, 0, 1, 'Calm')) {
-        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
-      } else if (u.cardId === 'sfd-082-221' && isBattlefieldLoc(u.location) && solvePayment(state, seat, 0, 1, 'Mind')) {
-        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
-      } else if (u.cardId === 'sfd-088-221' && isBattlefieldLoc(u.location) && solvePayment(state, seat, 1, 1, 'Mind')) {
-        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
-      } else if (u.cardId === 'unl-030-219' && solvePayment(state, seat, 2, 1, 'Fury')) {
-        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
-      } else if (u.cardId === 'ven-092a-166' && solvePayment(state, seat, 1, 0, 'Any')) {
-        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
-      } else if (u.cardId === 'rad-112-167' && !u.exhausted && solvePayment(state, seat, 1, 0, 'Any')) {
-        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
-      } else if (u.cardId === 'rad-114-167' && !(u.usedModesThisTurn || []).includes('riven_ready') && state.units.some((x) => x.controller === seat && x.uid !== u.uid && !x.exhausted) && state.units.some((x) => x.controller === seat && x.exhausted)) {
-        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+        continue;
       }
+      if (
+        u.cardId === 'ven-112-166' &&
+        state.units.some((x) => x.controller === seat && x.cardId === 'tok-shadow-clone') &&
+        solvePayment(state, seat, 1, 1, 'Chaos')
+      ) {
+        actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+        continue;
+      }
+    }
+    if (!isNeutralOpen) continue;
+    if (u.cardId === 'ogn-036-298' && player.trash.length > 0) {
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+    } else if (u.cardId === 'ogn-078-298' && !u.exhausted) {
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+    } else if (u.cardId === 'ogn-164a-298' && u.buffs > 0) {
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+    } else if (u.cardId === 'sfd-050-221' && !player.azirSwappedThisTurn && state.units.some((x) => x.controller === seat && x.uid !== u.uid) && solvePayment(state, seat, 0, 1, 'Calm')) {
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+    } else if (u.cardId === 'sfd-082-221' && isBattlefieldLoc(u.location) && solvePayment(state, seat, 0, 1, 'Mind')) {
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+    } else if (u.cardId === 'sfd-088-221' && isBattlefieldLoc(u.location) && solvePayment(state, seat, 1, 1, 'Mind')) {
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+    } else if (u.cardId === 'unl-030-219' && solvePayment(state, seat, 2, 1, 'Fury')) {
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+    } else if (u.cardId === 'ven-092a-166' && solvePayment(state, seat, 1, 0, 'Any')) {
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+    } else if (u.cardId === 'rad-112-167' && !u.exhausted && solvePayment(state, seat, 1, 0, 'Any')) {
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+    } else if (u.cardId === 'rad-114-167' && !(u.usedModesThisTurn || []).includes('riven_ready') && state.units.some((x) => x.controller === seat && x.uid !== u.uid && !x.exhausted) && state.units.some((x) => x.controller === seat && x.exhausted)) {
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
+    } else if (
+      !u.exhausted &&
+      isBattlefieldLoc(u.location) &&
+      state.battlefields[locToBfIndex(u.location)!].cardId === 'unl-213-219'
+    ) {
+      // Gardens of Becoming (`unl-213-219`): Units here have "Exhaust: Gain 1 XP"
+      actions.push({ type: 'ACTIVATE_UNIT', unitUid: u.uid });
     }
   }
 
@@ -1325,6 +1380,10 @@ export function apply(prev: GameState, action: Action): GameState {
       `${seatLabel(seat)} hid a card face-down at ${CARDS[state.battlefields[action.battlefieldIndex].cardId].fullName}.`,
       { battlefieldIndex: action.battlefieldIndex }
     );
+    // Bandle Scouts' Academy (`rad-157-167`): When you hide a card here, play a Gold gear token exhausted
+    if (state.battlefields[action.battlefieldIndex].cardId === 'rad-157-167') {
+      playGoldToken(state, seat, 'rad-157-167');
+    }
     return state;
   }
 
@@ -1365,6 +1424,8 @@ export function apply(prev: GameState, action: Action): GameState {
           accelerate: action.accelerate,
           extraCost: action.extraCost,
           repeat: action.repeat,
+          location: action.location,
+          sourceZone: action.sourceZone,
         });
 
     // Optional spend-buff free cast for Wallop / Call to Glory
@@ -1376,9 +1437,42 @@ export function apply(prev: GameState, action: Action): GameState {
       if (action.extraCost && card.cardId === 'unl-178-219' && (player.xp || 0) >= 3) {
         player.xp = (player.xp || 0) - 3;
       }
+      if (
+        action.extraCost &&
+        def.cardType === 'Spell' &&
+        player.legendCardId === 'rad-151-167' &&
+        !player.legendExhausted
+      ) {
+        const ready3 = state.units.filter((u) => u.controller === seat && !u.exhausted).slice(0, 3);
+        if (ready3.length < 3) return state;
+        player.legendExhausted = true;
+        for (const ru of ready3) exhaustUnit(state, ru, 'rad-151-167');
+      }
       const plan = solvePayment(state, seat, cost.energy, cost.power, cost.powerDomain, { isSpell: def.cardType === 'Spell', isGear: def.cardType === 'Gear', powerDomainsAllowed: cost.powerDomains });
       if (!plan) return state;
       executePayment(state, seat, plan, cost.powerDomain, cost.powerDomains);
+    }
+    // Hunters' Circle (`rad-163-167`) & Rakelstake (`rad-165-167`) Battlefield triggers on Unit/Gear play
+    if ((def.cardType === 'Unit' || def.cardType === 'Gear') && action.location && isBattlefieldLoc(action.location)) {
+      const playBf = state.battlefields[locToBfIndex(action.location)!];
+      if (playBf.cardId === 'rad-163-167' && !player.huntersCircleUsed) {
+        player.huntersCircleUsed = true;
+      }
+      if (playBf.cardId === 'rad-165-167' && !player.rakelstakeUsed) {
+        player.rakelstakeUsed = true;
+        doPredict(state, seat, 'rad-165-167');
+      }
+    }
+    // Ekko, Ingenious (`rad-061-167`): return a friendly unit to its owner's hand as additional cost
+    if (card.cardId === 'rad-061-167') {
+      const bounce = state.units.filter((u) => u.controller === seat).sort((a, b) => queryUnitMight(state, a) - queryUnitMight(state, b))[0];
+      if (bounce) {
+        const bIdx = state.units.findIndex((x) => x.uid === bounce.uid);
+        if (bIdx >= 0) state.units.splice(bIdx, 1);
+        if (!bounce.isToken) {
+          state.players[bounce.owner].hand.push({ uid: allocUid(state, 'c'), cardId: bounce.cardId, owner: bounce.owner, controller: bounce.owner });
+        }
+      }
     }
     if (def.cardType === 'Unit') {
       player.nextUnitDiscountEnergy = 0;
@@ -1479,6 +1573,10 @@ export function apply(prev: GameState, action: Action): GameState {
       }
       if (cost.energy >= 4) {
         player.spent4OnSpellThisTurn = true;
+        // Forgotten Library (`unl-211-219`): While you control this BF, spending 4+ Energy on a spell Predicts
+        if (state.battlefields.some((bf) => bf.controller === seat && bf.cardId === 'unl-211-219')) {
+          doPredict(state, seat, 'unl-211-219');
+        }
         if (player.legendCardId === 'unl-181-219') {
           player.jhinBanishedSpells = [...(player.jhinBanishedSpells || []), card];
           if (player.jhinBanishedSpells.length >= 4) {
@@ -1584,8 +1682,11 @@ export function apply(prev: GameState, action: Action): GameState {
       player.banishment.push(card);
     }
     state.chain.push(ci);
-    if (action.repeat && def.keywords.includes('Repeat')) {
+    if (action.repeat && (def.keywords.includes('Repeat') || player.nextSpellFreeRepeat)) {
+      player.nextSpellFreeRepeat = false;
       state.chain.push({ ...ci, uid: allocUid(state, 'ci'), label: `${def.fullName} (Repeat)` });
+    } else if (player.nextSpellFreeRepeat) {
+      player.nextSpellFreeRepeat = false;
     }
     state.chainPasses = 0;
 
@@ -1698,6 +1799,17 @@ export function apply(prev: GameState, action: Action): GameState {
       logEvent(state, seat, 'ABILITY_ACTIVATE', 'Fire Below the Mountain added +1 Gear Power.', { sourceCardId: player.legendCardId });
       return state;
     }
+    // Forge of the Fluft (`sfd-208-221`): Exhaust Legend without native activated ability to attach an Equipment
+    if (
+      !legDef.hasActivated &&
+      state.battlefields.some((bf) => bf.controller === seat && bf.cardId === 'sfd-208-221')
+    ) {
+      const eq = player.gear.find((g) => CARDS[g.cardId]?.isEquipment && !g.attachedToUnitUid) ?? player.gear.find((g) => CARDS[g.cardId]?.isEquipment);
+      const ally = state.units.find((u) => u.controller === seat);
+      if (eq && ally) attachEquipment(state, seat, eq, ally, 'sfd-208-221');
+      runCleanupAndDrain(state);
+      return state;
+    }
     logEvent(state, seat, 'ABILITY_ACTIVATE', `${seatLabel(seat)} activated ${legDef.fullName}.`, { sourceCardId: player.legendCardId });
     resolveChainEffect(state, {
       uid: allocUid(state, 'ab'),
@@ -1719,9 +1831,14 @@ export function apply(prev: GameState, action: Action): GameState {
     if (!gear) return state;
     const gDef = CARDS[gear.cardId];
     if (gDef.activatedExhausts && gear.exhausted) return state;
-    const plan = solvePayment(state, seat, gDef.activatedCostEnergy ?? 0, gDef.activatedCostPower ?? 0, 'Any');
+    const hasPiltovanDiscount =
+      !player.piltovanForgeUsed &&
+      state.battlefields.some((bf) => bf.controller === seat && bf.cardId === 'ven-161-166');
+    const gEnergy = Math.max(0, (gDef.activatedCostEnergy ?? 0) - (hasPiltovanDiscount ? 1 : 0));
+    const plan = solvePayment(state, seat, gEnergy, gDef.activatedCostPower ?? 0, 'Any');
     if (!plan) return state;
     executePayment(state, seat, plan, 'Any');
+    if (hasPiltovanDiscount && (gDef.activatedCostEnergy ?? 0) > 0) player.piltovanForgeUsed = true;
     if (gDef.activatedExhausts) gear.exhausted = true;
 
     // Resource-adding seals & Energy Conduit
@@ -1770,7 +1887,19 @@ export function apply(prev: GameState, action: Action): GameState {
     const unit = state.units.find((u) => u.uid === action.unitUid && u.controller === seat);
     if (!unit) return state;
     const uDef = CARDS[unit.cardId];
-    if (uDef.activatedExhausts) unit.exhausted = true;
+    // Gardens of Becoming (`unl-213-219`): Units here without native activated ability exhaust to Gain 1 XP
+    if (
+      !uDef.hasActivated &&
+      !unit.exhausted &&
+      isBattlefieldLoc(unit.location) &&
+      state.battlefields[locToBfIndex(unit.location)!].cardId === 'unl-213-219'
+    ) {
+      exhaustUnit(state, unit, 'unl-213-219');
+      gainXp(state, seat, 1, 'unl-213-219');
+      runCleanupAndDrain(state);
+      return state;
+    }
+    if (uDef.activatedExhausts) exhaustUnit(state, unit, unit.cardId);
     if (unit.cardId === 'ogs-014-024') {
       player.runePool.spellOnlyEnergy = (player.runePool.spellOnlyEnergy || 0) + 2;
       logEvent(state, seat, 'ABILITY_ACTIVATE', 'Lux, Crownguard added +2 Spell Energy.', { sourceCardId: unit.cardId, sourceUid: unit.uid, amount: 2 });

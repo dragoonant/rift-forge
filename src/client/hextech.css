@@ -193,7 +193,7 @@
   transition: border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
-.rf-bf-sanctum > *:not(.rf-bf-art-backdrop) {
+.rf-bf-sanctum > *:not(.rf-bf-art-backdrop):not(.rf-bf-hidden-split-overlay) {
   position: relative;
   z-index: 2;
 }

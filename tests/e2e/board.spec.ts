@@ -542,4 +542,83 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
 
     expect(errors).toEqual([]);
   });
+
+  test('Split-half purple Hidden drop zone & mobile scrolling Battlefield description ticker', async ({ browser }) => {
+    const ctx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const page = await ctx.newPage();
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').tap();
+    await page.getByTestId('btn-start-match').tap();
+    await passCoinFlip(page, true);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    if (await mullBtn.isVisible({ timeout: 3000 }).catch(() => false)) {
+      await mullBtn.tap();
+    }
+    await page.waitForTimeout(400);
+
+    // Seed controlled BF 0 with a long description + a Hidden card in hand + ready Runes
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.battlefields[0].cardId = 'rad-165-167'; // Long description: "For each player, the first time they play a unit or gear here each turn, they Predict."
+      save.state.battlefields[0].controller = 0;
+      save.state.battlefields[0].hiddenCards = [];
+      save.state.players[0].runes = [
+        { uid: 'r1', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+        { uid: 'r2', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+        { uid: 'r3', cardId: 'ogn-089-298', domain: 'Mind', exhausted: false },
+      ];
+      save.state.players[0].hand = [
+        { uid: 'hid-u1', cardId: 'ogn-097-298', owner: 0, controller: 0 }, // Blastcone Fae (Hidden unit!)
+      ];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').tap();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    // 1. Mobile Battlefield rule description is visible and auto-scrolls when overflowing!
+    const rule0 = page.getByTestId('bf-rule-0');
+    await expect(rule0).toBeVisible();
+    await expect(rule0).toHaveAttribute('data-scrolling', 'true');
+
+    // 2. Dragging the Hidden card reveals the 50/50 split overlay (left = deploy, right = purple hide)
+    const handCard = page.locator('[data-testid="player-hand"] .rf-card').first();
+    const cardBox = await handCard.boundingBox();
+    const bf0Box = await page.getByTestId('battlefield-0').boundingBox();
+    expect(cardBox && bf0Box).toBeTruthy();
+
+    await page.mouse.move(cardBox!.x + cardBox!.width / 2, cardBox!.y + cardBox!.height / 2);
+    await page.mouse.down();
+    // Move past drag threshold onto the purple right half of Battlefield I
+    const dropX = bf0Box!.x + bf0Box!.width * 0.78;
+    const dropY = bf0Box!.y + bf0Box!.height * 0.55;
+    await page.mouse.move(dropX, dropY, { steps: 6 });
+
+    await expect(page.getByTestId('bf-hidden-split-0')).toBeVisible();
+    await expect(page.getByTestId('bf-split-deploy-0')).toBeVisible();
+    await expect(page.getByTestId('bf-split-hide-0')).toBeVisible();
+    await page.screenshot({ path: path.join(OUT, 'battle-hidden-split.png') });
+
+    // Release on purple half -> card is hidden facedown at BF 0!
+    await page.mouse.up();
+    await expect(page.locator('[data-testid="player-hand"] .rf-card')).toHaveCount(0);
+    await expect(page.getByTestId('hidden-slot-0')).toContainText('Hidden:');
+
+    expect(errors).toEqual([]);
+    await ctx.close();
+  });
 });

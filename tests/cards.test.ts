@@ -196,6 +196,77 @@ describe('Per-Card & Legend Behaviour Tests (All 12 Origins Legends)', () => {
     expect(s2.players[0].gear.every((g) => !g.exhausted)).toBe(true);
   });
 
+  it('Riven, Broken Blade triggers modal choice on exhaust and tracks modes chosen this turn', () => {
+    const s0 = createGame({
+      seed: 23,
+      p0DeckId: 'jinx-zaun-rush',
+      p1DeckId: 'viktor-arcane-swarm',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    const riven = deployUnitFromCard(
+      s0,
+      0,
+      { uid: 'riven-bb', cardId: 'rad-043a-167', owner: 0, controller: 0 },
+      'base-0',
+      true
+    );
+    expect(riven.exhausted).toBe(false);
+    // Moving Riven exhausts her -> opens Riven, Broken Blade exhaust choice modal!
+    const s1 = apply(s0, { type: 'MOVE_UNITS', unitUids: [riven.uid], destination: 'bf-0' });
+    expect(s1.pendingChoice).not.toBeNull();
+    expect(s1.pendingChoice!.sourceCardId).toBe('rad-043a-167');
+    expect(s1.pendingChoice!.options.some((o) => o.id === 'buff')).toBe(true);
+    const s2 = apply(s1, { type: 'CHOOSE', choiceId: s1.pendingChoice!.id, selectedIds: ['buff'] });
+    const updated = s2.units.find((u) => u.uid === riven.uid)!;
+    expect(updated.buffs).toBe(1);
+    expect(updated.usedModesThisTurn).toContain('buff');
+  });
+
+  it('Zed, Without a Sound activated ability swaps locations with a friendly Shadow Clone', () => {
+    const s0 = createGame({
+      seed: 24,
+      p0DeckId: 'zed-shadow-clones',
+      p1DeckId: 'jinx-zaun-rush',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    s0.players[0].runes = [
+      { uid: 'rc1', cardId: 'ogn-166-298', domain: 'Chaos', exhausted: false },
+      { uid: 'rc2', cardId: 'ogn-166-298', domain: 'Chaos', exhausted: false },
+    ];
+    const zed = deployUnitFromCard(s0, 0, { uid: 'u-zed', cardId: 'ven-112-166', owner: 0, controller: 0 }, 'bf-0', false);
+    const clone = deployUnitFromCard(s0, 0, { uid: 'u-clone', cardId: 'tok-shadow-clone', owner: 0, controller: 0 }, 'base-0', false);
+    expect(legalActions(s0).some((a) => a.type === 'ACTIVATE_UNIT' && a.unitUid === zed.uid)).toBe(true);
+    const s1 = apply(s0, { type: 'ACTIVATE_UNIT', unitUid: zed.uid });
+    expect(s1.units.find((u) => u.uid === zed.uid)!.location).toBe('base-0');
+    expect(s1.units.find((u) => u.uid === clone.uid)!.location).toBe('bf-0');
+  });
+
+  it('Bandle Scouts Academy plays a Gold token when hiding there & Gardens of Becoming exhausts units for XP', () => {
+    const s0 = createGame({
+      seed: 25,
+      p0DeckId: 'teemo-bandle-ambush',
+      p1DeckId: 'jinx-zaun-rush',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    s0.battlefields[0].cardId = 'rad-157-167';
+    s0.battlefields[0].controller = 0;
+    s0.battlefields[1].cardId = 'unl-213-219';
+    s0.battlefields[1].controller = 0;
+    s0.players[0].hand.push({ uid: 'h-card', cardId: 'ogn-097-298', owner: 0, controller: 0 });
+    const ally = deployUnitFromCard(s0, 0, { uid: 'u-gard', cardId: 'ogn-052-298', owner: 0, controller: 0 }, 'bf-1', true);
+
+    const s1 = apply(s0, { type: 'HIDE_CARD', sourceZone: 'hand', cardUid: 'h-card', battlefieldIndex: 0 });
+    expect(s1.players[0].gear.some((g) => g.cardId === 'tok-gold' && g.exhausted)).toBe(true);
+
+    expect(legalActions(s1).some((a) => a.type === 'ACTIVATE_UNIT' && a.unitUid === ally.uid)).toBe(true);
+    const s2 = apply(s1, { type: 'ACTIVATE_UNIT', unitUid: ally.uid });
+    expect(s2.players[0].xp).toBe(1);
+    expect(s2.units.find((u) => u.uid === ally.uid)!.exhausted).toBe(true);
+  });
+
   it('every one of the 12 Origins decks creates cleanly and produces legal opening actions', () => {
     for (let i = 0; i < DECKS.length; i++) {
       const s = createGame({

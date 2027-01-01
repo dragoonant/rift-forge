@@ -133,6 +133,74 @@ export function notifyEmpower(state: GameState, seat: Seat, sourceCardId?: strin
   }
 }
 
+/**
+ * Predict: Look at the top 2 cards of your Main Deck; put any on bottom (choosing which stays on top).
+ */
+export function doPredict(state: GameState, seat: Seat, sourceCardId: string): void {
+  const player = state.players[seat];
+  if (player.mainDeck.length <= 1) return;
+  const top2 = player.mainDeck.slice(0, 2);
+  requestChoice(state, {
+    kind: 'select_target',
+    seat,
+    sourceCardId,
+    prompt: `${CARDS[sourceCardId]?.fullName ?? 'Predict'} — Predict: Choose which card stays on top of your Main Deck (the other goes to bottom)`,
+    min: 1,
+    max: 1,
+    options: top2.map((c) => ({
+      id: c.uid,
+      label: CARDS[c.cardId]?.fullName ?? c.cardId,
+      cardId: c.cardId,
+      uid: c.uid,
+      zone: 'deck' as const,
+    })),
+    resume: { op: 'predict_pick', sourceCardId },
+  });
+}
+
+/**
+ * Unified unit exhaust helper firing "When I / another friendly unit becomes exhausted" triggers:
+ * - Riven, Broken Blade (`rad-043a-167`): Choose unchosen mode (Buff / Spend buff to Stun / Spend buff to Ready)
+ * - Riven, Deserter (`rad-114-167`): +1 Might when another friendly unit becomes exhausted
+ * - Seraphine, Not Alone (`rad-sp5-005`): Play a 1M Recruit token to base when exhausted
+ */
+export function exhaustUnit(state: GameState, unit: BoardUnit, sourceCardId?: string): boolean {
+  if (unit.exhausted) return false;
+  unit.exhausted = true;
+  const seat = unit.controller;
+
+  // Riven, Deserter (`rad-114-167`): When another friendly unit becomes exhausted, +1 Might this turn
+  for (const other of state.units) {
+    if (other.controller === seat && other.uid !== unit.uid && other.cardId === 'rad-114-167') {
+      other.tempMightTurn += 1;
+      logEvent(state, seat, 'STAT_MOD', 'Riven, Deserter gained +1 Might this turn.', {
+        sourceCardId: other.cardId,
+        targetUid: other.uid,
+        amount: 1,
+      });
+    }
+  }
+
+  // Seraphine, Not Alone (`rad-sp5-005`): When I become exhausted, play a 1M Recruit token to base
+  if (unit.cardId === 'rad-sp5-005') {
+    playToken(state, seat, 'tok-recruit', baseOf(seat), false, unit.cardId);
+  }
+
+  // Riven, Broken Blade (`rad-043a-167`): When I become exhausted, choose one not yet chosen this turn
+  if (unit.cardId === 'rad-043a-167') {
+    queueTrigger(state, {
+      controller: seat,
+      sourceUid: unit.uid,
+      sourceCardId: unit.cardId,
+      effectId: 'trig-riven-broken-exhaust',
+      label: 'Riven, Broken Blade — Exhaust Trigger',
+    });
+  }
+
+  void sourceCardId;
+  return true;
+}
+
 export function detachEquipmentFromUnit(state: GameState, unitUid: string): void {
   for (const p of state.players) {
     for (const g of p.gear) {
@@ -994,7 +1062,7 @@ export function moveUnits(
     const origin = u.location;
     if (origin === destination) continue;
     const origBfIdx = locToBfIndex(origin);
-    if (opts.exhaust) u.exhausted = true;
+    if (opts.exhaust) exhaustUnit(state, u, opts.sourceCardId);
     u.location = destination;
     u.movedThisTurn += 1;
 
@@ -1271,6 +1339,15 @@ export function triggerOnPlayUnit(
     unit.customTags = [missing];
   } else if (unit.cardId === 'unl-194-219' && isBattlefieldLoc(unit.location)) {
     readyUnit(state, unit, unit.cardId);
+  } else if (unit.cardId === 'unl-028a-219' && opts?.extraPaid) {
+    // Pyke, Dockside Butcher: if paid +1 Power extra cost, ready me and +2 Might this turn
+    readyUnit(state, unit, unit.cardId);
+    unit.tempMightTurn += 2;
+    logEvent(state, seat, 'STAT_MOD', 'Pyke, Dockside Butcher entered Ready with +2 Might!', {
+      sourceCardId: unit.cardId,
+      targetUid: unit.uid,
+      amount: 2,
+    });
   } else if (unit.cardId === 'unl-196-219' || unit.cardId === 'rad-021-167') {
     readyUnit(state, unit, unit.cardId);
   } else if (unit.cardId === 'ven-023-166' && player.hand.length > 0) {
@@ -2101,6 +2178,14 @@ export function triggerOnHold(state: GameState, seat: Seat, bfIdx: 0 | 1): void 
   }
   if (bf.cardId === 'ven-165-166') {
     burnCards(state, seat, 3, bf.cardId);
+  }
+  if (bf.cardId === 'unl-216-219') {
+    // The Academy: When you hold here, give your next spell this turn Repeat equal to its base cost
+    player.nextSpellFreeRepeat = true;
+    logEvent(state, seat, 'TRIGGER_FIRE', 'The Academy granted Repeat to your next spell this turn!', {
+      sourceCardId: bf.cardId,
+      battlefieldIndex: bfIdx,
+    });
   }
   // Deploy Gear rule: When an opponent holds a Battlefield, kill your Deployed Gear there (Bombs explode!)
   const oppHold = opponentOf(seat);
@@ -3337,6 +3422,11 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       playGoldToken(state, seat, 'sfd-155-221');
       return;
     }
+    case 'dk-unl-172a-219': { // LeBlanc, Fragmented Deathknell: Draw 1 (or 2 during Beginning Phase)
+      const cnt = state.phase === 'BEGINNING' ? 2 : 1;
+      drawCards(state, seat, cnt, 'unl-172a-219');
+      return;
+    }
     case 'play-sfd-gem-jammer': {
       const pool = state.units.filter((u) => u.controller === seat);
       if (pool.length === 0) return;
@@ -3985,10 +4075,108 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       const exAlly = state.units.find((u) => u.controller === seat && u.exhausted);
       if (self && readyAlly && exAlly && !(self.usedModesThisTurn || []).includes('riven_ready')) {
         self.usedModesThisTurn = [...(self.usedModesThisTurn || []), 'riven_ready'];
-        readyAlly.exhausted = true;
-        self.tempMightTurn += 1;
+        exhaustUnit(state, readyAlly, 'rad-114-167');
         readyUnit(state, exAlly, 'rad-114-167');
       }
+      return;
+    }
+    case 'act-rad-021-167': { // Ekko, Revolutionary: Discard 1, 1E, 1P -> Banish me, then play me ready to base
+      const self = getUnit(state, item.sourceUid);
+      if (!self || player.hand.length === 0) return;
+      const plan = solvePayment(state, seat, 1, 1, 'Fury');
+      if (!plan) return;
+      executePayment(state, seat, plan, 'Fury');
+      discardCardFromHand(state, seat, player.hand[0].uid, 'rad-021-167');
+      const idx = state.units.findIndex((u) => u.uid === self.uid);
+      if (idx >= 0) state.units.splice(idx, 1);
+      deployUnitFromCard(
+        state,
+        seat,
+        { uid: allocUid(state, 'c'), cardId: 'rad-021-167', owner: self.owner, controller: seat },
+        baseOf(seat),
+        false
+      );
+      logEvent(state, seat, 'ABILITY_ACTIVATE', 'Ekko, Revolutionary banished himself and replayed ready to Base!', {
+        sourceCardId: 'rad-021-167',
+      });
+      return;
+    }
+    case 'act-ven-112-166': { // Zed, Without a Sound: 1E, 1P -> Swap locations with a friendly Shadow Clone
+      const self = getUnit(state, item.sourceUid);
+      const clone = state.units.find((u) => u.controller === seat && u.cardId === 'tok-shadow-clone');
+      if (!self || !clone) return;
+      const plan = solvePayment(state, seat, 1, 1, 'Chaos');
+      if (!plan) return;
+      executePayment(state, seat, plan, 'Chaos');
+      const locA = self.location;
+      const locB = clone.location;
+      moveUnits(state, [self], locB, { exhaust: false, sourceCardId: 'ven-112-166', movingSeat: seat });
+      moveUnits(state, [clone], locA, { exhaust: false, sourceCardId: 'ven-112-166', movingSeat: seat });
+      logEvent(state, seat, 'ABILITY_ACTIVATE', 'Zed, Without a Sound swapped places with his Shadow Clone!', {
+        sourceCardId: 'ven-112-166',
+      });
+      return;
+    }
+    case 'trig-riven-broken-exhaust': { // Riven, Broken Blade: Choose unchosen mode on exhaust
+      const self = getUnit(state, item.sourceUid);
+      if (!self) return;
+      const used = self.usedModesThisTurn || [];
+      const opts: Array<{ id: string; label: string; zone: 'mode' }> = [];
+      if (!used.includes('buff')) opts.push({ id: 'buff', label: 'Buff me (+1 Buff)', zone: 'mode' });
+      if (!used.includes('stun') && self.buffs > 0 && state.units.some((u) => u.controller === opp && !u.stunned)) {
+        opts.push({ id: 'stun', label: 'Spend my buff to Stun an enemy unit', zone: 'mode' });
+      }
+      if (!used.includes('ready') && self.buffs > 0 && self.exhausted) {
+        opts.push({ id: 'ready', label: 'Spend my buff to ready me', zone: 'mode' });
+      }
+      if (opts.length === 0) return;
+      requestChoice(state, {
+        kind: 'choose_mode',
+        seat,
+        sourceCardId: 'rad-043a-167',
+        prompt: 'Riven, Broken Blade — Choose one that has not been chosen this turn',
+        min: 1,
+        max: 1,
+        options: opts,
+        resume: { op: 'riven_broken_mode', selfUid: self.uid, sourceCardId: 'rad-043a-167' },
+      });
+      return;
+    }
+    case 'trig-diana-showdown': { // Diana, Lunari: Pay 1E -> Predict, then reveal top card; if Spell, draw it
+      if (!solvePayment(state, seat, 1, 0, 'Any') || player.mainDeck.length === 0) return;
+      requestChoice(state, {
+        kind: 'choose_mode',
+        seat,
+        sourceCardId: 'unl-079-219',
+        prompt: 'Diana, Lunari — Pay 1 Energy to Predict and draw top card if Spell?',
+        min: 1,
+        max: 1,
+        options: [
+          { id: 'yes', label: 'Pay 1 Energy — Predict & Reveal Top Card', zone: 'mode' },
+          { id: 'no', label: 'Decline', zone: 'mode' },
+        ],
+        resume: { op: 'diana_showdown_pay', sourceCardId: 'unl-079-219' },
+      });
+      return;
+    }
+    case 'trig-lady-of-clockwork': { // Lady of Clockwork: Pay 1E at start of Main Phase to animate a friendly Gear
+      if (player.gear.length === 0 || !solvePayment(state, seat, 1, 0, 'Any')) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'rad-145-167',
+        prompt: 'Lady of Clockwork — Optionally pay 1 Energy to animate a friendly Gear into a Unit (Might = Energy cost)',
+        min: 0,
+        max: 1,
+        options: player.gear.map((g) => ({
+          id: g.uid,
+          label: `${CARDS[g.cardId]?.fullName ?? g.cardId} (${Math.max(1, CARDS[g.cardId]?.energy ?? 1)}M)`,
+          cardId: g.cardId,
+          uid: g.uid,
+          zone: 'board' as const,
+        })),
+        resume: { op: 'lady_clockwork_pick', sourceCardId: 'rad-145-167' },
+      });
       return;
     }
     case 'trig-jayce-hammer-ready': {
@@ -4602,6 +4790,128 @@ export function resumePendingChoice(
         buffUnit(state, self, srcId);
         readyUnit(state, self, srcId);
       }
+      return;
+    }
+    case 'riven_broken_mode': {
+      const self = getUnit(state, String(r.selfUid));
+      if (!self) return;
+      const pick = selectedIds[0];
+      self.usedModesThisTurn = [...(self.usedModesThisTurn || []), pick];
+      if (pick === 'buff') {
+        buffUnit(state, self, 'rad-043a-167');
+      } else if (pick === 'stun' && self.buffs > 0) {
+        self.buffs -= 1;
+        const foe = state.units.find((u) => u.controller === opp && !u.stunned);
+        if (foe) stunUnit(state, foe, seat, 'rad-043a-167');
+      } else if (pick === 'ready' && self.buffs > 0) {
+        self.buffs -= 1;
+        readyUnit(state, self, 'rad-043a-167');
+      }
+      return;
+    }
+    case 'predict_pick': {
+      const keepUid = selectedIds[0];
+      const top2 = player.mainDeck.slice(0, 2);
+      if (top2.length >= 2) {
+        const chosenIdx = top2.findIndex((c) => c.uid === keepUid);
+        const kept = top2[chosenIdx >= 0 ? chosenIdx : 0];
+        const bottom = top2[chosenIdx === 1 ? 0 : 1];
+        player.mainDeck.splice(0, 2, kept);
+        player.mainDeck.push(bottom);
+        logEvent(state, seat, 'TRIGGER_FIRE', `${seatLabel(seat)} Predicted (kept top card, recycled 1 to bottom).`, {
+          sourceCardId: srcId,
+        });
+      }
+      if (r.drawIfSpell) {
+        const top = player.mainDeck[0];
+        if (top && CARDS[top.cardId]?.cardType === 'Spell') {
+          player.mainDeck.shift();
+          player.hand.push(top);
+          logEvent(state, seat, 'DRAW', `Diana, Lunari revealed & drew ${CARDS[top.cardId].fullName}!`, {
+            sourceCardId: 'unl-079-219',
+            targetCardId: top.cardId,
+          });
+        }
+      }
+      return;
+    }
+    case 'diana_showdown_pay': {
+      if (selectedIds[0] !== 'yes') return;
+      const plan = solvePayment(state, seat, 1, 0, 'Any');
+      if (!plan) return;
+      executePayment(state, seat, plan, 'Any');
+      if (player.mainDeck.length >= 2) {
+        const top2 = player.mainDeck.slice(0, 2);
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'unl-079-219',
+          prompt: 'Diana, Lunari — Predict: Choose which card stays on top (drawn if Spell!)',
+          min: 1,
+          max: 1,
+          options: top2.map((c) => ({
+            id: c.uid,
+            label: CARDS[c.cardId]?.fullName ?? c.cardId,
+            cardId: c.cardId,
+            uid: c.uid,
+            zone: 'deck' as const,
+          })),
+          resume: { op: 'predict_pick', sourceCardId: 'unl-079-219', drawIfSpell: true },
+        });
+      } else if (player.mainDeck.length === 1 && CARDS[player.mainDeck[0].cardId]?.cardType === 'Spell') {
+        const top = player.mainDeck.shift()!;
+        player.hand.push(top);
+        logEvent(state, seat, 'DRAW', `Diana, Lunari revealed & drew ${CARDS[top.cardId].fullName}!`, {
+          sourceCardId: 'unl-079-219',
+          targetCardId: top.cardId,
+        });
+      }
+      return;
+    }
+    case 'lady_clockwork_pick': {
+      if (selectedIds.length === 0) return;
+      const gear = player.gear.find((g) => g.uid === selectedIds[0]);
+      if (!gear) return;
+      const plan = solvePayment(state, seat, 1, 0, 'Any');
+      if (!plan) return;
+      executePayment(state, seat, plan, 'Any');
+      // Replace any previously animated Clockwork Gear unit
+      for (let i = state.units.length - 1; i >= 0; i--) {
+        if (state.units[i].controller === seat && state.units[i].uid.startsWith('cw-gear-')) {
+          state.units.splice(i, 1);
+        }
+      }
+      const gDef = CARDS[gear.cardId];
+      const might = Math.max(1, gDef?.energy ?? 1);
+      const cwUnit: BoardUnit = {
+        uid: `cw-gear-${allocUid(state, 'u')}`,
+        cardId: gear.cardId,
+        owner: seat,
+        controller: seat,
+        location: gear.location ?? baseOf(seat),
+        exhausted: gear.exhausted,
+        damage: 0,
+        buffs: 0,
+        stunned: false,
+        movedThisTurn: 0,
+        isToken: true,
+        tempMightTurn: might,
+        tempMightCombat: 0,
+        tempKeywordsTurn: [],
+        tempAssaultTurn: 0,
+        tempDeflectTurn: 0,
+        tempShieldTurn: 0,
+        tempShieldCombat: 0,
+        combatRole: 'none',
+      };
+      state.units.push(cwUnit);
+      logEvent(
+        state,
+        seat,
+        'ABILITY_ACTIVATE',
+        `Lady of Clockwork animated ${gDef?.fullName ?? gear.cardId} into a ${might}-Might unit!`,
+        { sourceCardId: 'rad-145-167', targetCardId: gear.cardId, targetUid: cwUnit.uid }
+      );
       return;
     }
     case 'jayce_hammer_mode': {
