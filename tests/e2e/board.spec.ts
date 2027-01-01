@@ -484,6 +484,7 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
       save.state.turnPlayer = 0;
       save.state.phase = 'MAIN';
       save.state.pendingChoice = null;
+      save.state.players[0].hand = [];
       save.state.players[1].hand = [];
       save.state.players[1].championZone = null;
       save.state.players[0].legendEmpowered = false;
@@ -647,6 +648,75 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     expect(fhdTile).not.toBeNull();
     expect(fhdTile!.width).toBeGreaterThanOrEqual(96);
     await page.screenshot({ path: path.join(OUT, 'picker-fhd.png') });
+
+    expect(errors).toEqual([]);
+  });
+
+  test('Keeper of the Hammer & XP/Hunt units display live XP progress badges on board', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').click();
+    await page.getByTestId('set-tab-unl').click();
+    await page.getByTestId('roster-tile-poppy-keeper-fortress').click();
+    await page.getByTestId('btn-start-match').click();
+    await passCoinFlip(page, false);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
+    await mullBtn.click();
+    await page.waitForTimeout(400);
+
+    // Verify Keeper of the Hammer starts with 0/3 XP badge visible right under YOUR LEGEND
+    await expect(page.getByTestId('legend-xp-pill-0')).toBeVisible();
+    await expect(page.getByTestId('legend-xp-pill-0')).toContainText('0/3 XP');
+
+    // Seed 2 XP + Mosstomper (Hunt 2 / Level 3) on board -> verify both Legend and Unit show live XP!
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.players[0].xp = 2;
+      save.state.units = [
+        {
+          uid: 'moss-1',
+          cardId: 'unl-047-219', // Mosstomper (Hunt 2 / Level 3)
+          owner: 0,
+          controller: 0,
+          location: 'base-0',
+          exhausted: false,
+          damage: 0,
+          buffs: 0,
+          stunned: false,
+          movedThisTurn: 0,
+          isToken: false,
+          tempMightTurn: 0,
+          tempMightCombat: 0,
+          tempKeywordsTurn: [],
+          tempAssaultTurn: 0,
+          tempDeflectTurn: 0,
+          tempShieldTurn: 0,
+          tempShieldCombat: 0,
+          combatRole: 'none',
+        },
+      ];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').click();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    await expect(page.getByTestId('legend-xp-pill-0')).toContainText('2/3 XP');
+    const unitXp = page.getByTestId('unit-xp-pill').first();
+    await expect(unitXp).toBeVisible();
+    await expect(unitXp).toContainText('2/3 XP');
+    await page.screenshot({ path: path.join(OUT, 'battle-xp-badges.png') });
 
     expect(errors).toEqual([]);
   });

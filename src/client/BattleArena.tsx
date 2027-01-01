@@ -40,7 +40,7 @@ import { BattlefieldRuleTicker } from './BattlefieldRuleTicker.tsx';
 import { BattlefieldUnitRow, type UnitStackGroup } from './BattlefieldUnitRow.tsx';
 import { ArenaBackdrop, HexcoreConduit, PileStack } from './BoardParts.tsx';
 import { CardBack } from './CardBack.tsx';
-import { CardFace, type ZoomRequest } from './CardFace.tsx';
+import { CardFace, formatXpBadge, isXpCardDef, type ZoomRequest } from './CardFace.tsx';
 import type { ArrowLine } from './CombatArrows.tsx';
 import { CombatForecastModal } from './CombatForecastModal.tsx';
 import { DomainIcon } from './DomainIcon.tsx';
@@ -782,6 +782,7 @@ export function BattleArena({
           cardId={u.cardId}
           unit={u}
           liveMight={might}
+          ownerXp={state.players[u.controller].xp ?? 0}
           compact={!opts?.inModal}
           playable={canMove || canAct || canEquipTarget}
           className={canMove || canAct || canEquipTarget ? 'rf-unit-playable-card' : ''}
@@ -1041,13 +1042,29 @@ export function BattleArena({
                 cardId={p1.legendCardId}
                 compact
                 exhausted={p1.legendExhausted}
+                ownerXp={isXpCardDef(CARDS[p1.legendCardId]) || (p1.xp ?? 0) > 0 ? (p1.xp ?? 0) : undefined}
                 className={p1.legendEmpowered ? 'rf-legend-is-empowered' : ''}
                 onInspect={onInspect}
               />
-              {p1.legendEmpowered && (
-                <span className="rf-legend-empowered-tag" data-testid="legend-empowered-pill-1">
-                  ★ EMP
-                </span>
+              {(p1.legendEmpowered || isXpCardDef(CARDS[p1.legendCardId]) || (p1.xp ?? 0) > 0) && (
+                <div className="rf-legend-action-pills">
+                  {p1.legendEmpowered && (
+                    <span className="rf-legend-empowered-tag" data-testid="legend-empowered-pill-1">
+                      ★ EMP
+                    </span>
+                  )}
+                  {(isXpCardDef(CARDS[p1.legendCardId]) || (p1.xp ?? 0) > 0) && (() => {
+                    const badge = formatXpBadge(p1.legendCardId, p1.xp ?? 0);
+                    return (
+                      <span
+                        className={`rf-legend-xp-tag ${badge.maxed ? 'is-ready' : ''}`}
+                        data-testid="legend-xp-pill-1"
+                      >
+                        ✦ {badge.label}
+                      </span>
+                    );
+                  })()}
+                </div>
               )}
             </div>
             <div className="rf-zone-mini-card">
@@ -1076,6 +1093,7 @@ export function BattleArena({
                 cardId={p0.legendCardId}
                 compact
                 exhausted={p0.legendExhausted}
+                ownerXp={isXpCardDef(CARDS[p0.legendCardId]) || (p0.xp ?? 0) > 0 ? (p0.xp ?? 0) : undefined}
                 playable={canUseLegend}
                 className={[
                   canUseLegend ? 'rf-legend-ability-ready' : '',
@@ -1085,13 +1103,24 @@ export function BattleArena({
                   .join(' ')}
                 onInspect={onInspect}
               />
-              {(p0.legendEmpowered || canActivateLegend || canEmpowerLegend) && (
+              {(p0.legendEmpowered || canActivateLegend || canEmpowerLegend || isXpCardDef(CARDS[p0.legendCardId]) || (p0.xp ?? 0) > 0) && (
                 <div className="rf-legend-action-pills">
                   {p0.legendEmpowered && (
                     <span className="rf-legend-empowered-tag" data-testid="legend-empowered-pill-0">
                       ★ EMP
                     </span>
                   )}
+                  {(isXpCardDef(CARDS[p0.legendCardId]) || (p0.xp ?? 0) > 0) && (() => {
+                    const badge = formatXpBadge(p0.legendCardId, p0.xp ?? 0);
+                    return (
+                      <span
+                        className={`rf-legend-xp-tag ${badge.maxed ? 'is-ready' : ''}`}
+                        data-testid="legend-xp-pill-0"
+                      >
+                        ✦ {badge.label}
+                      </span>
+                    );
+                  })()}
                   {canActivateLegend && (
                     <button
                       type="button"
@@ -1178,6 +1207,7 @@ export function BattleArena({
               <span className="rf-zone-label">OPPONENT BASE</span>
               <span className="rf-res-summary">
                 ⚡ {p1Energy} Energy • Runes {p1.runes.length} (Deck {p1.runeDeck.length})
+                {(isXpCardDef(CARDS[p1.legendCardId]) || (p1.xp ?? 0) > 0) && ` • ✦ ${p1.xp ?? 0} XP`}
               </span>
             </div>
             <div className="rf-base-contents">
@@ -1463,6 +1493,7 @@ export function BattleArena({
               <span className="rf-zone-label">YOUR BASE</span>
               <span className="rf-res-summary">
                 ⚡ {p0Energy} Energy • Runes {p0.runes.length} • Pool: {p0.runePool.energy}E / {totalAvailablePower(state, 0, 'Any')}P avail
+                {(isXpCardDef(CARDS[p0.legendCardId]) || (p0.xp ?? 0) > 0) && ` • ✦ ${p0.xp ?? 0} XP`}
               </span>
               {selectedSquad.length > 0 && (
                 <span className="rf-squad-hint">

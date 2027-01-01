@@ -12,15 +12,49 @@ export interface ZoomRequest {
   pointerY?: number;
   unit?: BoardUnit;
   liveMight?: number;
+  ownerXp?: number;
   fromTouch?: boolean;
   fromHand?: boolean;
   pinned?: boolean;
+}
+
+export function isXpCardDef(def: CardDef | undefined): boolean {
+  if (!def) return false;
+  return (
+    def.keywords.includes('Hunt') ||
+    (def.huntValue ?? 0) > 0 ||
+    /\bXP\b|\bLevel\s+\d/i.test(def.rulesText || '')
+  );
+}
+
+export function formatXpBadge(cardId: string, xp: number): { label: string; maxed: boolean } {
+  const thresholds: Record<string, number[]> = {
+    'unl-203-219': [3], // Keeper of the Hammer: Spend 3 XP
+    'unl-201-219': [1, 2], // Voidreaver: Spend 1 / 2 XP
+    'unl-191-219': [6, 11], // Wuju Master: Level 6 / Level 11
+    'unl-047-219': [3], // Mosstomper: Level 3
+    'unl-113-219': [6], // Master Yi, Tempered: Level 6
+    'unl-059-219': [3, 6, 11, 16], // Master Yi, Unstoppable
+    'unl-119-219': [3], // Kha'Zix, Evolving Hunter: Spend 3 XP
+    'unl-178-219': [3], // Poppy, Defender of the Meek: Spend 3 XP
+  };
+  const list = thresholds[cardId];
+  if (!list || list.length === 0) {
+    return { label: `${xp} XP`, maxed: xp > 0 };
+  }
+  const next = list.find((t) => xp < t);
+  if (next === undefined) {
+    return { label: `★ ${xp} XP`, maxed: true };
+  }
+  const hitAny = list.some((t) => xp >= t);
+  return { label: `${hitAny ? '★ ' : ''}${xp}/${next} XP`, maxed: hitAny };
 }
 
 interface CardFaceProps {
   cardId: string;
   unit?: BoardUnit;
   liveMight?: number;
+  ownerXp?: number;
   compact?: boolean;
   exhausted?: boolean;
   playable?: boolean;
@@ -39,6 +73,7 @@ export function CardFace({
   cardId,
   unit,
   liveMight,
+  ownerXp,
   compact = false,
   exhausted = false,
   playable = false,
@@ -84,6 +119,7 @@ export function CardFace({
       pointerY: e.clientY,
       unit,
       liveMight: displayMight,
+      ownerXp,
       fromTouch: false,
       fromHand,
     });
@@ -112,6 +148,7 @@ export function CardFace({
         pointerY: touchY,
         unit,
         liveMight: displayMight,
+        ownerXp,
         fromTouch: true,
         fromHand,
       });
@@ -243,6 +280,17 @@ export function CardFace({
         <div className="rf-buff-pill">+{unit.buffs}</div>
       )}
       {unit && unit.empowered && <div className="rf-emp-pill">★ EMP</div>}
+      {unit && ownerXp !== undefined && isXpCardDef(def) && (() => {
+        const badge = formatXpBadge(cardId, ownerXp);
+        return (
+          <div
+            className={`rf-xp-pill ${badge.maxed ? 'is-ready' : ''}`}
+            data-testid="unit-xp-pill"
+          >
+            {badge.label}
+          </div>
+        );
+      })()}
       {unit && unit.stunned && <div className="rf-stun-tag">STUN</div>}
       {def.isChampion && !compact && <div className="rf-champ-ribbon">CHAMPION</div>}
       {def.isSignature && !compact && <div className="rf-sig-ribbon">SIGNATURE</div>}

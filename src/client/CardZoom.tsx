@@ -157,16 +157,17 @@ export function CardZoom({
             {def.tags.length > 0 && <span>• {def.tags.join(', ')}</span>}
           </div>
 
-          {req.unit && (
+          {(req.unit || (req.ownerXp !== undefined && req.ownerXp >= 0)) && (
             <div className="rf-zoom-status">
-              <span>Status: {req.unit.exhausted ? 'Exhausted' : 'Ready'}</span>
-              {req.unit.empowered && <span className="rf-st-emp">★ Empowered</span>}
-              {req.unit.buffs > 0 && <span className="rf-st-buff">+{req.unit.buffs} Buff</span>}
-              {req.unit.damage > 0 && <span className="rf-st-dmg">{req.unit.damage} Dmg</span>}
-              {req.unit.stunned && <span className="rf-st-stun">Stunned</span>}
-              {req.unit.tempAssaultTurn > 0 && <span className="rf-st-buff">Assault +{req.unit.tempAssaultTurn}</span>}
-              {(req.unit.tempDeflectTurn ?? 0) > 0 && <span className="rf-st-emp">Deflect +{req.unit.tempDeflectTurn}</span>}
-              {req.unit.tempKeywordsTurn.map((kw) => (
+              {req.unit && <span>Status: {req.unit.exhausted ? 'Exhausted' : 'Ready'}</span>}
+              {req.ownerXp !== undefined && <span className="rf-st-xp">✦ {req.ownerXp} XP</span>}
+              {req.unit?.empowered && <span className="rf-st-emp">★ Empowered</span>}
+              {req.unit && req.unit.buffs > 0 && <span className="rf-st-buff">+{req.unit.buffs} Buff</span>}
+              {req.unit && req.unit.damage > 0 && <span className="rf-st-dmg">{req.unit.damage} Dmg</span>}
+              {req.unit?.stunned && <span className="rf-st-stun">Stunned</span>}
+              {req.unit && req.unit.tempAssaultTurn > 0 && <span className="rf-st-buff">Assault +{req.unit.tempAssaultTurn}</span>}
+              {req.unit && (req.unit.tempDeflectTurn ?? 0) > 0 && <span className="rf-st-emp">Deflect +{req.unit.tempDeflectTurn}</span>}
+              {req.unit?.tempKeywordsTurn.map((kw) => (
                 <span key={kw} className="rf-st-buff">{kw}</span>
               ))}
             </div>
