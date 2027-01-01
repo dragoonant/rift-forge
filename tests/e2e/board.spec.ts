@@ -904,4 +904,74 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
 
     expect(errors).toEqual([]);
   });
+
+  test('Flow spells in Trash light up FLOW badge, cast from Trash viewer, and move to Banishment', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').click();
+    await page.getByTestId('set-tab-ven').click();
+    await page.getByTestId('roster-tile-zed-shadow-clones').click();
+    await page.getByTestId('btn-start-match').click();
+    await passCoinFlip(page, false);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
+    await mullBtn.click();
+    await page.waitForTimeout(400);
+
+    // Seed Death Mark (`ven-144-166`, Flow 1E / 2P Fury+Chaos) into P0's Trash + matching ready Runes
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.chain = [];
+      save.state.players[0].hand = [];
+      save.state.players[1].hand = [];
+      save.state.players[0].trash = [{ uid: 'flow-dm-1', cardId: 'ven-144-166', owner: 0, controller: 0 }];
+      save.state.players[0].banishment = [];
+      save.state.players[0].runes = [
+        { uid: 'rf1', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false },
+        { uid: 'rc1', cardId: 'ogn-166-298', domain: 'Chaos', exhausted: false },
+      ];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').click();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    // 1. Pulsing FLOW (1) badge appears right on Your Trash pile!
+    const flowBadge = page.getByTestId('trash-flow-badge');
+    await expect(flowBadge).toBeVisible();
+    await expect(flowBadge).toContainText('FLOW (1)');
+    await flowBadge.click();
+
+    // 2. Trash viewer opens with Cast Flow button -> clicking casts Death Mark from Trash!
+    const castFlowBtn = page.getByTestId('btn-play-flow-flow-dm-1');
+    await expect(castFlowBtn).toBeVisible();
+    await expect(castFlowBtn).toContainText('Cast Flow (1E / 2P)');
+    await castFlowBtn.click();
+
+    // 3. Death Mark resolves (creating Shadow Clone token) and is Banished!
+    await expect(page.getByTestId('pile-viewer')).toBeHidden();
+    const skipBackdrop = page.getByTestId('chain-beat-skip-backdrop');
+    if (await skipBackdrop.isVisible({ timeout: 1500 }).catch(() => false)) {
+      await skipBackdrop.click({ position: { x: 160, y: 160 } });
+    }
+    await expect(flowBadge).toBeHidden();
+    const banishCount = await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) return 0;
+      return JSON.parse(raw).state.players[0].banishment.filter((c: { uid: string }) => c.uid === 'flow-dm-1').length;
+    });
+    expect(banishCount).toBe(1);
+
+    expect(errors).toEqual([]);
+  });
 });

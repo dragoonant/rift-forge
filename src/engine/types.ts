@@ -303,6 +303,9 @@ export interface ChainItem {
   targetsDeclared?: boolean;
   awaitingTargets?: boolean;
   declaredResume?: Record<string, unknown>;
+  banishOnLeaveChain?: boolean;
+  deflectPaid?: boolean;
+  needsTargetDecl?: boolean;
   extraPaid?: boolean;
   extraValue?: number;
   mode?: string;
@@ -327,6 +330,8 @@ export interface ShowdownState {
   excessAtkDmg?: number;
   attackerAssignments: Record<string, number>;
   defenderAssignments: Record<string, number>;
+  attackerOrder?: string[];
+  defenderOrder?: string[];
 }
 
 export interface ChoiceOption {
@@ -486,6 +491,7 @@ export interface GameState {
   showdown: ShowdownState | null;
   pendingChoice: PendingChoice | null;
   pendingQueue: QueuedTrigger[];
+  phaseResume?: 'after_awaken' | 'after_beginning' | 'after_ending' | null;
   winner: Seat | null;
   winReason: string | null;
   nextUid: number;

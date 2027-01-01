@@ -38,12 +38,18 @@ describe('Per-Card & Legend Behaviour Tests (All 12 Origins Legends)', () => {
     expect(queryUnitMight(s2, buffed)).toBe(3);
   });
 
-  it('Volibear Legend (Relentless Storm) channels 1 exhausted rune when playing a Mighty (5+) unit', () => {
+  it('Volibear Legend (Relentless Storm) offers optional exhaust to channel 1 exhausted rune when playing a Mighty (5+) unit', () => {
     const s0 = createGame({ seed: 13, p0DeckId: 'volibear-storm-titans', p1DeckId: 'jinx-zaun-rush', firstPlayer: 0, skipMulligan: true });
+    s0.players[1].hand = [];
+    s0.players[0].hand = [{ uid: 'v1', cardId: 'ogn-001-298', owner: 0, controller: 0 }]; // Blazing Scorcher 5M
+    s0.players[0].runePool.energy = 8;
+    s0.players[0].runePool.anyPower = 3;
     const runesBefore = s0.players[0].runes.length;
-    deployUnitFromCard(s0, 0, { uid: 'v1', cardId: 'ogn-001-298', owner: 0, controller: 0 }, 'base-0', false); // Blazing Scorcher 5M
-    expect(s0.players[0].legendExhausted).toBe(true);
-    expect(s0.players[0].runes.length).toBe(runesBefore + 1);
+    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'v1', location: 'base-0', accelerate: false });
+    expect(s1.pendingChoice?.sourceCardId).toBe('ogn-249-298');
+    const s2 = apply(s1, { type: 'CHOOSE', choiceId: s1.pendingChoice!.id, selectedIds: ['yes'] });
+    expect(s2.players[0].legendExhausted).toBe(true);
+    expect(s2.players[0].runes.length).toBe(runesBefore + 1);
   });
 
   it('Jinx Legend (Loose Cannon) draws 1 at Beginning Phase when holding <= 1 card', () => {
@@ -132,7 +138,9 @@ describe('Per-Card & Legend Behaviour Tests (All 12 Origins Legends)', () => {
         firstPlayer: 0,
         skipMulligan: true,
       });
-      // Deploy Jayce, Hammer in Hand (enters exhausted)
+      // Deploy Jayce, Hammer in Hand (enters exhausted); clear both hands so no Reaction holds up the Awaken trigger on the Chain
+      s0.players[0].hand = [];
+      s0.players[1].hand = [];
       const jayce = deployUnitFromCard(
         s0,
         0,
@@ -141,14 +149,17 @@ describe('Per-Card & Legend Behaviour Tests (All 12 Origins Legends)', () => {
         false
       );
       expect(jayce.exhausted).toBe(true);
-      // End P0 turn, end P1 turn -> P0 Awaken Phase readies Jayce -> choice prompt opens!
+      // End P0 turn, end P1 turn -> P0 Awaken Phase readies Jayce -> choice prompt opens IN AWAKEN PHASE!
       const s1 = apply(s0, { type: 'END_TURN' });
+      s1.players[1].hand = []; // Clear card P1 drew on T2
       const s2 = apply(s1, { type: 'END_TURN' });
+      expect(s2.phase).toBe('AWAKEN');
       expect(s2.pendingChoice).not.toBeNull();
       expect(s2.pendingChoice!.sourceCardId).toBe('ven-088-166');
       expect(s2.pendingChoice!.options.map((o) => o.id)).toEqual(['assault', 'deflect', 'ganking']);
 
       const s3 = apply(s2, { type: 'CHOOSE', choiceId: s2.pendingChoice!.id, selectedIds: [pick] });
+      expect(s3.phase).toBe('MAIN'); // Resumed smoothly through Beginning -> Channel -> Draw -> Main!
       check(s3, jayce.uid);
 
       // End P0 turn -> temporary bonus expires cleanly

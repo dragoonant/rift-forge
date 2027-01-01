@@ -964,28 +964,42 @@ function choiceOptionBonus(
   const opp = opponentOf(seat);
   const rawOp = String(choice.resume?.op ?? '');
   const declaredOp = String((choice.resume?.declaredResume as Record<string, unknown> | undefined)?.op ?? '');
-  const op = rawOp === 'lock_chain_targets' && declaredOp ? declaredOp : rawOp;
+  const op = (rawOp === 'lock_chain_targets' || rawOp === 'lock_chain_first_of_two') && declaredOp ? declaredOp : rawOp;
   const promptLower = choice.prompt.toLowerCase();
   const isDiscard = op.includes('discard') || promptLower.includes('discard');
   const isRecycleTrash = op.includes('recycle') && choice.options.some((o) => o.zone === 'trash');
   const isBuff = op.includes('buff') || promptLower.includes('buff');
-  const isSelfSac = op === 'cull_self' || op.includes('sacrifice') || promptLower.includes('your units to sacrifice');
+  const isSelfSac = op === 'cull_self' || op === 'cost_cruel_patron_sac' || op === 'cost_ekko_bounce' || op.includes('sacrifice') || promptLower.includes('your units to sacrifice');
   const isHiddenBlade = op === 'hidden_blade';
   const isSolariChief = choice.sourceCardId === 'ogn-225-298';
-  const isHarmTarget = op === 'dmg_unit' || op === 'dmg_units_all' || op === 'multi_dmg' || op === 'kill_unit_final' || op === 'guillotine' || op === 'zenith_blade';
+  const isHarmTarget =
+    op === 'dmg_unit' ||
+    op === 'dmg_units_all' ||
+    op === 'multi_dmg' ||
+    op === 'falling_star_pair' ||
+    op === 'kill_unit_final' ||
+    op === 'guillotine' ||
+    op === 'zenith_blade' ||
+    op === 'sfd_arcane_shift_locked' ||
+    op === 'shuriken_flip_locked' ||
+    op === 'sfd_blood_money' ||
+    op === 'sfd_hostile_takeover';
   const isCounterTarget = op === 'counter_chain_item' || op === 'counter_spell';
   const isPositiveMod =
     op === 'mod_might' ||
     op === 'mod_might_multi' ||
+    op === 'sfd_boost_might' ||
     op === 'en_garde' ||
     op === 'block_spell' ||
     op === 'ready_unit' ||
     op === 'give_assault' ||
     op === 'give_shield' ||
     op === 'fortified_shield' ||
+    op === 'highlander_save' ||
+    op === 'sfd_counter_strike' ||
     promptLower.includes('shield 2') ||
     promptLower.includes('gain shield');
-  const isNegativeMod = op === 'debuff_might' || op === 'stun_unit' || op === 'bounce_unit' || op === 'move_to_base' || op === 'moonfall_pull';
+  const isNegativeMod = op === 'debuff_might' || op === 'stun_unit' || op === 'bounce_unit' || op === 'move_to_base' || op === 'moonfall_pull' || op === 'shadow_dash_pull';
 
   let bonus = 0;
 

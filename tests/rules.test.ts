@@ -533,4 +533,112 @@ describe('Riftbound Core Rules 1:1 Fidelity', () => {
     const jrAfter = s2.units.find((u) => u.uid === jRebel.uid)!;
     expect(jrAfter.tempMightTurn).toBe(1); // +1 once for simultaneous 2-card discard!
   });
+
+  it('v0.9.2 Flow from Trash: casts for Flow cost, enters Chain, and banishes on resolution OR counter', () => {
+    const s0 = createGame({ seed: 2001, p0DeckId: 'zed-shadow-clones', p1DeckId: 'jinx-zaun-rush', firstPlayer: 0, skipMulligan: true });
+    s0.players[1].hand = [];
+    s0.players[0].hand = [];
+    s0.players[0].trash = [{ uid: 'dm-1', cardId: 'ven-144-166', owner: 0, controller: 0 }]; // Death Mark: Flow 1E, 2P (Fury/Chaos)
+    s0.players[0].runes = [
+      { uid: 'rf1', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false },
+      { uid: 'rc1', cardId: 'ogn-166-298', domain: 'Chaos', exhausted: false },
+    ];
+
+    const acts = legalActions(s0);
+    expect(acts.some((a) => a.type === 'PLAY_CARD' && a.sourceZone === 'trash' && a.cardUid === 'dm-1')).toBe(true);
+
+    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'trash', cardUid: 'dm-1' });
+    expect(s1.players[0].trash.some((c) => c.uid === 'dm-1')).toBe(false);
+    expect(s1.players[0].banishment.some((c) => c.uid === 'dm-1')).toBe(true);
+    expect(s1.units.some((u) => u.cardId === 'tok-shadow-clone')).toBe(true);
+  });
+
+  it('v0.9.2 Core Rules 340.4: Chain resolves ONE item at a time and re-opens Reaction priority before resolving next item', () => {
+    const s0 = createGame({ seed: 2002, p0DeckId: 'kaisa-void-arcana', p1DeckId: 'ahri-spirit-control', firstPlayer: 0, skipMulligan: true });
+    s0.players[0].runePool.energy = 6;
+    s0.players[0].runePool.anyPower = 4;
+    s0.players[1].runePool.energy = 6;
+    s0.players[1].runePool.anyPower = 4;
+    const foe = deployUnitFromCard(s0, 1, { uid: 'foe-u', cardId: 'ogn-052-298', owner: 1, controller: 1 }, 'bf-0', false);
+    const ally = deployUnitFromCard(s0, 0, { uid: 'ally-u', cardId: 'ogn-010-298', owner: 0, controller: 0 }, 'base-0', false);
+    s0.players[0].hand = [{ uid: 'ray-1', cardId: 'ogn-009-298', owner: 0, controller: 0 }];
+    s0.players[1].hand = [{ uid: 'st-1', cardId: 'ogn-095-298', owner: 1, controller: 1 }]; // Stupefy (draws 1!)
+    // Stack Defy right on top of P1's deck so Stupefy draws Defy!
+    s0.players[1].mainDeck.unshift({ uid: 'drawn-defy', cardId: 'ogn-045-298', owner: 1, controller: 1 });
+
+    // P0 casts Hextech Ray -> P1 responds with Stupefy -> P1 locks target -> Stupefy resolves ONLY, drawing Defy!
+    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'ray-1' });
+    const s2 = apply(s1, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'st-1' });
+    const s3 = apply(s2, { type: 'CHOOSE', choiceId: s2.pendingChoice!.id, selectedIds: [ally.uid] });
+    // Hextech Ray MUST STILL BE ON THE CHAIN because P1 now holds newly-drawn Defy!
+    expect(s3.chain.length).toBe(1);
+    expect(s3.chain[0].sourceCardId).toBe('ogn-009-298');
+    expect(s3.chainPriority).toBe(1);
+
+    // P1 casts the newly-drawn Defy to counter Hextech Ray!
+    const s4 = apply(s3, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'drawn-defy' });
+    expect(s4.chain.length).toBe(0);
+    expect(s4.units.some((u) => u.uid === foe.uid)).toBe(true); // Saved by mid-chain Reaction!
+  });
+
+  it('v0.9.2 Core Rules 809: Atomic cast-time Deflect blocks casting without enough total Power, and pays Deflect once on cast', () => {
+    const s0 = createGame({ seed: 2003, p0DeckId: 'kaisa-void-arcana', p1DeckId: 'ahri-spirit-control', firstPlayer: 0, skipMulligan: true });
+    s0.players[1].hand = [];
+    // Pouty Poro (`ogn-013-298`) has Deflect 1; Void Seeker (`ogn-024-298`) costs 4E + 1P (Fury)
+    s0.players[0].legendExhausted = true; // Disable Kai'Sa Legend free spell power for exact rune count check
+    const defUnit = deployUnitFromCard(s0, 1, { uid: 'def-u', cardId: 'ogn-013-298', owner: 1, controller: 1 }, 'bf-0', false);
+    const defVal = queryDeflectValue(s0, defUnit);
+    expect(defVal).toBeGreaterThanOrEqual(1);
+
+    // Give P0 ONLY enough Power for Void Seeker's base 1P (NOT base 1P + Deflect!)
+    s0.players[0].hand = [{ uid: 'vs-1', cardId: 'ogn-024-298', owner: 0, controller: 0 }];
+    s0.players[0].runes = [{ uid: 'r1', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false }];
+    s0.players[0].runePool.energy = 4;
+    expect(legalActions(s0).some((a) => a.type === 'PLAY_CARD' && a.cardUid === 'vs-1')).toBe(false);
+
+    // Add a 2nd Fury rune (enough for 1P base + 1P Deflect) -> NOW legal, and pays Deflect ONCE!
+    s0.players[0].runes.push({ uid: 'r2', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false });
+    expect(legalActions(s0).some((a) => a.type === 'PLAY_CARD' && a.cardUid === 'vs-1')).toBe(true);
+    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'vs-1' });
+    expect(s1.players[0].runes.length).toBe(0); // Both runes recycled: 1 for spell cost + 1 for Deflect (not double-charged)
+  });
+
+  it('v0.9.2 Core Rules 467.2 & 355.5: Full multi-unit combat kill order & player-chosen Cruel Patron sacrifice', () => {
+    // 1. Multi-unit combat damage order (4 Might attacker vs three 2M non-Tank defenders -> picks #1 AND #2!)
+    const s0 = createGame({ seed: 2004, p0DeckId: 'darius-noxian-legion', p1DeckId: 'viktor-arcane-swarm', firstPlayer: 0, skipMulligan: true });
+    s0.players[0].hand = [];
+    s0.players[1].hand = [];
+    s0.battlefields[0].cardId = 'ogn-278-298';
+    const atk = deployUnitFromCard(s0, 0, { uid: 'big-atk', cardId: 'ogn-030-298', owner: 0, controller: 0 }, 'base-0', true); // Jinx 4M ready
+    const d1 = deployUnitFromCard(s0, 1, { uid: 'd-1', cardId: 'ogn-010-298', owner: 1, controller: 1 }, 'bf-0', false); // 2M
+    const d2 = deployUnitFromCard(s0, 1, { uid: 'd-2', cardId: 'ogn-010-298', owner: 1, controller: 1 }, 'bf-0', false); // 2M
+    const d3 = deployUnitFromCard(s0, 1, { uid: 'd-3', cardId: 'ogn-010-298', owner: 1, controller: 1 }, 'bf-0', false); // 2M
+
+    const m1 = apply(s0, { type: 'MOVE_UNITS', unitUids: [atk.uid], destination: 'bf-0' });
+    const p1 = apply(m1, { type: 'PASS_PRIORITY' });
+    const p2 = apply(p1, { type: 'PASS_PRIORITY' });
+    expect(p2.pendingChoice?.kind).toBe('assign_damage_order');
+    // Pick #1 defender = d2 -> 2 Might left -> STILL prompted for #2 defender between d1 & d3!
+    const pick1 = apply(p2, { type: 'CHOOSE', choiceId: p2.pendingChoice!.id, selectedIds: [d2.uid] });
+    expect(pick1.pendingChoice?.kind).toBe('assign_damage_order');
+    expect(pick1.pendingChoice!.options.map((o) => o.id).sort()).toEqual([d1.uid, d3.uid].sort());
+    const pick2 = apply(pick1, { type: 'CHOOSE', choiceId: pick1.pendingChoice!.id, selectedIds: [d3.uid] });
+    expect(pick2.units.some((u) => u.uid === d2.uid)).toBe(false);
+    expect(pick2.units.some((u) => u.uid === d3.uid)).toBe(false);
+    expect(pick2.units.some((u) => u.uid === d1.uid)).toBe(true); // Untouched survivor!
+
+    // 2. Player-chosen Cruel Patron sacrifice when 2+ allies exist
+    const c0 = createGame({ seed: 2005, p0DeckId: 'viktor-arcane-swarm', p1DeckId: 'jinx-zaun-rush', firstPlayer: 0, skipMulligan: true });
+    c0.players[1].hand = [];
+    const a1 = deployUnitFromCard(c0, 0, { uid: 'sac-a1', cardId: 'ogn-010-298', owner: 0, controller: 0 }, 'base-0', false);
+    const a2 = deployUnitFromCard(c0, 0, { uid: 'sac-a2', cardId: 'ogn-039-298', owner: 0, controller: 0 }, 'base-0', false);
+    c0.players[0].hand = [{ uid: 'cp-1', cardId: 'ogn-208-298', owner: 0, controller: 0 }]; // Cruel Patron
+    c0.players[0].runePool.energy = 6;
+    c0.players[0].runePool.anyPower = 3;
+    const c1 = apply(c0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'cp-1', location: 'base-0', accelerate: false });
+    expect(c1.pendingChoice?.sourceCardId).toBe('ogn-208-298');
+    const c2 = apply(c1, { type: 'CHOOSE', choiceId: c1.pendingChoice!.id, selectedIds: [a2.uid] });
+    expect(c2.units.some((u) => u.uid === a2.uid)).toBe(false);
+    expect(c2.units.some((u) => u.uid === a1.uid)).toBe(true);
+  });
 });

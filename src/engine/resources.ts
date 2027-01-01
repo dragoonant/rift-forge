@@ -405,18 +405,14 @@ export function executePayment(
     }
   }
 
-  // Sivir Legend (`sfd-203-221`): When you recycle a rune, exhaust me to play a Gold gear token exhausted
+  // Sivir Legend (`sfd-203-221`): When you recycle a rune, you MAY exhaust me to play a Gold gear token exhausted
   if (plan.recycleRunes.length > 0 && player.legendCardId === 'sfd-203-221' && !player.legendExhausted) {
-    player.legendExhausted = true;
-    const entersReady = state.units.some((u) => u.controller === seat && u.cardId === 'sfd-171-221');
-    player.gear.push({
-      uid: `g${state.nextUid++}`,
-      cardId: 'tok-gold',
-      owner: seat,
+    state.pendingQueue.push({
       controller: seat,
-      exhausted: !entersReady,
-      isToken: true,
-      playedThisTurn: true,
+      sourceUid: `legend-${seat}`,
+      sourceCardId: 'sfd-203-221',
+      effectId: 'trig-sivir-legend-gold',
+      label: 'Battle Mistress — Exhaust for Gold Token?',
     });
   }
 }

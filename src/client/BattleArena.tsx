@@ -71,6 +71,7 @@ type PileView = {
   title: string;
   subtitle: string;
   cardIds: string[];
+  isMyTrash?: boolean;
 };
 
 const TURN_PHASES = [
@@ -527,12 +528,21 @@ export function BattleArena({
     };
   }, [state, seatNow, difficulty, autoPlay, speed, activeSpotlight, activeCutIn, chainBeat, tutorialLesson, tutCompleted, acts, onDispatch]);
 
-  // Helper: check playable hand / champion / hidden cards
+  // Helper: check playable hand / champion / hidden / trash Flow cards
   const playableCardUids = useMemo(() => {
     const s = new Set<string>();
     if (!isHumanTurn) return s;
     for (const a of acts) {
-      if (a.type === 'PLAY_CARD') s.add(a.cardUid);
+      if (a.type === 'PLAY_CARD' && a.sourceZone !== 'trash') s.add(a.cardUid);
+    }
+    return s;
+  }, [acts, isHumanTurn]);
+
+  const playableTrashFlowUids = useMemo(() => {
+    const s = new Set<string>();
+    if (!isHumanTurn) return s;
+    for (const a of acts) {
+      if (a.type === 'PLAY_CARD' && a.sourceZone === 'trash') s.add(a.cardUid);
     }
     return s;
   }, [acts, isHumanTurn]);
@@ -1744,21 +1754,44 @@ export function BattleArena({
           </div>
 
           <div className="rf-piles-group rf-piles-3d">
-            <PileStack
-              kind="trash"
-              label="TRASH"
-              count={p0.trash.length}
-              topCardId={p0.trash[p0.trash.length - 1]?.cardId}
-              compact
-              testId="pile-my-trash"
-              onClick={() =>
-                setPileView({
-                  title: 'Your Trash',
-                  subtitle: `${p0.trash.length} cards (in play order)`,
-                  cardIds: p0.trash.map((c) => c.cardId),
-                })
-              }
-            />
+            <div className={`rf-trash-pile-wrap ${playableTrashFlowUids.size > 0 ? 'has-flow' : ''}`}>
+              <PileStack
+                kind="trash"
+                label="TRASH"
+                count={p0.trash.length}
+                topCardId={p0.trash[p0.trash.length - 1]?.cardId}
+                compact
+                testId="pile-my-trash"
+                onClick={() =>
+                  setPileView({
+                    title: 'Your Trash',
+                    subtitle:
+                      playableTrashFlowUids.size > 0
+                        ? `${p0.trash.length} cards • ${playableTrashFlowUids.size} Flow spell${playableTrashFlowUids.size > 1 ? 's' : ''} ready to cast!`
+                        : `${p0.trash.length} cards (in play order)`,
+                    cardIds: p0.trash.map((c) => c.cardId),
+                    isMyTrash: true,
+                  })
+                }
+              />
+              {playableTrashFlowUids.size > 0 && (
+                <button
+                  type="button"
+                  className="rf-trash-flow-pill"
+                  data-testid="trash-flow-badge"
+                  onClick={() =>
+                    setPileView({
+                      title: 'Your Trash — Flow Ready',
+                      subtitle: `${playableTrashFlowUids.size} Flow spell${playableTrashFlowUids.size > 1 ? 's' : ''} can be cast from Trash (then banished).`,
+                      cardIds: p0.trash.map((c) => c.cardId),
+                      isMyTrash: true,
+                    })
+                  }
+                >
+                  ✦ FLOW ({playableTrashFlowUids.size})
+                </button>
+              )}
+            </div>
             <PileStack
               kind="banish"
               label="BANISH"
@@ -2143,7 +2176,53 @@ export function BattleArena({
               </button>
             </div>
             <div className="rf-peek-scroll">
-              {pileView.cardIds.length === 0 ? (
+              {pileView.isMyTrash ? (
+                p0.trash.length === 0 ? (
+                  <p className="rf-muted">This pile is currently empty.</p>
+                ) : (
+                  <div className="rf-card-grid">
+                    {p0.trash.map((c) => {
+                      const cDef = CARDS[c.cardId];
+                      const isFlowCard = Boolean(cDef?.keywords.includes('Flow'));
+                      const canCastFlow = playableTrashFlowUids.has(c.uid);
+                      const fE = cDef?.flowCostEnergy ?? 0;
+                      const fP = cDef?.flowCostPower ?? 1;
+                      return (
+                        <div key={c.uid} className={`rf-trash-card-slot ${canCastFlow ? 'is-flow-ready' : ''}`}>
+                          <CardFace
+                            cardId={c.cardId}
+                            playable={canCastFlow}
+                            onInspect={onInspect}
+                            onClick={
+                              canCastFlow
+                                ? () => {
+                                    setPileView(null);
+                                    safeDispatch({ type: 'PLAY_CARD', sourceZone: 'trash', cardUid: c.uid });
+                                  }
+                                : undefined
+                            }
+                          />
+                          {canCastFlow ? (
+                            <button
+                              type="button"
+                              className="rf-btn rf-btn-gold rf-btn-xs rf-trash-flow-cast-btn"
+                              data-testid={`btn-play-flow-${c.uid}`}
+                              onClick={() => {
+                                setPileView(null);
+                                safeDispatch({ type: 'PLAY_CARD', sourceZone: 'trash', cardUid: c.uid });
+                              }}
+                            >
+                              ✦ Cast Flow ({fE}E / {fP}P)
+                            </button>
+                          ) : isFlowCard ? (
+                            <span className="rf-trash-flow-hint">Flow ({fE}E / {fP}P)</span>
+                          ) : null}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )
+              ) : pileView.cardIds.length === 0 ? (
                 <p className="rf-muted">This pile is currently empty.</p>
               ) : (
                 <div className="rf-card-grid">

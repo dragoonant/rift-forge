@@ -211,18 +211,27 @@ export function computeAutoDamageAssignment(
 }
 
 /**
- * Check if `assigningSeat` actually has a meaningful legal choice among multiple targets
- * (i.e. 2+ targets in the same priority tier AND totalDamage is not enough to kill all of them).
+ * Check if `assigningSeat` actually has a meaningful legal choice among multiple remaining targets
+ * (i.e. 2+ unassigned targets in the active priority tier AND remaining damage is not enough to kill all of them).
  */
 function hasDamageOrderChoice(
   state: GameState,
   totalDamage: number,
   targets: BoardUnit[],
-  targetRole: 'attacker' | 'defender'
-): BoardUnit[] | null {
+  targetRole: 'attacker' | 'defender',
+  alreadyOrdered: string[] = []
+): { tier: BoardUnit[]; remainingDamage: number } | null {
   if (totalDamage <= 0) return null;
-  const { tanks, normal, backline } = sortUnitsByDamageTier(state, targets);
+  const chosenSet = new Set(alreadyOrdered);
   let rem = totalDamage;
+  for (const uid of alreadyOrdered) {
+    const u = targets.find((x) => x.uid === uid);
+    if (u) rem -= lethalDamageNeeded(state, u, targetRole);
+  }
+  if (rem <= 0) return null;
+
+  const remainingTargets = targets.filter((u) => !chosenSet.has(u.uid) && !unitImmuneToDamage(u));
+  const { tanks, normal, backline } = sortUnitsByDamageTier(state, remainingTargets);
   for (const tier of [tanks, normal, backline]) {
     if (tier.length === 0) continue;
     const tierSum = tier.reduce((s, u) => s + lethalDamageNeeded(state, u, targetRole), 0);
@@ -231,7 +240,7 @@ function hasDamageOrderChoice(
       continue;
     }
     if (tier.length >= 2 && rem > 0) {
-      return tier;
+      return { tier, remainingDamage: rem };
     }
     break;
   }
@@ -254,23 +263,24 @@ export function resolveShowdownClose(state: GameState): void {
     return;
   }
 
-  // Step 2a: Attacker assigns damage
-  if (sd.damagePhase === 'none') {
+  // Step 2a: Attacker assigns full damage order (Core Rules 467.2)
+  if (sd.damagePhase === 'none' || sd.damagePhase === 'assign_attacker') {
     const atkMight = sumCombatMight(state, atkUnits, 'attacker');
-    const choiceTier = hasDamageOrderChoice(state, atkMight, defUnits, 'defender');
-    if (choiceTier && sd.attacker === 0) {
-      // Prompt human attacker which enemy unit in this priority tier to assign lethal damage to first
+    const atkOrder = sd.attackerOrder ?? [];
+    const choiceInfo = hasDamageOrderChoice(state, atkMight, defUnits, 'defender', atkOrder);
+    if (choiceInfo && sd.attacker === 0) {
       sd.damagePhase = 'assign_attacker';
+      const stepNum = atkOrder.length + 1;
       state.pendingChoice = {
         id: allocUid(state, 'ch'),
         kind: 'assign_damage_order',
         seat: sd.attacker,
         sourceCardId: state.battlefields[bfIdx].cardId,
-        prompt: `Combat Damage (${atkMight} Might) — Pick which enemy unit receives lethal damage first`,
+        prompt: `Combat Damage (${choiceInfo.remainingDamage} Might left) — Pick #${stepNum} enemy unit to receive lethal damage`,
         detail: 'You must assign lethal damage to each chosen unit before moving to the next (Tank units first).',
         min: 1,
         max: 1,
-        options: choiceTier.map((u) => ({
+        options: choiceInfo.tier.map((u) => ({
           id: u.uid,
           label: `${CARDS[u.cardId].fullName} (${queryUnitMight(state, u, 'defender')} Might)`,
           cardId: u.cardId,
@@ -283,26 +293,28 @@ export function resolveShowdownClose(state: GameState): void {
       };
       return;
     }
-    const auto = computeAutoDamageAssignment(state, atkMight, defUnits, 'defender');
+    const auto = computeAutoDamageAssignment(state, atkMight, defUnits, 'defender', atkOrder.length > 0 ? atkOrder : undefined);
     sd.attackerAssignments = auto.assignments;
     sd.damagePhase = 'assign_defender';
   }
 
-  // Step 2b: Defender assigns damage
+  // Step 2b: Defender assigns full damage order (Core Rules 467.2)
   if (sd.damagePhase === 'assign_defender') {
     const defMight = sumCombatMight(state, defUnits, 'defender');
-    const choiceTier = hasDamageOrderChoice(state, defMight, atkUnits, 'attacker');
-    if (choiceTier && sd.defender === 0) {
+    const defOrder = sd.defenderOrder ?? [];
+    const choiceInfo = hasDamageOrderChoice(state, defMight, atkUnits, 'attacker', defOrder);
+    if (choiceInfo && sd.defender === 0) {
+      const stepNum = defOrder.length + 1;
       state.pendingChoice = {
         id: allocUid(state, 'ch'),
         kind: 'assign_damage_order',
         seat: sd.defender,
         sourceCardId: state.battlefields[bfIdx].cardId,
-        prompt: `Defending Damage (${defMight} Might) — Pick which attacking unit receives lethal damage first`,
-        detail: 'Assign lethal damage to one attacker before overflow moves to the next (Tank units first).',
+        prompt: `Defending Damage (${choiceInfo.remainingDamage} Might left) — Pick #${stepNum} attacking unit to receive lethal damage`,
+        detail: 'Assign lethal damage to each chosen attacker before overflow moves to the next (Tank units first).',
         min: 1,
         max: 1,
-        options: choiceTier.map((u) => ({
+        options: choiceInfo.tier.map((u) => ({
           id: u.uid,
           label: `${CARDS[u.cardId].fullName} (${queryUnitMight(state, u, 'attacker')} Might)`,
           cardId: u.cardId,
@@ -315,7 +327,7 @@ export function resolveShowdownClose(state: GameState): void {
       };
       return;
     }
-    const auto = computeAutoDamageAssignment(state, defMight, atkUnits, 'attacker');
+    const auto = computeAutoDamageAssignment(state, defMight, atkUnits, 'attacker', defOrder.length > 0 ? defOrder : undefined);
     sd.defenderAssignments = auto.assignments;
     sd.damagePhase = 'resolved';
   }
@@ -325,60 +337,19 @@ export function resolveShowdownClose(state: GameState): void {
   }
 }
 
-export function resumeCombatDamageOrder(state: GameState, side: 'attacker' | 'defender', firstUid: string): void {
+export function resumeCombatDamageOrder(state: GameState, side: 'attacker' | 'defender', chosenUid: string): void {
   const sd = state.showdown;
   if (!sd) return;
-  const loc = bfLoc(sd.battlefieldIndex);
-  const atkUnits = unitsAt(state, loc, sd.attacker);
-  const defUnits = unitsAt(state, loc, sd.defender);
-
   if (side === 'attacker') {
-    const atkMight = sumCombatMight(state, atkUnits, 'attacker');
-    const { tanks, normal, backline } = sortUnitsByDamageTier(state, defUnits);
-    const ordered = [...tanks, ...normal, ...backline];
-    const idx = ordered.findIndex((u) => u.uid === firstUid);
-    if (idx > 0) {
-      const [chosen] = ordered.splice(idx, 1);
-      // Place at front of its tier
-      const tierStart = tanks.some((t) => t.uid === chosen.uid)
-        ? 0
-        : normal.some((n) => n.uid === chosen.uid)
-        ? tanks.length
-        : tanks.length + normal.length;
-      ordered.splice(tierStart, 0, chosen);
-    }
-    sd.attackerAssignments = computeAutoDamageAssignment(
-      state,
-      atkMight,
-      defUnits,
-      'defender',
-      ordered.map((u) => u.uid)
-    ).assignments;
-    sd.damagePhase = 'assign_defender';
+    const order = [...(sd.attackerOrder ?? [])];
+    if (chosenUid && !order.includes(chosenUid)) order.push(chosenUid);
+    sd.attackerOrder = order;
     resolveShowdownClose(state);
   } else {
-    const defMight = sumCombatMight(state, defUnits, 'defender');
-    const { tanks, normal, backline } = sortUnitsByDamageTier(state, atkUnits);
-    const ordered = [...tanks, ...normal, ...backline];
-    const idx = ordered.findIndex((u) => u.uid === firstUid);
-    if (idx > 0) {
-      const [chosen] = ordered.splice(idx, 1);
-      const tierStart = tanks.some((t) => t.uid === chosen.uid)
-        ? 0
-        : normal.some((n) => n.uid === chosen.uid)
-        ? tanks.length
-        : tanks.length + normal.length;
-      ordered.splice(tierStart, 0, chosen);
-    }
-    sd.defenderAssignments = computeAutoDamageAssignment(
-      state,
-      defMight,
-      atkUnits,
-      'attacker',
-      ordered.map((u) => u.uid)
-    ).assignments;
-    sd.damagePhase = 'resolved';
-    applySimultaneousCombatDamage(state);
+    const order = [...(sd.defenderOrder ?? [])];
+    if (chosenUid && !order.includes(chosenUid)) order.push(chosenUid);
+    sd.defenderOrder = order;
+    resolveShowdownClose(state);
   }
 }
 
@@ -447,10 +418,11 @@ function applySimultaneousCombatDamage(state: GameState): void {
 export function drainPostCombatCleanupAndFinish(state: GameState): void {
   const sd = state.showdown;
   if (!sd || sd.damagePhase !== 'post_cleanup') return;
+  if (state.pendingChoice || state.chain.length > 0) return;
 
   let guard = 0;
   while (guard++ < 30) {
-    if (state.pendingChoice) return;
+    if (state.pendingChoice || state.chain.length > 0) return;
     // Kill any units that just took lethal damage from a Deathknell / trigger
     const lethal = state.units.filter((u) => u.damage > 0 && u.damage >= queryUnitMight(state, u));
     if (lethal.length > 0) {
@@ -472,7 +444,7 @@ export function drainPostCombatCleanupAndFinish(state: GameState): void {
         snapshotMight: trig.snapshotMight,
         targetBattlefield: trig.targetBattlefield,
       });
-      if (state.pendingChoice) return;
+      if (state.pendingChoice || state.chain.length > 0) return;
       continue;
     }
     break;
