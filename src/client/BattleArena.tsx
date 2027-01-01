@@ -173,6 +173,7 @@ export function BattleArena({
   // LoR-style 3-second click-to-skip Spell Chain Beat for uncontested spells
   const [chainBeat, setChainBeat] = useState<{ items: ChainDisplayItem[]; key: number; durationMs: number } | null>(null);
   const chainBeatTimerRef = useRef<number | null>(null);
+  const chainBeatMetaRef = useRef<{ key: number; startedAt: number; remainingMs: number; paused: boolean } | null>(null);
   const hadLiveLockedChainRef = useRef(false);
 
   const dismissChainBeat = useCallback(() => {
@@ -180,7 +181,33 @@ export function BattleArena({
       window.clearTimeout(chainBeatTimerRef.current);
       chainBeatTimerRef.current = null;
     }
+    chainBeatMetaRef.current = null;
     setChainBeat(null);
+  }, []);
+
+  const handleChainBeatHoldChange = useCallback((holding: boolean) => {
+    const meta = chainBeatMetaRef.current;
+    if (!meta) return;
+    if (holding) {
+      if (meta.paused) return;
+      if (chainBeatTimerRef.current !== null) {
+        window.clearTimeout(chainBeatTimerRef.current);
+        chainBeatTimerRef.current = null;
+      }
+      const elapsed = Date.now() - meta.startedAt;
+      meta.remainingMs = Math.max(450, meta.remainingMs - elapsed);
+      meta.paused = true;
+    } else {
+      if (!meta.paused) return;
+      meta.paused = false;
+      meta.startedAt = Date.now();
+      const beatKey = meta.key;
+      chainBeatTimerRef.current = window.setTimeout(() => {
+        chainBeatTimerRef.current = null;
+        chainBeatMetaRef.current = null;
+        setChainBeat((cur) => (cur && cur.key === beatKey ? null : cur));
+      }, meta.remainingMs);
+    }
   }, []);
 
   useEffect(() => {
@@ -386,9 +413,11 @@ export function BattleArena({
           window.clearTimeout(chainBeatTimerRef.current);
         }
         const key = Date.now();
+        chainBeatMetaRef.current = { key, startedAt: key, remainingMs: dur, paused: false };
         setChainBeat({ items: beatItems, key, durationMs: dur });
         chainBeatTimerRef.current = window.setTimeout(() => {
           chainBeatTimerRef.current = null;
+          chainBeatMetaRef.current = null;
           setChainBeat((cur) => (cur && cur.key === key ? null : cur));
         }, dur);
       }
@@ -2372,6 +2401,7 @@ export function BattleArena({
           mode="beat"
           beatDurationMs={chainBeat.durationMs}
           onDismissBeat={dismissChainBeat}
+          onInspectHoldChange={handleChainBeatHoldChange}
           onInspect={onInspect}
         />
       ) : null}

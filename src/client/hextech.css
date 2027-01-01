@@ -3193,8 +3193,13 @@ button.rf-pile-stack:hover .rf-stack-body {
   justify-content: center;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.78);
   transition: transform 0.15s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  touch-action: pan-x;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.rf-chain-orb:hover {
+.rf-chain-orb:hover,
+.rf-chain-orb.is-inspecting {
   transform: scale(1.1);
 }
 .rf-chain-orb.is-you {
@@ -3242,6 +3247,10 @@ button.rf-pile-stack:hover .rf-stack-body {
   object-fit: cover;
   object-position: center 22%;
   display: block;
+  pointer-events: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .rf-chain-orb-fallback {
   font-size: 22px;
@@ -3309,6 +3318,9 @@ button.rf-pile-stack:hover .rf-stack-body {
   background: linear-gradient(90deg, #38bdf8, #fde68a);
   transform-origin: left;
   animation: rfShrinkBar linear forwards;
+}
+.rf-chain-beat-fill.is-paused {
+  animation-play-state: paused;
 }
 @keyframes rfOrbSpin {
   from { transform: rotate(0deg); }

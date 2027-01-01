@@ -38,8 +38,12 @@ interface SpellChainOverlayProps {
   selectedChainUids?: string[];
   onSelectChainOrb?: (uid: string) => void;
   onDismissBeat?: () => void;
+  onInspectHoldChange?: (holding: boolean) => void;
   onInspect: (req: ZoomRequest | null) => void;
 }
+
+const TOUCH_HOLD_MS = 380;
+const TOUCH_DRAG_CANCEL_PX = 10;
 
 const TONE_STROKE: Record<TendrilPath['tone'], { main: string; glow: string; core: string }> = {
   cyan: { main: '#38bdf8', glow: 'rgba(56, 189, 248, 0.72)', core: '#e0f2fe' },
@@ -79,14 +83,103 @@ export function SpellChainOverlay({
   selectedChainUids = [],
   onSelectChainOrb,
   onDismissBeat,
+  onInspectHoldChange,
   onInspect,
 }: SpellChainOverlayProps) {
   const [hoveredUid, setHoveredUid] = useState<string | null>(null);
+  const [inspectingUid, setInspectingUid] = useState<string | null>(null);
   const [tendrils, setTendrils] = useState<TendrilPath[]>([]);
   const rafRef = useRef<number | null>(null);
+  const holdTimerRef = useRef<number | null>(null);
+  const holdOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const heldUidRef = useRef<string | null>(null);
+  const suppressClickUidRef = useRef<string | null>(null);
+  const suppressClearTimerRef = useRef<number | null>(null);
+
+  const onInspectRef = useRef(onInspect);
+  onInspectRef.current = onInspect;
+  const onInspectHoldChangeRef = useRef(onInspectHoldChange);
+  onInspectHoldChangeRef.current = onInspectHoldChange;
 
   // Leftmost orb = top of LIFO Chain = resolves #1 (exact LoR order!)
   const ordered = useMemo(() => [...items].reverse(), [items]);
+
+  const clearHoldTimer = useCallback(() => {
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    holdOriginRef.current = null;
+  }, []);
+
+  const clearSuppressTimer = useCallback(() => {
+    if (suppressClearTimerRef.current !== null) {
+      window.clearTimeout(suppressClearTimerRef.current);
+      suppressClearTimerRef.current = null;
+    }
+  }, []);
+
+  const endTouchInspect = useCallback(
+    (keepClickSuppress: boolean) => {
+      clearHoldTimer();
+      const wasHeld = heldUidRef.current;
+      if (wasHeld === null) return;
+      heldUidRef.current = null;
+      setInspectingUid(null);
+      setHoveredUid((cur) => (cur === wasHeld ? null : cur));
+      onInspectHoldChangeRef.current?.(false);
+      onInspectRef.current(null);
+      clearSuppressTimer();
+      if (keepClickSuppress) {
+        suppressClickUidRef.current = wasHeld;
+        suppressClearTimerRef.current = window.setTimeout(() => {
+          suppressClearTimerRef.current = null;
+          suppressClickUidRef.current = null;
+        }, 400);
+      } else {
+        suppressClickUidRef.current = null;
+      }
+    },
+    [clearHoldTimer, clearSuppressTimer]
+  );
+
+  // Release touch inspection even if finger lifts outside the orb button
+  useEffect(() => {
+    const onGlobalPointerUp = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return;
+      endTouchInspect(true);
+    };
+    const onGlobalPointerCancel = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse') return;
+      endTouchInspect(false);
+    };
+    window.addEventListener('pointerup', onGlobalPointerUp);
+    window.addEventListener('pointercancel', onGlobalPointerCancel);
+    return () => {
+      window.removeEventListener('pointerup', onGlobalPointerUp);
+      window.removeEventListener('pointercancel', onGlobalPointerCancel);
+    };
+  }, [endTouchInspect]);
+
+  // If the inspected spell leaves the chain while held, dismiss zoom cleanly
+  useEffect(() => {
+    if (heldUidRef.current && !ordered.some((it) => it.uid === heldUidRef.current)) {
+      endTouchInspect(false);
+    }
+  }, [ordered, endTouchInspect]);
+
+  // Cleanup timers and active touch zoom on unmount
+  useEffect(() => {
+    return () => {
+      clearHoldTimer();
+      clearSuppressTimer();
+      if (heldUidRef.current !== null) {
+        heldUidRef.current = null;
+        onInspectHoldChangeRef.current?.(false);
+        onInspectRef.current(null);
+      }
+    };
+  }, [clearHoldTimer, clearSuppressTimer]);
 
   const computeTendrils = useCallback(() => {
     const next: TendrilPath[] = [];
@@ -321,7 +414,19 @@ export function SpellChainOverlay({
         className={`rf-chain-conduit ${mode === 'beat' ? 'is-beat' : 'is-live'}`}
         data-testid="spell-chain-overlay"
         data-chain-mode={mode}
-        onClick={mode === 'beat' && onDismissBeat ? onDismissBeat : undefined}
+        onContextMenu={(e) => e.preventDefault()}
+        onClick={(e) => {
+          if (suppressClickUidRef.current !== null) {
+            e.preventDefault();
+            e.stopPropagation();
+            clearSuppressTimer();
+            suppressClickUidRef.current = null;
+            return;
+          }
+          if (mode === 'beat' && onDismissBeat) {
+            onDismissBeat();
+          }
+        }}
       >
         <div className="rf-chain-conduit-head">
           <span className="rf-chain-conduit-label">
@@ -341,9 +446,68 @@ export function SpellChainOverlay({
             const isNext = idx === 0 && !item.countered;
             const isSelectable = Boolean(selectableChainUids?.has(item.uid));
             const isSelected = selectedChainUids.includes(item.uid);
+            const isInspecting = inspectingUid === item.uid;
 
             return (
-              <div key={item.uid} className="rf-chain-orb-slot">
+              <div
+                key={item.uid}
+                className="rf-chain-orb-slot"
+                onPointerDown={(e) => {
+                  if (e.pointerType === 'mouse') return;
+                  clearHoldTimer();
+                  clearSuppressTimer();
+                  suppressClickUidRef.current = null;
+                  const slotEl = e.currentTarget;
+                  const touchX = e.clientX;
+                  const touchY = e.clientY;
+                  holdOriginRef.current = { x: touchX, y: touchY };
+                  holdTimerRef.current = window.setTimeout(() => {
+                    holdTimerRef.current = null;
+                    if (!slotEl.isConnected) return;
+                    const orbEl = slotEl.querySelector('[data-chain-orb]') as HTMLElement | null;
+                    const rect = (orbEl ?? slotEl).getBoundingClientRect();
+                    heldUidRef.current = item.uid;
+                    suppressClickUidRef.current = item.uid;
+                    setHoveredUid(item.uid);
+                    setInspectingUid(item.uid);
+                    onInspectHoldChangeRef.current?.(true);
+                    onInspectRef.current({
+                      cardId: item.cardId,
+                      rect,
+                      pointerX: touchX,
+                      pointerY: touchY,
+                      fromTouch: true,
+                    });
+                  }, TOUCH_HOLD_MS);
+                }}
+                onPointerMove={(e) => {
+                  if (e.pointerType === 'mouse' || !holdOriginRef.current) return;
+                  // Cancel pending hold if user begins scrolling before 380ms
+                  if (heldUidRef.current === null) {
+                    const dx = e.clientX - holdOriginRef.current.x;
+                    const dy = e.clientY - holdOriginRef.current.y;
+                    if (Math.hypot(dx, dy) > TOUCH_DRAG_CANCEL_PX) {
+                      clearHoldTimer();
+                    }
+                  }
+                }}
+                onPointerUp={(e) => {
+                  if (e.pointerType === 'mouse') return;
+                  endTouchInspect(true);
+                }}
+                onPointerCancel={(e) => {
+                  if (e.pointerType === 'mouse') return;
+                  endTouchInspect(false);
+                }}
+                onClickCapture={(e) => {
+                  if (suppressClickUidRef.current === item.uid) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    clearSuppressTimer();
+                    suppressClickUidRef.current = null;
+                  }
+                }}
+              >
                 <button
                   type="button"
                   className={[
@@ -354,6 +518,7 @@ export function SpellChainOverlay({
                     item.awaitingTargets ? 'is-awaiting' : '',
                     isSelectable ? 'is-pickable' : '',
                     isSelected ? 'is-picked' : '',
+                    isInspecting ? 'is-inspecting' : '',
                   ]
                     .filter(Boolean)
                     .join(' ')}
@@ -362,19 +527,20 @@ export function SpellChainOverlay({
                   data-testid={`chain-orb-${idx}`}
                   aria-label={`${idx + 1}. ${def?.fullName ?? item.label}`}
                   onPointerEnter={(e) => {
+                    if (e.pointerType !== 'mouse') return;
                     setHoveredUid(item.uid);
-                    if (e.pointerType === 'mouse') {
-                      onInspect({
-                        cardId: item.cardId,
-                        rect: e.currentTarget.getBoundingClientRect(),
-                        pointerX: e.clientX,
-                        pointerY: e.clientY,
-                      });
-                    }
+                    onInspect({
+                      cardId: item.cardId,
+                      rect: e.currentTarget.getBoundingClientRect(),
+                      pointerX: e.clientX,
+                      pointerY: e.clientY,
+                      fromTouch: false,
+                    });
                   }}
                   onPointerLeave={(e) => {
+                    if (e.pointerType !== 'mouse') return;
                     setHoveredUid((cur) => (cur === item.uid ? null : cur));
-                    if (e.pointerType === 'mouse') onInspect(null);
+                    onInspect(null);
                   }}
                   onClick={(e) => {
                     if (isSelectable && onSelectChainOrb) {
@@ -415,7 +581,7 @@ export function SpellChainOverlay({
         {mode === 'beat' && (
           <div className="rf-chain-beat-bar" aria-hidden="true">
             <div
-              className="rf-chain-beat-fill"
+              className={`rf-chain-beat-fill ${inspectingUid ? 'is-paused' : ''}`}
               style={{ animationDuration: `${beatDurationMs}ms` }}
             />
           </div>
