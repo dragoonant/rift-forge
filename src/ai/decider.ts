@@ -972,20 +972,38 @@ function choiceOptionBonus(
   const isSelfSac = op === 'cull_self' || op === 'cost_cruel_patron_sac' || op === 'cost_ekko_bounce' || op.includes('sacrifice') || promptLower.includes('your units to sacrifice');
   const isHiddenBlade = op === 'hidden_blade';
   const isSolariChief = choice.sourceCardId === 'ogn-225-298';
+  const isTwoStepAllyFirst =
+    rawOp === 'lock_chain_first_of_two' &&
+    (declaredOp === 'alpha_strike_locked' ||
+      declaredOp === 'realm_of_death_locked' ||
+      declaredOp === 'ntofo_strikes_locked' ||
+      declaredOp === 'fight_pair_locked' ||
+      declaredOp === 'gentlemens_duel_locked' ||
+      declaredOp === 'last_breath_locked' ||
+      declaredOp === 'void_assault_locked');
   const isHarmTarget =
-    op === 'dmg_unit' ||
-    op === 'dmg_units_all' ||
-    op === 'multi_dmg' ||
-    op === 'falling_star_pair' ||
-    op === 'kill_unit_final' ||
-    op === 'guillotine' ||
-    op === 'zenith_blade' ||
-    op === 'sfd_arcane_shift_locked' ||
-    op === 'shuriken_flip_locked' ||
-    op === 'sfd_blood_money' ||
-    op === 'sfd_hostile_takeover';
+    !isTwoStepAllyFirst &&
+    (op === 'dmg_unit' ||
+      op === 'dmg_units_all' ||
+      op === 'multi_dmg' ||
+      op === 'falling_star_pair' ||
+      op === 'kill_unit_final' ||
+      op === 'guillotine' ||
+      op === 'zenith_blade' ||
+      op === 'sfd_arcane_shift_locked' ||
+      op === 'shuriken_flip_locked' ||
+      op === 'sfd_blood_money' ||
+      op === 'sfd_hostile_takeover' ||
+      op === 'curtain_call_locked' ||
+      op === 'keepers_verdict_locked' ||
+      op === 'alpha_strike_locked' ||
+      op === 'realm_of_death_locked' ||
+      op === 'ntofo_strikes_locked' ||
+      op === 'encore_locked' ||
+      op === 'void_assault_foe_only');
   const isCounterTarget = op === 'counter_chain_item' || op === 'counter_spell';
   const isPositiveMod =
+    isTwoStepAllyFirst ||
     op === 'mod_might' ||
     op === 'mod_might_multi' ||
     op === 'sfd_boost_might' ||
@@ -994,18 +1012,38 @@ function choiceOptionBonus(
     op === 'ready_unit' ||
     op === 'give_assault' ||
     op === 'give_shield' ||
+    op === 'give_tank_turn' ||
+    op === 'ksante_assault_shield' ||
+    op === 'dominus_locked' ||
+    op === 'chronobreak_locked' ||
+    op === 'arcane_shift_heal' ||
     op === 'fortified_shield' ||
     op === 'highlander_save' ||
     op === 'sfd_counter_strike' ||
+    op === 'sfd_attach_gear_to_unit' ||
     promptLower.includes('shield 2') ||
     promptLower.includes('gain shield');
+  const isEquipPick = op === 'sfd_weaponmaster_pick' || op === 'sfd_jax_pick_unit';
   const isNegativeMod = op === 'debuff_might' || op === 'stun_unit' || op === 'bounce_unit' || op === 'move_to_base' || op === 'moonfall_pull' || op === 'shadow_dash_pull';
 
   let bonus = 0;
 
+  // Strongly prefer attaching free/discounted Equipment over skipping on Weaponmaster / Quick-Draw!
+  if (selectedIds.length === 0 && (isEquipPick || op === 'sfd_attach_gear_to_unit')) {
+    return -55;
+  }
+
   for (const id of selectedIds) {
     const opt: ChoiceOption | undefined = choice.options.find((o) => o.id === id);
     if (!opt) continue;
+
+    // 0. EQUIPMENT SELECTION (Prefer highest +Might unattached Equipment!)
+    if (isEquipPick && opt.cardId) {
+      const d = CARDS[opt.cardId];
+      const gearObj = me.gear.find((g) => g.uid === opt.uid);
+      bonus += 75 + (d?.might ?? 1) * 24 + (gearObj && !gearObj.attachedToUnitUid ? 30 : -10);
+      continue;
+    }
 
     // 1. DISCARD PRIORITY (Jinx Card-Advantage Engine!)
     if (isDiscard && opt.cardId) {

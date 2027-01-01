@@ -3143,6 +3143,15 @@ button.rf-pile-stack:hover .rf-stack-body {
 .rf-chain-conduit.is-beat {
   cursor: pointer;
 }
+.rf-chain-conduit.is-pass-through {
+  pointer-events: none;
+  opacity: 0.34;
+  transform: translate(-50%, -18%) scale(0.86);
+  transition: opacity 0.16s ease, transform 0.18s ease;
+}
+.rf-chain-conduit.is-pass-through * {
+  pointer-events: none;
+}
 .rf-chain-conduit-head {
   display: flex;
   align-items: center;

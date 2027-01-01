@@ -1500,15 +1500,11 @@ export function apply(prev: GameState, action: Action): GameState {
         });
 
     let pendingAdditionalCostChoice: 'buff_donor' | 'sera_exhaust' | null = null;
-    // Optional spend-buff free cast for Wallop / Call to Glory (player chooses donor if 2+ buffed!)
+    // Optional spend-buff free cast for Wallop / Call to Glory (player explicitly chooses donor!)
     if (action.extraCost && (card.cardId === 'ogn-146-298' || card.cardId === 'ogn-207-298')) {
       const donors = state.units.filter((u) => u.controller === seat && u.buffs > 0);
       if (donors.length === 0) return state;
-      if (donors.length === 1) {
-        donors[0].buffs -= 1;
-      } else {
-        pendingAdditionalCostChoice = 'buff_donor';
-      }
+      pendingAdditionalCostChoice = 'buff_donor';
     } else {
       if (action.extraCost && card.cardId === 'unl-178-219' && (player.xp || 0) >= 3) {
         player.xp = (player.xp || 0) - 3;
@@ -1522,11 +1518,7 @@ export function apply(prev: GameState, action: Action): GameState {
         const readyAllies = state.units.filter((u) => u.controller === seat && !u.exhausted);
         if (readyAllies.length < 3) return state;
         player.legendExhausted = true;
-        if (readyAllies.length === 3) {
-          for (const ru of readyAllies) exhaustUnit(state, ru, 'rad-151-167');
-        } else {
-          pendingAdditionalCostChoice = 'sera_exhaust';
-        }
+        pendingAdditionalCostChoice = 'sera_exhaust';
       }
       const plan = solvePayment(state, seat, cost.energy, cost.power, cost.powerDomain, { isSpell: def.cardType === 'Spell', isGear: def.cardType === 'Gear', powerDomainsAllowed: cost.powerDomains });
       if (!plan) return state;
@@ -1543,19 +1535,11 @@ export function apply(prev: GameState, action: Action): GameState {
         doPredict(state, seat, 'rad-165-167');
       }
     }
-    // Snapshot existing friendly units BEFORE deploying Ekko, Ingenious / Cruel Patron so player can choose which to bounce/sacrifice!
+    // Snapshot existing friendly units BEFORE deploying Ekko, Ingenious / Cruel Patron so player explicitly chooses which to bounce/sacrifice!
     const existingAlliesForCost =
       card.cardId === 'rad-061-167' || card.cardId === 'ogn-208-298'
         ? state.units.filter((u) => u.controller === seat)
         : [];
-    if (card.cardId === 'rad-061-167' && existingAlliesForCost.length === 1) {
-      const bounce = existingAlliesForCost[0];
-      const bIdx = state.units.findIndex((x) => x.uid === bounce.uid);
-      if (bIdx >= 0) state.units.splice(bIdx, 1);
-      if (!bounce.isToken) {
-        state.players[bounce.owner].hand.push({ uid: allocUid(state, 'c'), cardId: bounce.cardId, owner: bounce.owner, controller: bounce.owner });
-      }
-    }
     if (def.cardType === 'Unit') {
       player.nextUnitDiscountEnergy = 0;
       player.nextUnitDiscountPower = 0;
@@ -1578,11 +1562,6 @@ export function apply(prev: GameState, action: Action): GameState {
           u.tempMightTurn += 1;
         }
       }
-    }
-
-    // Cruel Patron (`ogn-208-298`): kill a friendly unit as additional cost (auto if 1, player choice if 2+!)
-    if (card.cardId === 'ogn-208-298' && existingAlliesForCost.length === 1) {
-      killUnit(state, existingAlliesForCost[0], { sourceSeat: seat, sourceCardId: card.cardId });
     }
 
     // Snapshot Legion BEFORE incrementing cardsPlayedThisTurn (Core Rules 812.1.b.1: must be a DIFFERENT card played earlier!)
@@ -1694,8 +1673,8 @@ export function apply(prev: GameState, action: Action): GameState {
         fromHiddenBf,
         wasLegionActive,
       });
-      // Player-chosen additional cost when 2+ friendly units existed before playing Cruel Patron / Ekko, Ingenious
-      if (card.cardId === 'ogn-208-298' && existingAlliesForCost.length > 1) {
+      // Player-chosen additional cost whenever playing Cruel Patron / Ekko, Ingenious (even with 1 ally!)
+      if (card.cardId === 'ogn-208-298' && existingAlliesForCost.length > 0) {
         requestChoice(state, {
           kind: 'select_target',
           seat,
@@ -1706,7 +1685,7 @@ export function apply(prev: GameState, action: Action): GameState {
           options: unitOptions(state, existingAlliesForCost),
           resume: { op: 'cost_cruel_patron_sac', sourceCardId: 'ogn-208-298' },
         });
-      } else if (card.cardId === 'rad-061-167' && existingAlliesForCost.length > 1) {
+      } else if (card.cardId === 'rad-061-167' && existingAlliesForCost.length > 0) {
         requestChoice(state, {
           kind: 'select_target',
           seat,
@@ -1935,9 +1914,30 @@ export function apply(prev: GameState, action: Action): GameState {
       !legDef.hasActivated &&
       state.battlefields.some((bf) => bf.controller === seat && bf.cardId === 'sfd-208-221')
     ) {
-      const eq = player.gear.find((g) => CARDS[g.cardId]?.isEquipment && !g.attachedToUnitUid) ?? player.gear.find((g) => CARDS[g.cardId]?.isEquipment);
-      const ally = state.units.find((u) => u.controller === seat);
-      if (eq && ally) attachEquipment(state, seat, eq, ally, 'sfd-208-221');
+      const equips = player.gear.filter((g) => CARDS[g.cardId]?.isEquipment);
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (equips.length > 0 && allies.length > 0) {
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'sfd-208-221',
+          prompt: 'Forge of the Fluft (1/2) — Choose an Equipment to attach',
+          min: 1,
+          max: 1,
+          options: equips.map((g) => {
+            const d = CARDS[g.cardId];
+            const bonusM = d?.might ?? 0;
+            return {
+              id: g.uid,
+              label: bonusM > 0 ? `${d.fullName} (+${bonusM}M)` : (d?.fullName ?? g.cardId),
+              cardId: g.cardId,
+              uid: g.uid,
+              zone: 'gear',
+            };
+          }),
+          resume: { op: 'sfd_jax_pick_unit', sourceCardId: 'sfd-208-221' },
+        });
+      }
       runCleanupAndDrain(state);
       return state;
     }

@@ -1672,9 +1672,7 @@ export function triggerOnPlayGear(state: GameState, gear: BoardGear): void {
     (gDef.isEquipment && state.units.some((u) => u.controller === seat && u.cardId === 'sfd-054-221'));
   if (hasQuickDraw && gDef.isEquipment) {
     const allies = state.units.filter((u) => u.controller === seat);
-    if (allies.length === 1) {
-      attachEquipment(state, seat, gear, allies[0], gear.cardId);
-    } else if (allies.length > 1) {
+    if (allies.length > 0) {
       queueTrigger(state, { controller: seat, sourceUid: gear.uid, sourceCardId: gear.cardId, effectId: 'kw-quick-draw', label: `${gDef.fullName} Quick-Draw: Attach to a friendly unit` });
     }
   }
@@ -2339,16 +2337,6 @@ export function declareSpellTargetsOnCast(state: GameState, item: ChainItem): vo
       item.declaredResume = declaredResume;
       return;
     }
-    if (min === 1 && max === 1 && pool.length === 1) {
-      item.targetUids = [pool[0].uid];
-      item.targetLocations = [pool[0].location];
-      payDeflectIfNeeded(state, seat, pool[0]);
-      item.deflectPaid = true;
-      item.targetsDeclared = true;
-      item.awaitingTargets = false;
-      item.declaredResume = declaredResume;
-      return;
-    }
     item.awaitingTargets = true;
     requestChoice(state, {
       kind: 'select_target',
@@ -2375,13 +2363,6 @@ export function declareSpellTargetsOnCast(state: GameState, item: ChainItem): vo
   ): void => {
     if (bfs.length === 0) {
       item.targetsDeclared = true;
-      item.declaredResume = declaredResume;
-      return;
-    }
-    if (bfs.length === 1) {
-      item.targetBattlefield = bfs[0];
-      item.targetsDeclared = true;
-      item.awaitingTargets = false;
       item.declaredResume = declaredResume;
       return;
     }
@@ -2432,13 +2413,6 @@ export function declareSpellTargetsOnCast(state: GameState, item: ChainItem): vo
         lockSpells: item.effectId === 'unl-190-219',
         riposteBuff: item.effectId === 'sfd-206-221',
       };
-      if (spells.length === 1) {
-        item.targetChainUid = spells[0].uid;
-        item.targetsDeclared = true;
-        item.awaitingTargets = false;
-        item.declaredResume = declaredResume;
-        return;
-      }
       item.awaitingTargets = true;
       requestChoice(state, {
         kind: 'select_target',
@@ -2624,15 +2598,6 @@ export function declareSpellTargetsOnCast(state: GameState, item: ChainItem): vo
       const myPool = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === seat), fromBf);
       const foePool = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf);
       if (myPool.length === 0 || foePool.length === 0) return;
-      if (myPool.length === 1 && foePool.length === 1) {
-        item.targetUids = [myPool[0].uid, foePool[0].uid];
-        item.targetLocations = [myPool[0].location, foePool[0].location];
-        payDeflectIfNeeded(state, seat, foePool[0]);
-        item.deflectPaid = true;
-        item.targetsDeclared = true;
-        item.declaredResume = { op: 'fight_pair_locked', sourceCardId: item.sourceCardId };
-        return;
-      }
       item.awaitingTargets = true;
       requestChoice(state, {
         kind: 'select_target',
@@ -2745,15 +2710,6 @@ export function declareSpellTargetsOnCast(state: GameState, item: ChainItem): vo
       const allies = state.units.filter((u) => u.controller === seat);
       const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf);
       if (allies.length === 0 || foes.length === 0) return;
-      if (allies.length === 1 && foes.length === 1) {
-        item.targetUids = [allies[0].uid, foes[0].uid];
-        item.targetLocations = [allies[0].location, foes[0].location];
-        payDeflectIfNeeded(state, seat, foes[0]);
-        item.deflectPaid = true;
-        item.targetsDeclared = true;
-        item.declaredResume = { op: 'gentlemens_duel_locked', sourceCardId: item.sourceCardId };
-        return;
-      }
       item.awaitingTargets = true;
       requestChoice(state, {
         kind: 'select_target',
@@ -2842,15 +2798,16 @@ export function declareSpellTargetsOnCast(state: GameState, item: ChainItem): vo
     case 'ven-140-166': // Shuriken Flip
       lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits.filter((u) => u.controller === opp), fromBf), 0, 1, 'Shuriken Flip — Deal 2 to up to 1 enemy Battlefield unit, then move an ally', { op: 'shuriken_flip_locked', bonusDmg, sourceCardId: item.sourceCardId, isSpell: true });
       return;
-    case 'ven-148-166': { // Shadow Dash
+    case 'ven-148-166': { // Shadow Dash: if 1 occupied BF, pick enemy on cast; if 2 occupied BFs, pick BF on resolve
       const myBfs = state.battlefields.filter((b) => unitsAt(state, bfLoc(b.index), seat).length > 0);
-      if (myBfs.length === 0) return;
-      const chosenBf = myBfs.find((b) => unitsAt(state, bfLoc(b.index), seat).length === 2) ?? myBfs[0];
-      item.targetBattlefield = chosenBf.index;
-      const loc = bfLoc(chosenBf.index);
-      const outsideFoes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && u.location !== loc));
-      if (outsideFoes.length > 0) {
-        lockUnitsOrPrompt(outsideFoes, 1, 1, `Shadow Dash — Choose an enemy unit to pull to ${CARDS[chosenBf.cardId].fullName}`, { op: 'shadow_dash_pull', bfIdx: chosenBf.index, sourceCardId: item.sourceCardId });
+      if (myBfs.length === 1) {
+        const chosenBf = myBfs[0];
+        item.targetBattlefield = chosenBf.index;
+        const loc = bfLoc(chosenBf.index);
+        const outsideFoes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && u.location !== loc));
+        if (outsideFoes.length > 0) {
+          lockUnitsOrPrompt(outsideFoes, 1, 1, `Shadow Dash — Choose an enemy unit to pull to ${CARDS[chosenBf.cardId].fullName}`, { op: 'shadow_dash_pull', bfIdx: chosenBf.index, sourceCardId: item.sourceCardId });
+        }
       }
       return;
     }
@@ -2859,6 +2816,136 @@ export function declareSpellTargetsOnCast(state: GameState, item: ChainItem): vo
       lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && queryUnitMight(state, u) < maxAllyM), fromBf), 1, 1, 'Public Execution — Choose an enemy unit with less Might than your strongest unit to kill', { op: 'kill_unit_final', sourceCardId: item.sourceCardId, bySpell: true });
       return;
     }
+    case 'unl-182-219': // Curtain Call: Draw 1 & deal 2 (BF) or 3 (Base) to chosen enemy
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf), 0, 1, 'Curtain Call — Choose an enemy unit (2 dmg at BF / 3 dmg at Base), then draw 1', { op: 'curtain_call_locked', bonusDmg, drawAfter: 1, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'unl-184-219': // Thrill of the Hunt: Blink friendly unit to a BF
+      lockUnitsOrPrompt(state.units.filter((u) => u.controller === seat), 1, 1, 'Thrill of the Hunt — Choose a friendly unit to blink & move to a Battlefield', { op: 'thrill_hunt_bf', sourceCardId: item.sourceCardId });
+      return;
+    case 'unl-192-219': { // Alpha Strike: Friendly unit deals its Might to chosen enemy BF unit (+1 XP if killed)
+      const allies = state.units.filter((u) => u.controller === seat);
+      const foes = filterTargetableUnits(state, seat, bfUnits.filter((u) => u.controller === opp), fromBf);
+      if (allies.length === 0 || foes.length === 0) return;
+      item.awaitingTargets = true;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: item.sourceCardId,
+        prompt: 'Alpha Strike (1/2) — Choose your friendly unit',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: {
+          op: 'lock_chain_first_of_two',
+          chainUid: item.uid,
+          secondKind: 'enemy_bf',
+          secondPrompt: 'Alpha Strike (2/2) — Choose an enemy Battlefield unit to strike',
+          declaredResume: { op: 'alpha_strike_locked', bonusDmg, sourceCardId: item.sourceCardId },
+          sourceCardId: item.sourceCardId,
+          fromBf,
+        },
+      });
+      return;
+    }
+    case 'unl-202-219': { // Void Assault (Kha'Zix Sig): Move friendly unit + enemy BF unit
+      const allies = state.units.filter((u) => u.controller === seat);
+      const foes = filterTargetableUnits(state, seat, bfUnits.filter((u) => u.controller === opp), fromBf);
+      if (allies.length === 0 && foes.length === 0) return;
+      if (allies.length === 0) {
+        lockUnitsOrPrompt(foes, 1, 1, 'Void Assault — Choose an enemy Battlefield unit to push to Base', { op: 'void_assault_foe_only', sourceCardId: item.sourceCardId });
+        return;
+      }
+      if (foes.length === 0) {
+        lockUnitsOrPrompt(allies, 1, 1, 'Void Assault — Choose a friendly unit to move', { op: 'move_pick_dest', sourceCardId: item.sourceCardId });
+        return;
+      }
+      item.awaitingTargets = true;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: item.sourceCardId,
+        prompt: 'Void Assault (1/2) — Choose a friendly unit to move',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: {
+          op: 'lock_chain_first_of_two',
+          chainUid: item.uid,
+          secondKind: 'enemy_bf',
+          secondPrompt: 'Void Assault (2/2) — Choose an enemy Battlefield unit to push to Base',
+          declaredResume: { op: 'void_assault_locked', sourceCardId: item.sourceCardId },
+          sourceCardId: item.sourceCardId,
+          fromBf,
+        },
+      });
+      return;
+    }
+    case 'unl-204-219': // Keeper's Verdict: Tuck enemy BF unit to bottom of Main Deck
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits.filter((u) => u.controller === opp), fromBf), 1, 1, "Keeper's Verdict — Choose an enemy Battlefield unit to send to bottom of Main Deck", { op: 'keepers_verdict_locked', sourceCardId: item.sourceCardId });
+      return;
+    case 'ven-142-166': // Dominus: Double friendly unit's Might & ready it
+      lockUnitsOrPrompt(state.units.filter((u) => u.controller === seat), 1, 1, "Dominus — Choose a friendly unit to double its Might & ready it", { op: 'dominus_locked', sourceCardId: item.sourceCardId });
+      return;
+    case 'rad-140-167': // Chronobreak: Heal & ready chosen friendly unit
+      lockUnitsOrPrompt(state.units.filter((u) => u.controller === seat), 1, 1, 'Chronobreak — Choose a friendly unit to heal & ready', { op: 'chronobreak_locked', sourceCardId: item.sourceCardId });
+      return;
+    case 'rad-144-167': { // Realm of Death: Ally +2M vs Foe -2M fight!
+      const allies = state.units.filter((u) => u.controller === seat);
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf);
+      if (allies.length === 0 || foes.length === 0) return;
+      item.awaitingTargets = true;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: item.sourceCardId,
+        prompt: 'Realm of Death (1/2) — Choose your friendly unit (+2 Might)',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: {
+          op: 'lock_chain_first_of_two',
+          chainUid: item.uid,
+          secondKind: 'enemy',
+          secondPrompt: 'Realm of Death (2/2) — Choose an enemy unit (-2 Might) to fight',
+          declaredResume: { op: 'realm_of_death_locked', sourceCardId: item.sourceCardId },
+          sourceCardId: item.sourceCardId,
+          fromBf,
+        },
+      });
+      return;
+    }
+    case 'rad-148-167': { // Ntofo Strikes: Friendly unit gains Shield 2 & deals Shield dmg to chosen enemy
+      const allies = state.units.filter((u) => u.controller === seat);
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf);
+      if (allies.length === 0) return;
+      if (foes.length === 0) {
+        lockUnitsOrPrompt(allies, 1, 1, 'Ntofo Strikes — Choose a friendly unit to gain Shield 2', { op: 'ntofo_strikes_locked', bonusDmg, sourceCardId: item.sourceCardId });
+        return;
+      }
+      item.awaitingTargets = true;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: item.sourceCardId,
+        prompt: 'Ntofo Strikes (1/2) — Choose a friendly unit to gain Shield 2',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: {
+          op: 'lock_chain_first_of_two',
+          chainUid: item.uid,
+          secondKind: 'enemy',
+          secondPrompt: 'Ntofo Strikes (2/2) — Choose an enemy unit to deal Shield damage',
+          declaredResume: { op: 'ntofo_strikes_locked', bonusDmg, sourceCardId: item.sourceCardId },
+          sourceCardId: item.sourceCardId,
+          fromBf,
+        },
+      });
+      return;
+    }
+    case 'rad-152-167': // Encore: Play 2 Recruits + deal 2 to chosen enemy (or draw 1)
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf), 0, 1, 'Encore — Choose an enemy unit to deal 2 damage (plus play 2 Recruits)', { op: 'encore_locked', bonusDmg, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
     case 'unl-198-219': { // Moonfall: pick enemy target for occupied BF (if 1 occupied BF)
       const myBfs = state.battlefields.filter((b) => unitsAt(state, bfLoc(b.index), seat).length > 0);
       if (myBfs.length === 1) {
@@ -2919,12 +3006,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
         if (dr.riposteBuff) {
           const boost = CARDS[targetCi.sourceCardId]?.energy ?? 2;
           const allies = state.units.filter((u) => u.controller === seat);
-          if (allies.length === 1) {
-            const wasM = isMighty(state, allies[0]);
-            allies[0].tempMightTurn += boost;
-            notifyFriendlyUnitChosen(state, seat, allies[0]);
-            checkFioraMightyTriggers(state, seat, allies[0], wasM);
-          } else if (allies.length > 1) {
+          if (allies.length > 0) {
             requestChoice(state, {
               kind: 'select_target',
               seat,
@@ -2958,7 +3040,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     }
     const stillLegal = item.targetUids.filter((uid) => Boolean(getUnit(state, uid)));
     const drawAfter = Number(dr.drawAfter || 0);
-    if (stillLegal.length === 0 && dr.op !== 'moonfall_pull' && dr.op !== 'shuriken_flip_locked' && dr.op !== 'flash_move_base') {
+    if (stillLegal.length === 0 && dr.op !== 'moonfall_pull' && dr.op !== 'shuriken_flip_locked' && dr.op !== 'flash_move_base' && dr.op !== 'curtain_call_locked' && dr.op !== 'encore_locked') {
       if (drawAfter > 0) drawCards(state, seat, drawAfter, item.sourceCardId);
       return;
     }
@@ -3066,11 +3148,6 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
         return true;
       });
       if (spells.length === 0) return;
-      if (spells.length === 1) {
-        spells[0].countered = true;
-        logEvent(state, seat, 'SPELL_COUNTER', `${CARDS[item.sourceCardId].fullName} countered ${CARDS[spells[0].sourceCardId].fullName}!`, { sourceCardId: item.sourceCardId, targetCardId: spells[0].sourceCardId });
-        return;
-      }
       requestChoice(state, {
         kind: 'select_target',
         seat,
@@ -3764,10 +3841,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       const foes = filterTargetableUnits(state, seat, unitsAt(state, loc, opp));
       if (foes.length === 0) return;
       if (foes.length === 1) {
-        const f = foes[0];
-        payDeflectIfNeeded(state, seat, f);
-        const res = dealDamageToUnit(state, f, 5, { sourceSeat: seat, sourceCardId: 'ogn-041-298' });
-        if (res.lethal) killUnit(state, f, { sourceSeat: seat, sourceCardId: 'ogn-041-298' });
+        requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'ogn-041-298', prompt: 'Volibear, Furious — Choose enemy unit here to deal 5 lightning damage', min: 1, max: 1, options: unitOptions(state, foes), resume: { op: 'dmg_unit', amount: 5, bonusDmg: 0, sourceCardId: 'ogn-041-298' } });
         return;
       }
       requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'ogn-041-298', prompt: 'Volibear, Furious — Assign 1 of 5 split lightning damage to an enemy unit here', min: 1, max: 1, options: unitOptions(state, foes), resume: { op: 'split_dmg_bf', remaining: 5, loc, sourceCardId: 'ogn-041-298' } });
@@ -3901,11 +3975,6 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'ogs-002-024': { // Firestorm: Deal 3 to all enemy units at a battlefield
       const validBfs = ([0, 1] as const).filter((i) => unitsAt(state, bfLoc(i), opp).length > 0);
       if (validBfs.length === 0) return;
-      if (validBfs.length === 1) {
-        const foes = [...unitsAt(state, bfLoc(validBfs[0]), opp)];
-        for (const u of foes) dealSpellDmg(u, 3);
-        return;
-      }
       requestChoice(state, {
         kind: 'choose_mode',
         seat,
@@ -4062,7 +4131,7 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
         seat,
         sourceCardId: gear.cardId,
         prompt: `${CARDS[gear.cardId].fullName} (Quick-Draw) — Choose a friendly unit to equip`,
-        min: 1,
+        min: 0,
         max: 1,
         options: unitOptions(state, allies),
         resume: { op: 'sfd_attach_gear_to_unit', gearUid: gear.uid, sourceCardId: gear.cardId },
@@ -4081,22 +4150,27 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
         return solvePayment(state, seat, e, p, d.domains[0] ?? 'Any', { isGear: true }) !== null;
       });
       if (valid.length === 0) return;
-      if (valid.length === 1) {
-        const g = valid[0];
-        const d = CARDS[g.cardId];
-        const pay = solvePayment(state, seat, d.equipCostEnergy ?? 0, Math.max(0, (d.equipCostPower ?? 1) - 1), d.domains[0] ?? 'Any', { isGear: true });
-        if (pay) executePayment(state, seat, pay, d.domains[0] ?? 'Any');
-        attachEquipment(state, seat, g, unit, unit.cardId);
-        return;
-      }
       requestChoice(state, {
         kind: 'select_target',
         seat,
         sourceCardId: unit.cardId,
-        prompt: `${CARDS[unit.cardId].fullName} (Weaponmaster) — Optionally attach an Equipment for 1 Power less`,
+        prompt: `${CARDS[unit.cardId].fullName} (Weaponmaster) — Optionally attach an Equipment (1 Power less)`,
+        detail: 'Select an Equipment to attach to this unit, or Decline / Skip to leave it open.',
         min: 0,
         max: 1,
-        options: valid.map((g) => ({ id: g.uid, label: `${CARDS[g.cardId].fullName} (+${CARDS[g.cardId].might}M)`, cardId: g.cardId, uid: g.uid, zone: 'board' })),
+        options: valid.map((g) => {
+          const d = CARDS[g.cardId];
+          const e = d.equipCostEnergy ?? 0;
+          const p = Math.max(0, (d.equipCostPower ?? 1) - 1);
+          const costTag = e === 0 && p === 0 ? 'Free!' : `${e > 0 ? `${e}E` : ''}${e > 0 && p > 0 ? ' ' : ''}${p > 0 ? `${p}P` : ''}`;
+          return {
+            id: g.uid,
+            label: `${d.fullName} (+${d.might}M • ${costTag})`,
+            cardId: g.cardId,
+            uid: g.uid,
+            zone: 'gear' as const,
+          };
+        }),
         resume: { op: 'sfd_weaponmaster_pick', unitUid: unit.uid, sourceCardId: unit.cardId },
       });
       return;
@@ -4124,7 +4198,16 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'play-sfd-bubble-bot': {
       const mechs = state.units.filter((u) => u.controller === seat && u.uid !== item.sourceUid && CARDS[u.cardId].tags.includes('Mech') && u.exhausted);
       if (mechs.length === 0) return;
-      readyUnit(state, mechs[0], 'sfd-062-221');
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'sfd-062-221',
+        prompt: 'Bubble Bot — Choose another friendly Mech to ready',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, mechs),
+        resume: { op: 'ready_unit', sourceCardId: 'sfd-062-221' },
+      });
       return;
     }
     case 'play-sfd-ornn-blacksmith': {
@@ -4211,11 +4294,16 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       const equips = player.gear.filter((g) => CARDS[g.cardId]?.isEquipment);
       const allies = state.units.filter((u) => u.controller === seat);
       if (equips.length === 0 || allies.length === 0) return;
-      if (equips.length === 1) {
-        requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-193-221', prompt: `Grandmaster at Arms — Attach ${CARDS[equips[0].cardId].fullName} to a friendly unit`, min: 1, max: 1, options: unitOptions(state, allies), resume: { op: 'sfd_attach_gear_to_unit', gearUid: equips[0].uid, sourceCardId: 'sfd-193-221' } });
-        return;
-      }
-      requestChoice(state, { kind: 'select_target', seat, sourceCardId: 'sfd-193-221', prompt: 'Grandmaster at Arms (1/2) — Choose an Equipment to attach', min: 1, max: 1, options: equips.map((g) => ({ id: g.uid, label: CARDS[g.cardId].fullName, cardId: g.cardId, uid: g.uid, zone: 'board' })), resume: { op: 'sfd_jax_pick_unit', sourceCardId: 'sfd-193-221' } });
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'sfd-193-221',
+        prompt: 'Grandmaster at Arms (1/2) — Choose an Equipment to attach',
+        min: 1,
+        max: 1,
+        options: equips.map((g) => ({ id: g.uid, label: `${CARDS[g.cardId].fullName} (+${CARDS[g.cardId].might}M)`, cardId: g.cardId, uid: g.uid, zone: 'gear' as const })),
+        resume: { op: 'sfd_jax_pick_unit', sourceCardId: 'sfd-193-221' },
+      });
       return;
     }
     case 'act-sfd-197-221': { // Azir Legend: Play a 2M Sand Soldier token to base
@@ -4492,11 +4580,20 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       if (best) tok.tempMightTurn += Math.max(0, queryUnitMight(state, best) - 3);
       return;
     }
-    case 'unl-202-219': { // Void Assault (Kha'Zix Sig): Move friendly unit + enemy unit
-      const ally = state.units.find((u) => u.controller === seat && !isBattlefieldLoc(u.location)) ?? state.units.find((u) => u.controller === seat);
-      const foe = state.units.find((u) => u.controller === opp && isBattlefieldLoc(u.location));
-      if (ally) moveUnits(state, [ally], bfLoc(0), { exhaust: false, sourceCardId: 'unl-202-219', movingSeat: seat });
-      if (foe) moveUnits(state, [foe], baseOf(opp), { exhaust: false, sourceCardId: 'unl-202-219', movingSeat: seat });
+    case 'unl-202-219': { // Void Assault (Kha'Zix Sig): fallback if not locked on cast
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (allies.length > 0) {
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'unl-202-219',
+          prompt: 'Void Assault — Choose a friendly unit to move',
+          min: 1,
+          max: 1,
+          options: unitOptions(state, allies),
+          resume: { op: 'move_pick_dest', sourceCardId: 'unl-202-219' },
+        });
+      }
       return;
     }
     case 'unl-204-219': { // Keeper's Verdict (Poppy Sig): Tuck enemy BF unit to bottom of Main Deck
@@ -4513,26 +4610,39 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       }
       return;
     }
-    case 'act-unl-185-219': { // Pyke Legend: Bounce friendly BF unit -> Gold
-      const ally = state.units.find((u) => u.controller === seat && isBattlefieldLoc(u.location));
-      if (ally) {
-        bounceUnit(state, ally, seat, 'unl-185-219');
-        playGoldToken(state, seat, 'unl-185-219');
-      }
+    case 'act-unl-185-219': { // Pyke Legend: Choose friendly BF unit to bounce -> Gold
+      const allies = state.units.filter((u) => u.controller === seat && isBattlefieldLoc(u.location));
+      if (allies.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'unl-185-219',
+        prompt: 'Bloodharbor Ripper — Choose a friendly Battlefield unit to return to hand for Gold',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: { op: 'pyke_legend_bounce', sourceCardId: 'unl-185-219' },
+      });
       return;
     }
     case 'act-unl-189-219': { // Lillia Legend: Play ready 3M Sprite token
       playToken(state, seat, 'tok-sprite', baseOf(seat), true, 'unl-189-219');
       return;
     }
-    case 'act-unl-201-219': { // Kha'Zix Legend: Spend 1 XP -> Buff friendly unit
-      if ((player.xp || 0) >= 1) {
-        const ally = state.units.find((u) => u.controller === seat && u.buffs === 0) ?? state.units.find((u) => u.controller === seat);
-        if (ally) {
-          player.xp = (player.xp || 0) - 1;
-          buffUnit(state, ally, 'unl-201-219');
-        }
-      }
+    case 'act-unl-201-219': { // Kha'Zix Legend: Spend 1 XP -> Choose friendly unit to Buff
+      const allies = state.units.filter((u) => u.controller === seat);
+      if ((player.xp || 0) < 1 || allies.length === 0) return;
+      player.xp = (player.xp || 0) - 1;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'unl-201-219',
+        prompt: 'Voidreaver — Choose a friendly unit to buff',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: { op: 'buff_unit', sourceCardId: 'unl-201-219' },
+      });
       return;
     }
     case 'act-unl-203-219': { // Poppy Legend: Spend 3 XP -> Draw 1
@@ -4553,11 +4663,20 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     }
     case 'act-unl-194-219': { // Shadow: [1][A][T] Stun attacking enemy here
       const self = getUnit(state, item.sourceUid);
-      const foe = self ? unitsAt(state, self.location, opp).find((u) => !u.stunned) : undefined;
-      const pay = foe ? solvePayment(state, seat, 1, 1, 'Any') : null;
-      if (foe && pay) {
+      const foes = self ? unitsAt(state, self.location, opp).filter((u) => !u.stunned) : [];
+      const pay = foes.length > 0 ? solvePayment(state, seat, 1, 1, 'Any') : null;
+      if (foes.length > 0 && pay) {
         executePayment(state, seat, pay, 'Any');
-        stunUnit(state, foe, seat, 'unl-194-219');
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'unl-194-219',
+          prompt: 'Shadow — Choose an enemy unit here to stun',
+          min: 1,
+          max: 1,
+          options: unitOptions(state, foes),
+          resume: { op: 'stun_unit', sourceCardId: 'unl-194-219' },
+        });
       }
       return;
     }
@@ -4594,32 +4713,44 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
     case 'ven-148-166': { // Shadow Dash (Shen Sig): Pull enemy to a BF where you have units; if exactly 2 allies there, each +1M
       const myBfs = state.battlefields.filter((b) => unitsAt(state, bfLoc(b.index), seat).length > 0);
       if (myBfs.length === 0) return;
-      const chosenBf = myBfs.find((b) => unitsAt(state, bfLoc(b.index), seat).length === 2) ?? myBfs[0];
-      const loc = bfLoc(chosenBf.index);
-      const outsideFoes = filterTargetableUnits(
-        state,
-        seat,
-        state.units.filter((u) => u.controller === opp && u.location !== loc)
-      );
-      if (outsideFoes.length === 1) {
-        payDeflectIfNeeded(state, seat, outsideFoes[0]);
-        moveUnits(state, [outsideFoes[0]], loc, { exhaust: false, sourceCardId: 'ven-148-166', movingSeat: seat });
-        const allies = unitsAt(state, loc, seat);
-        if (allies.length === 2) {
-          for (const a of allies) a.tempMightTurn += 1;
-        }
-      } else if (outsideFoes.length > 1) {
-        requestChoice(state, {
-          kind: 'select_target',
+      if (myBfs.length === 1) {
+        const chosenBf = myBfs[0];
+        const loc = bfLoc(chosenBf.index);
+        const outsideFoes = filterTargetableUnits(
+          state,
           seat,
-          sourceCardId: 'ven-148-166',
-          prompt: `Shadow Dash — Choose an enemy unit to move to ${CARDS[chosenBf.cardId].fullName}`,
-          min: 1,
-          max: 1,
-          options: unitOptions(state, outsideFoes),
-          resume: { op: 'shadow_dash_pull', bfIdx: chosenBf.index, sourceCardId: 'ven-148-166' },
-        });
+          state.units.filter((u) => u.controller === opp && u.location !== loc)
+        );
+        if (outsideFoes.length > 0) {
+          requestChoice(state, {
+            kind: 'select_target',
+            seat,
+            sourceCardId: 'ven-148-166',
+            prompt: `Shadow Dash — Choose an enemy unit to move to ${CARDS[chosenBf.cardId].fullName}`,
+            min: 1,
+            max: 1,
+            options: unitOptions(state, outsideFoes),
+            resume: { op: 'shadow_dash_pull', bfIdx: chosenBf.index, sourceCardId: 'ven-148-166' },
+          });
+        }
+        return;
       }
+      requestChoice(state, {
+        kind: 'choose_mode',
+        seat,
+        sourceCardId: 'ven-148-166',
+        prompt: 'Shadow Dash — Choose a Battlefield where you have units',
+        min: 1,
+        max: 1,
+        options: myBfs.map((b) => ({
+          id: String(b.index),
+          label: `${CARDS[b.cardId].fullName} (Battlefield ${b.index === 0 ? 'I' : 'II'})`,
+          cardId: b.cardId,
+          location: bfLoc(b.index),
+          zone: 'battlefield',
+        })),
+        resume: { op: 'shadow_dash_pick_bf', sourceCardId: 'ven-148-166' },
+      });
       return;
     }
     case 'ven-150-166': { // Acceleration Gate (Jayce Sig): Ready up to 4 units, gear, or runes
@@ -4647,14 +4778,9 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       }
       return;
     }
-    case 'ven-156-166': { // Lightning Rush (Kennen Sig): Look top 3, choose 1 to draw, trash rest
+    case 'ven-156-166': { // Lightning Rush (Kennen Sig): Look top 3, choose up to 1 to draw, trash rest
       const top3 = player.mainDeck.slice(0, 3);
       if (top3.length === 0) return;
-      if (top3.length === 1) {
-        player.hand.push(player.mainDeck.shift()!);
-        logEvent(state, seat, 'DRAW', `Lightning Rush drew 1 card.`, { sourceCardId: 'ven-156-166', amount: 1 });
-        return;
-      }
       requestChoice(state, {
         kind: 'select_target',
         seat,
@@ -4673,30 +4799,54 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       });
       return;
     }
-    case 'act-ven-139-166': { // Akali Legend: Retreat friendly unit in showdown to base (ready if Empowered)
+    case 'act-ven-139-166': { // Akali Legend: Choose friendly unit in showdown to retreat to base (ready if Empowered)
       const sdLoc = state.showdown ? bfLoc(state.showdown.battlefieldIndex) : null;
-      const ally = sdLoc ? unitsAt(state, sdLoc, seat)[0] : undefined;
-      if (ally) {
-        moveUnits(state, [ally], baseOf(seat), { exhaust: false, sourceCardId: 'ven-139-166', movingSeat: seat });
-        if (player.legendEmpowered) readyUnit(state, ally, 'ven-139-166');
-      }
+      const allies = sdLoc ? unitsAt(state, sdLoc, seat) : [];
+      if (allies.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ven-139-166',
+        prompt: 'Rogue Assassin — Choose a friendly unit in this Showdown to retreat to Base',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: { op: 'akali_legend_retreat', readyAfter: Boolean(player.legendEmpowered), sourceCardId: 'ven-139-166' },
+      });
       return;
     }
     case 'act-ven-141-166': { // Renekton Legend: Add 2 Energy
       player.runePool.energy += 2;
       return;
     }
-    case 'act-ven-143-166': { // Zed Legend: Disempower -> Discard 1, draw 1
-      if (player.legendEmpowered && player.hand.length > 0) {
-        player.legendEmpowered = false;
-        discardCardFromHand(state, seat, player.hand[0].uid, 'ven-143-166');
-        drawCards(state, seat, 1, 'ven-143-166');
-      }
+    case 'act-ven-143-166': { // Zed Legend: Disempower -> Choose 1 card to discard, draw 1
+      if (!player.legendEmpowered || player.hand.length === 0) return;
+      player.legendEmpowered = false;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ven-143-166',
+        prompt: 'Master of Shadows — Choose a card in hand to discard, then draw 1',
+        min: 1,
+        max: 1,
+        options: handOptions(player.hand),
+        resume: { op: 'discard_draw_1', sourceCardId: 'ven-143-166' },
+      });
       return;
     }
-    case 'act-ven-147-166': { // Shen Legend: Give friendly unit Tank this turn
-      const ally = state.units.find((u) => u.controller === seat && isBattlefieldLoc(u.location)) ?? state.units.find((u) => u.controller === seat);
-      if (ally && !ally.tempKeywordsTurn.includes('Tank')) ally.tempKeywordsTurn.push('Tank');
+    case 'act-ven-147-166': { // Shen Legend: Choose friendly unit to gain Tank this turn
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (allies.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ven-147-166',
+        prompt: 'Eye of Twilight — Choose a friendly unit to gain Tank this turn',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: { op: 'give_tank_turn', sourceCardId: 'ven-147-166' },
+      });
       return;
     }
     case 'act-ven-149-166': { // Jayce Legend: Ready 1 gear (2 if Empowered)
@@ -4707,28 +4857,52 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       }
       return;
     }
-    case 'act-ven-151-166': { // Mel Legend: Disempower -> Give enemy BF unit -2M
-      const foe = state.units.find((u) => u.controller === opp && isBattlefieldLoc(u.location));
-      if (player.legendEmpowered && foe) {
-        player.legendEmpowered = false;
-        foe.tempMightTurn -= 2;
-      }
+    case 'act-ven-151-166': { // Mel Legend: Disempower -> Choose enemy BF unit to get -2M
+      const foes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && isBattlefieldLoc(u.location)));
+      if (!player.legendEmpowered || foes.length === 0) return;
+      player.legendEmpowered = false;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ven-151-166',
+        prompt: "Soul's Reflection — Choose an enemy Battlefield unit to get -2 Might this turn",
+        min: 1,
+        max: 1,
+        options: unitOptions(state, foes),
+        resume: { op: 'debuff_might', amount: 2, sourceCardId: 'ven-151-166' },
+      });
       return;
     }
-    case 'act-ven-153-166': { // Ambessa Legend: Disempower -> Ready a unit
-      const ex = state.units.find((u) => u.controller === seat && u.exhausted);
-      if (player.legendEmpowered && ex) {
-        player.legendEmpowered = false;
-        readyUnit(state, ex, 'ven-153-166');
-      }
+    case 'act-ven-153-166': { // Ambessa Legend: Disempower -> Choose an exhausted unit to ready
+      const ex = state.units.filter((u) => u.controller === seat && u.exhausted);
+      if (!player.legendEmpowered || ex.length === 0) return;
+      player.legendEmpowered = false;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ven-153-166',
+        prompt: 'Matriarch of War — Choose an exhausted friendly unit to ready',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, ex),
+        resume: { op: 'ready_unit', sourceCardId: 'ven-153-166' },
+      });
       return;
     }
-    case 'act-ven-155-166': { // Kennen Legend: Disempower -> Give ally Assault 2
-      const ally = state.units.find((u) => u.controller === seat);
-      if (player.legendEmpowered && ally) {
-        player.legendEmpowered = false;
-        ally.tempAssaultTurn += 2;
-      }
+    case 'act-ven-155-166': { // Kennen Legend: Disempower -> Choose friendly unit to gain Assault 2
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (!player.legendEmpowered || allies.length === 0) return;
+      player.legendEmpowered = false;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'ven-155-166',
+        prompt: 'Heart of the Tempest — Choose a friendly unit to gain Assault 2 this turn',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: { op: 'give_assault', amount: 2, sourceCardId: 'ven-155-166' },
+      });
       return;
     }
     case 'act-ven-092a-166': { // Renekton, Brute: [1]: +1M this turn; if 10+M -> Empower!
@@ -4811,33 +4985,67 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       }
       return;
     }
-    case 'act-rad-141-167': { // Ziggs Legend: Deploy Bomb token to Battlefield
-      const bfIdx = state.battlefields.find((b) => unitsAt(state, bfLoc(b.index), opp).length > 0)?.index ?? 0;
-      playBombToken(state, seat, bfIdx, 'rad-141-167');
+    case 'act-rad-141-167': { // Ziggs Legend: Choose a Battlefield to deploy Bomb token
+      requestChoice(state, {
+        kind: 'choose_mode',
+        seat,
+        sourceCardId: 'rad-141-167',
+        prompt: 'Hexplosives Expert — Choose a Battlefield to deploy a Bomb token',
+        min: 1,
+        max: 1,
+        options: bfOptions(state),
+        resume: { op: 'deploy_bomb_bf', sourceCardId: 'rad-141-167' },
+      });
       return;
     }
-    case 'act-rad-147-167': { // K'Sante Legend: Friendly unit gains Assault equal to Shield this turn
-      const ally = state.units.filter((u) => u.controller === seat).sort((a, b) => (CARDS[b.cardId].shieldValue ?? 0) - (CARDS[a.cardId].shieldValue ?? 0))[0];
-      if (ally) ally.grantAssaultEqualShieldTurn = true;
+    case 'act-rad-147-167': { // K'Sante Legend: Choose a friendly unit to gain Assault equal to Shield
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (allies.length === 0) return;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: 'rad-147-167',
+        prompt: 'Pride of Nazumah — Choose a friendly unit to gain Assault equal to its Shield this turn',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, allies),
+        resume: { op: 'ksante_assault_shield', sourceCardId: 'rad-147-167' },
+      });
       return;
     }
-    case 'act-rad-112-167': { // Ziggs, Explosive: [1][T] Deploy Bomb token
+    case 'act-rad-112-167': { // Ziggs, Explosive: [1][T] Choose a Battlefield to deploy Bomb token
       const pay = solvePayment(state, seat, 1, 0, 'Any');
       if (pay) {
         executePayment(state, seat, pay, 'Any');
-        const bfIdx = state.battlefields.find((b) => unitsAt(state, bfLoc(b.index), opp).length > 0)?.index ?? 0;
-        playBombToken(state, seat, bfIdx, 'rad-112-167');
+        requestChoice(state, {
+          kind: 'choose_mode',
+          seat,
+          sourceCardId: 'rad-112-167',
+          prompt: 'Ziggs, Explosive — Choose a Battlefield to deploy a Bomb token',
+          min: 1,
+          max: 1,
+          options: bfOptions(state),
+          resume: { op: 'deploy_bomb_bf', sourceCardId: 'rad-112-167' },
+        });
       }
       return;
     }
     case 'act-rad-114-167': { // Riven, Deserter: Exhaust another ally to ready a unit
       const self = getUnit(state, item.sourceUid);
-      const readyAlly = state.units.find((u) => u.controller === seat && u.uid !== item.sourceUid && !u.exhausted);
-      const exAlly = state.units.find((u) => u.controller === seat && u.exhausted);
-      if (self && readyAlly && exAlly && !(self.usedModesThisTurn || []).includes('riven_ready')) {
+      const readyAllies = state.units.filter((u) => u.controller === seat && u.uid !== item.sourceUid && !u.exhausted);
+      const exAllies = state.units.filter((u) => u.controller === seat && u.exhausted);
+      if (self && readyAllies.length > 0 && exAllies.length > 0 && !(self.usedModesThisTurn || []).includes('riven_ready')) {
         self.usedModesThisTurn = [...(self.usedModesThisTurn || []), 'riven_ready'];
-        exhaustUnit(state, readyAlly, 'rad-114-167');
-        readyUnit(state, exAlly, 'rad-114-167');
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'rad-114-167',
+          prompt: 'Riven, Deserter (1/2) — Choose another ready friendly unit to exhaust',
+          min: 1,
+          max: 1,
+          options: unitOptions(state, readyAllies),
+          resume: { op: 'riven_deserter_exhaust', sourceCardId: 'rad-114-167' },
+        });
       }
       return;
     }
@@ -4847,34 +5055,34 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
       const plan = solvePayment(state, seat, 1, 1, 'Fury');
       if (!plan) return;
       executePayment(state, seat, plan, 'Fury');
-      discardCardFromHand(state, seat, player.hand[0].uid, 'rad-021-167');
-      const idx = state.units.findIndex((u) => u.uid === self.uid);
-      if (idx >= 0) state.units.splice(idx, 1);
-      deployUnitFromCard(
-        state,
+      requestChoice(state, {
+        kind: 'select_target',
         seat,
-        { uid: allocUid(state, 'c'), cardId: 'rad-021-167', owner: self.owner, controller: seat },
-        baseOf(seat),
-        false
-      );
-      logEvent(state, seat, 'ABILITY_ACTIVATE', 'Ekko, Revolutionary banished himself and replayed ready to Base!', {
         sourceCardId: 'rad-021-167',
+        prompt: 'Ekko, Revolutionary — Choose a card in hand to discard to blink Ekko ready to Base',
+        min: 1,
+        max: 1,
+        options: handOptions(player.hand),
+        resume: { op: 'ekko_rev_discard', selfUid: self.uid, sourceCardId: 'rad-021-167' },
       });
       return;
     }
     case 'act-ven-112-166': { // Zed, Without a Sound: 1E, 1P -> Swap locations with a friendly Shadow Clone
       const self = getUnit(state, item.sourceUid);
-      const clone = state.units.find((u) => u.controller === seat && u.cardId === 'tok-shadow-clone');
-      if (!self || !clone) return;
+      const clones = state.units.filter((u) => u.controller === seat && u.cardId === 'tok-shadow-clone');
+      if (!self || clones.length === 0) return;
       const plan = solvePayment(state, seat, 1, 1, 'Chaos');
       if (!plan) return;
       executePayment(state, seat, plan, 'Chaos');
-      const locA = self.location;
-      const locB = clone.location;
-      moveUnits(state, [self], locB, { exhaust: false, sourceCardId: 'ven-112-166', movingSeat: seat });
-      moveUnits(state, [clone], locA, { exhaust: false, sourceCardId: 'ven-112-166', movingSeat: seat });
-      logEvent(state, seat, 'ABILITY_ACTIVATE', 'Zed, Without a Sound swapped places with his Shadow Clone!', {
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
         sourceCardId: 'ven-112-166',
+        prompt: 'Zed, Without a Sound — Choose a friendly Shadow Clone to swap locations with',
+        min: 1,
+        max: 1,
+        options: unitOptions(state, clones),
+        resume: { op: 'zed_swap_clone', selfUid: self.uid, sourceCardId: 'ven-112-166' },
       });
       return;
     }
@@ -5686,16 +5894,6 @@ export function resumePendingChoice(
         ci.declaredResume = declaredResume;
         return;
       }
-      if (pool.length === 1) {
-        ci.targetUids = [pool[0].uid];
-        ci.targetLocations = [pool[0].location];
-        payDeflectIfNeeded(state, seat, pool[0]);
-        ci.deflectPaid = true;
-        ci.targetsDeclared = true;
-        ci.awaitingTargets = false;
-        ci.declaredResume = declaredResume;
-        return;
-      }
       requestChoice(state, {
         kind: 'select_target',
         seat,
@@ -5738,16 +5936,6 @@ export function resumePendingChoice(
       }
       const declaredResume = r.declaredResume as Record<string, unknown>;
       if (secondPool.length === 0) {
-        ci.deflectPaid = true;
-        ci.targetsDeclared = true;
-        ci.awaitingTargets = false;
-        ci.declaredResume = declaredResume;
-        return;
-      }
-      if (secondPool.length === 1) {
-        ci.targetUids = [firstUid, secondPool[0].uid];
-        ci.targetLocations = [firstUnit.location, secondPool[0].location];
-        payDeflectIfNeeded(state, seat, secondPool[0]);
         ci.deflectPaid = true;
         ci.targetsDeclared = true;
         ci.awaitingTargets = false;
@@ -5852,13 +6040,30 @@ export function resumePendingChoice(
       return;
     }
     case 'sfd_arcane_shift_locked': {
-      const ally = state.units.find((u) => u.controller === seat && u.damage > 0) ?? state.units.find((u) => u.controller === seat);
+      const foe = getUnit(state, selectedIds[0]);
+      if (foe) applyDmg(foe, 3);
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (allies.length > 0) {
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'sfd-200-221',
+          prompt: 'Arcane Shift — Optionally choose a friendly unit to heal',
+          min: 0,
+          max: 1,
+          options: unitOptions(state, allies),
+          resume: { op: 'arcane_shift_heal', sourceCardId: 'sfd-200-221' },
+        });
+      }
+      return;
+    }
+    case 'arcane_shift_heal': {
+      const ally = getUnit(state, selectedIds[0]);
       if (ally) {
         ally.damage = 0;
         notifyFriendlyUnitChosen(state, seat, ally);
+        logEvent(state, seat, 'TRIGGER_FIRE', `Arcane Shift healed ${CARDS[ally.cardId].fullName}.`, { sourceCardId: 'sfd-200-221', targetUid: ally.uid });
       }
-      const foe = getUnit(state, selectedIds[0]);
-      if (foe) applyDmg(foe, 3);
       return;
     }
     case 'shuriken_flip_locked': {
@@ -5866,8 +6071,114 @@ export function resumePendingChoice(
         const foe = getUnit(state, selectedIds[0]);
         if (foe) applyDmg(foe, 2);
       }
-      const ally = state.units.find((u) => u.controller === seat && !isBattlefieldLoc(u.location));
-      if (ally) moveUnits(state, [ally], bfLoc(0), { exhaust: false, sourceCardId: 'ven-140-166', movingSeat: seat });
+      const allies = state.units.filter((u) => u.controller === seat);
+      if (allies.length > 0) {
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'ven-140-166',
+          prompt: 'Shuriken Flip — Optionally choose a friendly unit to move',
+          min: 0,
+          max: 1,
+          options: unitOptions(state, allies),
+          resume: { op: 'move_pick_dest', sourceCardId: 'ven-140-166' },
+        });
+      }
+      return;
+    }
+    case 'void_assault_locked': {
+      const ally = getUnit(state, selectedIds[0]);
+      const foe = getUnit(state, selectedIds[1]);
+      if (foe) moveUnits(state, [foe], baseOf(opp), { exhaust: false, sourceCardId: 'unl-202-219', movingSeat: seat });
+      if (ally) {
+        const dests = ([baseOf(seat), bfLoc(0), bfLoc(1)] as LocationId[]).filter((l) => l !== ally.location);
+        requestChoice(state, {
+          kind: 'choose_mode',
+          seat,
+          sourceCardId: 'unl-202-219',
+          prompt: `Void Assault — Choose destination for ${CARDS[ally.cardId].fullName}`,
+          min: 1,
+          max: 1,
+          options: dests.map((l) => ({ id: l, label: locLabel(l), location: l, zone: 'battlefield' })),
+          resume: { op: 'move_unit_to_dest', unitUid: ally.uid, sourceCardId: 'unl-202-219' },
+        });
+      }
+      return;
+    }
+    case 'void_assault_foe_only': {
+      const foe = getUnit(state, selectedIds[0]);
+      if (foe) moveUnits(state, [foe], baseOf(opp), { exhaust: false, sourceCardId: 'unl-202-219', movingSeat: seat });
+      return;
+    }
+    case 'shadow_dash_pick_bf': {
+      const bfIdx = (Number(selectedIds[0]) === 1 ? 1 : 0) as 0 | 1;
+      const loc = bfLoc(bfIdx);
+      const outsideFoes = filterTargetableUnits(
+        state,
+        seat,
+        state.units.filter((u) => u.controller === opp && u.location !== loc)
+      );
+      if (outsideFoes.length > 0) {
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'ven-148-166',
+          prompt: `Shadow Dash — Choose an enemy unit to move to ${CARDS[state.battlefields[bfIdx].cardId].fullName}`,
+          min: 1,
+          max: 1,
+          options: unitOptions(state, outsideFoes),
+          resume: { op: 'shadow_dash_pull', bfIdx, sourceCardId: 'ven-148-166' },
+        });
+      }
+      return;
+    }
+    case 'riven_deserter_exhaust': {
+      const readyAlly = getUnit(state, selectedIds[0]);
+      if (readyAlly && !readyAlly.exhausted) exhaustUnit(state, readyAlly, 'rad-114-167');
+      const exAllies = state.units.filter((u) => u.controller === seat && u.exhausted && u.uid !== selectedIds[0]);
+      if (exAllies.length > 0) {
+        requestChoice(state, {
+          kind: 'select_target',
+          seat,
+          sourceCardId: 'rad-114-167',
+          prompt: 'Riven, Deserter (2/2) — Choose an exhausted friendly unit to ready',
+          min: 1,
+          max: 1,
+          options: unitOptions(state, exAllies),
+          resume: { op: 'ready_unit', sourceCardId: 'rad-114-167' },
+        });
+      }
+      return;
+    }
+    case 'ekko_rev_discard': {
+      const self = getUnit(state, String(r.selfUid));
+      if (!self || !selectedIds[0]) return;
+      discardCardFromHand(state, seat, selectedIds[0], 'rad-021-167');
+      const idx = state.units.findIndex((u) => u.uid === self.uid);
+      if (idx >= 0) state.units.splice(idx, 1);
+      deployUnitFromCard(
+        state,
+        seat,
+        { uid: allocUid(state, 'c'), cardId: 'rad-021-167', owner: self.owner, controller: seat },
+        baseOf(seat),
+        false
+      );
+      logEvent(state, seat, 'ABILITY_ACTIVATE', 'Ekko, Revolutionary banished himself and replayed ready to Base!', {
+        sourceCardId: 'rad-021-167',
+      });
+      return;
+    }
+    case 'zed_swap_clone': {
+      const self = getUnit(state, String(r.selfUid));
+      const clone = getUnit(state, selectedIds[0]);
+      if (!self || !clone) return;
+      const locA = self.location;
+      const locB = clone.location;
+      moveUnits(state, [self], locB, { exhaust: false, sourceCardId: 'ven-112-166', movingSeat: seat });
+      moveUnits(state, [clone], locA, { exhaust: false, sourceCardId: 'ven-112-166', movingSeat: seat });
+      logEvent(state, seat, 'ABILITY_ACTIVATE', 'Zed, Without a Sound swapped places with his Shadow Clone!', {
+        sourceCardId: 'ven-112-166',
+      });
       return;
     }
     case 'lightning_rush_pick': {
@@ -6023,8 +6334,19 @@ export function resumePendingChoice(
         buffUnit(state, self, 'rad-043a-167');
       } else if (pick === 'stun' && self.buffs > 0) {
         self.buffs -= 1;
-        const foe = state.units.find((u) => u.controller === opp && !u.stunned);
-        if (foe) stunUnit(state, foe, seat, 'rad-043a-167');
+        const foes = state.units.filter((u) => u.controller === opp && !u.stunned);
+        if (foes.length > 0) {
+          requestChoice(state, {
+            kind: 'select_target',
+            seat,
+            sourceCardId: 'rad-043a-167',
+            prompt: 'Riven, Broken Blade — Choose an enemy unit to stun',
+            min: 1,
+            max: 1,
+            options: unitOptions(state, foes),
+            resume: { op: 'stun_unit', sourceCardId: 'rad-043a-167' },
+          });
+        }
       } else if (pick === 'ready' && self.buffs > 0) {
         self.buffs -= 1;
         readyUnit(state, self, 'rad-043a-167');
@@ -6371,7 +6693,136 @@ export function resumePendingChoice(
       if (g && u) attachEquipment(state, seat, g, u, srcId);
       return;
     }
+    case 'curtain_call_locked': {
+      drawCards(state, seat, 1, 'unl-182-219');
+      if (selectedIds[0]) {
+        const foe = getUnit(state, selectedIds[0]);
+        if (foe) applyDmg(foe, isBattlefieldLoc(foe.location) ? 2 : 3);
+      }
+      return;
+    }
+    case 'thrill_hunt_bf': {
+      const ally = getUnit(state, selectedIds[0]);
+      if (!ally) return;
+      ally.damage = 0;
+      readyUnit(state, ally, 'unl-184-219');
+      requestChoice(state, {
+        kind: 'choose_mode',
+        seat,
+        sourceCardId: 'unl-184-219',
+        prompt: `Thrill of the Hunt — Choose destination Battlefield for ${CARDS[ally.cardId].fullName}`,
+        min: 1,
+        max: 1,
+        options: bfOptions(state),
+        resume: { op: 'move_unit_to_loc', unitUid: ally.uid, sourceCardId: 'unl-184-219' },
+      });
+      return;
+    }
+    case 'alpha_strike_locked': {
+      const ally = getUnit(state, selectedIds[0]);
+      const foe = getUnit(state, selectedIds[1]);
+      if (ally && foe) {
+        if (applyDmg(foe, queryUnitMight(state, ally))) gainXp(state, seat, 1, 'unl-192-219');
+      }
+      return;
+    }
+    case 'keepers_verdict_locked': {
+      const target = getUnit(state, selectedIds[0]);
+      if (!target) return;
+      const idx = state.units.findIndex((u) => u.uid === target.uid);
+      if (idx >= 0) {
+        detachEquipmentFromUnit(state, target.uid);
+        state.units.splice(idx, 1);
+        if (!target.isToken) state.players[target.owner].mainDeck.push({ uid: allocUid(state, 'c'), cardId: target.cardId, owner: target.owner, controller: target.owner });
+        logEvent(state, seat, 'RECYCLE', `Keeper's Verdict sent ${CARDS[target.cardId].fullName} to the bottom of Main Deck!`, { sourceCardId: 'unl-204-219' });
+      }
+      return;
+    }
+    case 'dominus_locked': {
+      const ally = getUnit(state, selectedIds[0]);
+      if (ally) {
+        ally.tempMightTurn += queryUnitMight(state, ally);
+        readyUnit(state, ally, 'ven-142-166');
+      }
+      return;
+    }
+    case 'chronobreak_locked': {
+      const ally = getUnit(state, selectedIds[0]);
+      if (ally) {
+        ally.damage = 0;
+        readyUnit(state, ally, 'rad-140-167');
+        logEvent(state, seat, 'UNIT_READY', `Chronobreak rewound ${CARDS[ally.cardId].fullName} (healed & readied)!`, { sourceCardId: 'rad-140-167', targetUid: ally.uid });
+      }
+      return;
+    }
+    case 'realm_of_death_locked': {
+      const ally = getUnit(state, selectedIds[0]);
+      const foe = getUnit(state, selectedIds[1]);
+      if (ally && foe) {
+        ally.tempMightTurn += 2;
+        foe.tempMightTurn -= 2;
+        const aM = queryUnitMight(state, ally);
+        const fM = queryUnitMight(state, foe);
+        const r1 = dealDamageToUnit(state, foe, aM, { sourceSeat: seat, sourceCardId: 'rad-144-167' });
+        const r2 = dealDamageToUnit(state, ally, fM, { sourceSeat: opp, sourceCardId: 'rad-144-167' });
+        if (r1.lethal) killUnit(state, foe, { sourceSeat: seat, sourceCardId: 'rad-144-167' });
+        if (r2.lethal) killUnit(state, ally, { sourceSeat: opp, sourceCardId: 'rad-144-167' });
+      }
+      return;
+    }
+    case 'ntofo_strikes_locked': {
+      const ally = getUnit(state, selectedIds[0]);
+      const foe = selectedIds[1] ? getUnit(state, selectedIds[1]) : undefined;
+      if (ally) {
+        ally.tempShieldTurn += 2;
+        if (foe) {
+          const sh = (CARDS[ally.cardId].shieldValue ?? 0) + ally.tempShieldTurn + ally.tempShieldCombat;
+          applyDmg(foe, Math.max(2, sh));
+        }
+      }
+      return;
+    }
+    case 'encore_locked': {
+      playToken(state, seat, 'tok-recruit', baseOf(seat), false, 'rad-152-167');
+      playToken(state, seat, 'tok-recruit', baseOf(seat), false, 'rad-152-167');
+      const foe = selectedIds[0] ? getUnit(state, selectedIds[0]) : undefined;
+      if (foe) applyDmg(foe, 2);
+      else drawCards(state, seat, 1, 'rad-152-167');
+      return;
+    }
+    case 'pyke_legend_bounce': {
+      const ally = getUnit(state, selectedIds[0]);
+      if (ally) {
+        bounceUnit(state, ally, seat, 'unl-185-219');
+        playGoldToken(state, seat, 'unl-185-219');
+      }
+      return;
+    }
+    case 'akali_legend_retreat': {
+      const ally = getUnit(state, selectedIds[0]);
+      if (ally) {
+        moveUnits(state, [ally], baseOf(seat), { exhaust: false, sourceCardId: 'ven-139-166', movingSeat: seat });
+        if (r.readyAfter) readyUnit(state, ally, 'ven-139-166');
+      }
+      return;
+    }
+    case 'give_tank_turn': {
+      const ally = getUnit(state, selectedIds[0]);
+      if (ally && !ally.tempKeywordsTurn.includes('Tank')) ally.tempKeywordsTurn.push('Tank');
+      return;
+    }
+    case 'deploy_bomb_bf': {
+      const bfIdx = (selectedIds[0] === 'bf-1' ? 1 : 0) as 0 | 1;
+      playBombToken(state, seat, bfIdx, srcId);
+      return;
+    }
+    case 'ksante_assault_shield': {
+      const ally = getUnit(state, selectedIds[0]);
+      if (ally) ally.grantAssaultEqualShieldTurn = true;
+      return;
+    }
     case 'sfd_weaponmaster_pick': {
+      if (selectedIds.length === 0) return;
       const g = player.gear.find((x) => x.uid === selectedIds[0]);
       const u = getUnit(state, String(r.unitUid));
       if (g && u) {
@@ -6388,7 +6839,8 @@ export function resumePendingChoice(
       const g = player.gear.find((x) => x.uid === selectedIds[0]);
       const allies = state.units.filter((u) => u.controller === seat);
       if (!g || allies.length === 0) return;
-      requestChoice(state, { kind: 'select_target', seat, sourceCardId: srcId, prompt: `Grandmaster at Arms (2/2) — Attach ${CARDS[g.cardId].fullName} to which unit?`, min: 1, max: 1, options: unitOptions(state, allies), resume: { op: 'sfd_attach_gear_to_unit', gearUid: g.uid, sourceCardId: srcId } });
+      const srcName = CARDS[srcId]?.fullName ?? 'Attach Equipment';
+      requestChoice(state, { kind: 'select_target', seat, sourceCardId: srcId, prompt: `${srcName} (2/2) — Attach ${CARDS[g.cardId].fullName} to which unit?`, min: 1, max: 1, options: unitOptions(state, allies), resume: { op: 'sfd_attach_gear_to_unit', gearUid: g.uid, sourceCardId: srcId } });
       return;
     }
     case 'sfd_discard_draw2': {

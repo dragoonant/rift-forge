@@ -342,6 +342,7 @@ export function BattleArena({
     setSelectedSquad([]);
     setEquipPromptGearUid(null);
     setRepeatPrompt(null);
+    suppressClickUntilRef.current = 0;
     onInspect(null);
   }, [state.pendingChoice?.id, state.turn, onInspect]);
 
@@ -938,7 +939,6 @@ export function BattleArena({
           }
           onClick={(e) => {
             e.stopPropagation();
-            if (Date.now() < suppressClickUntilRef.current) return;
             if (equipPromptGearUid) {
               if (canEquipTarget) {
                 const gearUid = equipPromptGearUid;
@@ -951,6 +951,7 @@ export function BattleArena({
               handleOnBoardPick(u.uid);
               return;
             }
+            if (Date.now() < suppressClickUntilRef.current) return;
             if (canMove) {
               setSelectedSquad((prev) => {
                 const allSel = groupUids.every((id) => prev.includes(id));
@@ -1655,9 +1656,7 @@ export function BattleArena({
                   const triggerEquip = () => {
                     if (isEquipPicking) {
                       setEquipPromptGearUid(null);
-                    } else if (equipActs.length === 1) {
-                      safeDispatch(equipActs[0]);
-                    } else if (equipActs.length > 1) {
+                    } else if (equipActs.length > 0) {
                       setEquipPromptGearUid(g.uid);
                     }
                   };
@@ -2389,6 +2388,7 @@ export function BattleArena({
         <SpellChainOverlay
           items={liveChainItems}
           mode="live"
+          passThrough={Boolean(onBoardChoice && selectableChainUids.size === 0)}
           selectableChainUids={selectableChainUids}
           selectedChainUids={pickedIds}
           onSelectChainOrb={handleOnBoardPick}

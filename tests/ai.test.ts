@@ -467,8 +467,10 @@ describe('Tactical AI Decision & Card Value Theory Tests', () => {
     deployUnitFromCard(s, 1, { uid: 'def-4m', cardId: 'ogn-066a-298', owner: 1, controller: 1 }, 'bf-0', false);
     s.battlefields[0].controller = 1;
 
-    // Human casts Void Seeker -> Chain opens -> AI gets Reaction priority!
+    // Human casts Void Seeker -> explicitly picks sole target -> Chain opens -> AI gets Reaction priority!
     s = apply(s, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'h-vs' });
+    expect(s.pendingChoice?.sourceCardId).toBe('ogn-024-298');
+    s = apply(s, { type: 'CHOOSE', choiceId: s.pendingChoice!.id, selectedIds: [s.pendingChoice!.options[0].id] });
     expect(s.chain.length).toBeGreaterThan(0);
     expect(activeSeat(s)).toBe(1);
 

@@ -326,8 +326,10 @@ describe('Riftbound Core Rules 1:1 Fidelity', () => {
     s0.players[0].hand = [{ uid: 'ray-1', cardId: 'ogn-009-298', owner: 0, controller: 0 }]; // Hextech Ray
     s0.players[1].hand = [{ uid: 'st-1', cardId: 'ogn-095-298', owner: 1, controller: 1 }]; // Stupefy (Reaction!)
 
-    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'ray-1' });
-    expect(s1.chain.length).toBe(1);
+    const s1a = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'ray-1' });
+    expect(s1a.chain.length).toBe(1);
+    expect(s1a.pendingChoice?.sourceCardId).toBe('ogn-009-298'); // Explicit cast-time target prompt even for 1 target!
+    const s1 = apply(s1a, { type: 'CHOOSE', choiceId: s1a.pendingChoice!.id, selectedIds: [foe.uid] });
     expect(s1.chain[0].targetUids).toEqual([foe.uid]); // Cast-time target locked before priority passes!
     expect(s1.chainPriority).toBe(1);
 
@@ -371,8 +373,10 @@ describe('Riftbound Core Rules 1:1 Fidelity', () => {
     expect(s2.chain[0].targetUids).toEqual([foe1.uid]);
     expect(s2.chainPriority).toBe(1);
 
-    // P1 casts Defy -> auto-locks targetChainUid onto Hextech Ray and counters it on resolution!
-    const s3 = apply(s2, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'defy-1' });
+    // P1 casts Defy -> explicitly prompted to choose the spell orb on Chain even when only 1 spell exists!
+    const s3a = apply(s2, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'defy-1' });
+    expect(s3a.pendingChoice?.sourceCardId).toBe('ogn-045-298');
+    const s3 = apply(s3a, { type: 'CHOOSE', choiceId: s3a.pendingChoice!.id, selectedIds: [s2.chain[0].uid] });
     expect(s3.chain.length).toBe(0);
     expect(s3.units.some((u) => u.uid === foe1.uid)).toBe(true); // Countered -> f1 survived!
   });
@@ -566,8 +570,9 @@ describe('Riftbound Core Rules 1:1 Fidelity', () => {
     // Stack Defy right on top of P1's deck so Stupefy draws Defy!
     s0.players[1].mainDeck.unshift({ uid: 'drawn-defy', cardId: 'ogn-045-298', owner: 1, controller: 1 });
 
-    // P0 casts Hextech Ray -> P1 responds with Stupefy -> P1 locks target -> Stupefy resolves ONLY, drawing Defy!
-    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'ray-1' });
+    // P0 casts Hextech Ray -> explicitly picks foe -> P1 responds with Stupefy -> P1 locks target -> Stupefy resolves ONLY, drawing Defy!
+    const s1a = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'ray-1' });
+    const s1 = apply(s1a, { type: 'CHOOSE', choiceId: s1a.pendingChoice!.id, selectedIds: [foe.uid] });
     const s2 = apply(s1, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'st-1' });
     const s3 = apply(s2, { type: 'CHOOSE', choiceId: s2.pendingChoice!.id, selectedIds: [ally.uid] });
     // Hextech Ray MUST STILL BE ON THE CHAIN because P1 now holds newly-drawn Defy!
@@ -575,8 +580,10 @@ describe('Riftbound Core Rules 1:1 Fidelity', () => {
     expect(s3.chain[0].sourceCardId).toBe('ogn-009-298');
     expect(s3.chainPriority).toBe(1);
 
-    // P1 casts the newly-drawn Defy to counter Hextech Ray!
-    const s4 = apply(s3, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'drawn-defy' });
+    // P1 casts the newly-drawn Defy -> explicitly picks Hextech Ray orb -> counters Hextech Ray!
+    const s4a = apply(s3, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'drawn-defy' });
+    expect(s4a.pendingChoice?.sourceCardId).toBe('ogn-045-298');
+    const s4 = apply(s4a, { type: 'CHOOSE', choiceId: s4a.pendingChoice!.id, selectedIds: [s3.chain[0].uid] });
     expect(s4.chain.length).toBe(0);
     expect(s4.units.some((u) => u.uid === foe.uid)).toBe(true); // Saved by mid-chain Reaction!
   });
@@ -596,10 +603,12 @@ describe('Riftbound Core Rules 1:1 Fidelity', () => {
     s0.players[0].runePool.energy = 4;
     expect(legalActions(s0).some((a) => a.type === 'PLAY_CARD' && a.cardUid === 'vs-1')).toBe(false);
 
-    // Add a 2nd Fury rune (enough for 1P base + 1P Deflect) -> NOW legal, and pays Deflect ONCE!
+    // Add a 2nd Fury rune (enough for 1P base + 1P Deflect) -> NOW legal, prompts explicitly, and pays Deflect ONCE!
     s0.players[0].runes.push({ uid: 'r2', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false });
     expect(legalActions(s0).some((a) => a.type === 'PLAY_CARD' && a.cardUid === 'vs-1')).toBe(true);
-    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'vs-1' });
+    const s1a = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'vs-1' });
+    expect(s1a.pendingChoice?.sourceCardId).toBe('ogn-024-298');
+    const s1 = apply(s1a, { type: 'CHOOSE', choiceId: s1a.pendingChoice!.id, selectedIds: [defUnit.uid] });
     expect(s1.players[0].runes.length).toBe(0); // Both runes recycled: 1 for spell cost + 1 for Deflect (not double-charged)
   });
 
@@ -640,5 +649,56 @@ describe('Riftbound Core Rules 1:1 Fidelity', () => {
     const c2 = apply(c1, { type: 'CHOOSE', choiceId: c1.pendingChoice!.id, selectedIds: [a2.uid] });
     expect(c2.units.some((u) => u.uid === a2.uid)).toBe(false);
     expect(c2.units.some((u) => u.uid === a1.uid)).toBe(true);
+  });
+
+  it('v0.9.5 Explicit Player Targeting: Weaponmaster & Quick-Draw & single-target spells NEVER auto-pick even with 1 choice', () => {
+    // 1. Weaponmaster with 1 open Equipment in Base -> prompts (min: 0, max: 1, zone: gear); supports BOTH Decline AND Attach!
+    const w0 = createGame({ seed: 2050, p0DeckId: 'kaisa-void-arcana', p1DeckId: 'jinx-zaun-rush', firstPlayer: 0, skipMulligan: true });
+    w0.players[1].hand = [];
+    w0.players[0].runePool.energy = 6;
+    w0.players[0].runePool.anyPower = 2;
+    w0.players[0].gear = [{ uid: 'eq-ls', cardId: 'sfd-022-221', owner: 0, controller: 0, exhausted: false }]; // Long Sword (+2M, Equip 1P -> Free!)
+    w0.players[0].hand = [{ uid: 'wm-u', cardId: 'sfd-008-221', owner: 0, controller: 0 }]; // 3E 3M Weaponmaster
+
+    const w1 = apply(w0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'wm-u', location: 'base-0', accelerate: false });
+    expect(w1.pendingChoice).not.toBeNull();
+    expect(w1.pendingChoice!.min).toBe(0);
+    expect(w1.pendingChoice!.max).toBe(1);
+    expect(w1.pendingChoice!.options.length).toBe(1);
+    expect(w1.pendingChoice!.options[0].zone).toBe('gear');
+    expect(w1.pendingChoice!.options[0].label).toContain('Long Sword');
+    expect(w1.pendingChoice!.options[0].label).toContain('Free!');
+    expect(w1.players[0].gear[0].attachedToUnitUid).toBeUndefined(); // NOT auto-attached!
+
+    // Branch A: Decline (selectedIds: []) leaves Long Sword unattached in Base!
+    const wDeclined = apply(w1, { type: 'CHOOSE', choiceId: w1.pendingChoice!.id, selectedIds: [] });
+    expect(wDeclined.pendingChoice).toBeNull();
+    expect(wDeclined.players[0].gear[0].attachedToUnitUid).toBeUndefined();
+    const wmDeclined = wDeclined.units.find((u) => u.cardId === 'sfd-008-221')!;
+    expect(queryUnitMight(wDeclined, wmDeclined)).toBe(3);
+
+    // Branch B: Confirm attaching Long Sword equips it and grants +2 Might (3 -> 5)!
+    const wAttached = apply(w1, { type: 'CHOOSE', choiceId: w1.pendingChoice!.id, selectedIds: ['eq-ls'] });
+    expect(wAttached.pendingChoice).toBeNull();
+    const wmAttached = wAttached.units.find((u) => u.cardId === 'sfd-008-221')!;
+    expect(wAttached.players[0].gear[0].attachedToUnitUid).toBe(wmAttached.uid);
+    expect(queryUnitMight(wAttached, wmAttached)).toBe(5);
+
+    // 2. Quick-Draw Equipment played with ONLY 1 friendly unit -> prompts explicitly (min: 0, max: 1, zone: board)
+    const q0 = createGame({ seed: 2051, p0DeckId: 'kaisa-void-arcana', p1DeckId: 'jinx-zaun-rush', firstPlayer: 0, skipMulligan: true });
+    q0.players[1].hand = [];
+    q0.players[0].runePool.energy = 6;
+    q0.players[0].runePool.anyPower = 3;
+    const soloAlly = deployUnitFromCard(q0, 0, { uid: 'solo-ally', cardId: 'ogn-010-298', owner: 0, controller: 0 }, 'base-0', false);
+    q0.players[0].hand = [{ uid: 'qd-ls', cardId: 'sfd-022-221', owner: 0, controller: 0 }]; // Long Sword (Quick-Draw)
+    const q1 = apply(q0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'qd-ls' });
+    expect(q1.pendingChoice).not.toBeNull();
+    expect(q1.pendingChoice!.min).toBe(0);
+    expect(q1.pendingChoice!.options.map((o) => o.id)).toEqual([soloAlly.uid]);
+    expect(q1.players[0].gear[0].attachedToUnitUid).toBeUndefined(); // NOT auto-attached!
+    const qDeclined = apply(q1, { type: 'CHOOSE', choiceId: q1.pendingChoice!.id, selectedIds: [] });
+    expect(qDeclined.players[0].gear[0].attachedToUnitUid).toBeUndefined();
+    const qAccepted = apply(q1, { type: 'CHOOSE', choiceId: q1.pendingChoice!.id, selectedIds: [soloAlly.uid] });
+    expect(qAccepted.players[0].gear[0].attachedToUnitUid).toBe(soloAlly.uid);
   });
 });

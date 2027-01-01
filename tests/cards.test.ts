@@ -250,8 +250,10 @@ describe('Per-Card & Legend Behaviour Tests (All 12 Origins Legends)', () => {
     const clone = deployUnitFromCard(s0, 0, { uid: 'u-clone', cardId: 'tok-shadow-clone', owner: 0, controller: 0 }, 'base-0', false);
     expect(legalActions(s0).some((a) => a.type === 'ACTIVATE_UNIT' && a.unitUid === zed.uid)).toBe(true);
     const s1 = apply(s0, { type: 'ACTIVATE_UNIT', unitUid: zed.uid });
-    expect(s1.units.find((u) => u.uid === zed.uid)!.location).toBe('base-0');
-    expect(s1.units.find((u) => u.uid === clone.uid)!.location).toBe('bf-0');
+    expect(s1.pendingChoice?.sourceCardId).toBe('ven-112-166');
+    const s2 = apply(s1, { type: 'CHOOSE', choiceId: s1.pendingChoice!.id, selectedIds: [clone.uid] });
+    expect(s2.units.find((u) => u.uid === zed.uid)!.location).toBe('base-0');
+    expect(s2.units.find((u) => u.uid === clone.uid)!.location).toBe('bf-0');
   });
 
   it('Bandle Scouts Academy plays a Gold token when hiding there & Gardens of Becoming exhausts units for XP', () => {

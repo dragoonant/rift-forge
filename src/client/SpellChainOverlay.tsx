@@ -33,6 +33,8 @@ interface SpellChainOverlayProps {
   /** Bottom-to-top chain order (same as state.chain). Rendered LEFTMOST = #1 resolves first! */
   items: ChainDisplayItem[];
   mode: 'live' | 'beat';
+  /** When player is actively picking a board unit target, pass pointer events through so units underneath are tappable! */
+  passThrough?: boolean;
   beatDurationMs?: number;
   selectableChainUids?: Set<string>;
   selectedChainUids?: string[];
@@ -78,6 +80,7 @@ function isFriendlyBuffSpell(cardId: string): boolean {
 export function SpellChainOverlay({
   items,
   mode,
+  passThrough = false,
   beatDurationMs = 3000,
   selectableChainUids,
   selectedChainUids = [],
@@ -411,7 +414,7 @@ export function SpellChainOverlay({
 
       {/* Midline Hextech Spell Chain Conduit */}
       <div
-        className={`rf-chain-conduit ${mode === 'beat' ? 'is-beat' : 'is-live'}`}
+        className={`rf-chain-conduit ${mode === 'beat' ? 'is-beat' : 'is-live'}${passThrough ? ' is-pass-through' : ''}`}
         data-testid="spell-chain-overlay"
         data-chain-mode={mode}
         onContextMenu={(e) => e.preventDefault()}

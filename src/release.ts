@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.9.4',
-  title: 'Equipment +Might Badges',
+  version: '0.9.5',
+  title: 'Explicit Player Targeting',
 } as const;

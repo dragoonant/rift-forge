@@ -882,7 +882,7 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     await page.getByTestId('btn-continue').click();
     await expect(page.getByTestId('battle-arena')).toBeVisible();
 
-    // Drag Hextech Ray from hand onto the arena -> auto-targets sole unit & resolves uncontested!
+    // Drag Hextech Ray from hand onto the arena -> explicitly prompts to pick target even with 1 unit!
     const hrCard = page.locator('[data-testid="player-hand"] .rf-card').first();
     const hrBox = await hrCard.boundingBox();
     const bf0Box = await page.getByTestId('battlefield-0').boundingBox();
@@ -892,6 +892,11 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     await page.mouse.down();
     await page.mouse.move(bf0Box!.x + bf0Box!.width / 2, bf0Box!.y + bf0Box!.height / 2, { steps: 6 });
     await page.mouse.up();
+
+    // Explicit cast-time target pick bar appears even for a single target!
+    await expect(page.getByTestId('onboard-pick-bar')).toBeVisible({ timeout: 3000 });
+    await page.locator('[data-fx-anchor="unit:beat-foe-1"] .rf-card').first().click();
+    await page.getByTestId('onboard-pick-confirm').click();
 
     // 3-second click-to-skip beat appears with Hextech Ray orb & tendril
     await expect(overlay).toBeVisible({ timeout: 3000 });
@@ -1196,6 +1201,11 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     await page.mouse.move(bf0Box!.x + bf0Box!.width / 2, bf0Box!.y + bf0Box!.height / 2, { steps: 6 });
     await page.mouse.up();
 
+    // Explicitly pick sole target unit & confirm cast-time targeting
+    await expect(page.getByTestId('onboard-pick-bar')).toBeVisible({ timeout: 3000 });
+    await page.locator('[data-fx-anchor="unit:beat-mob-foe"] .rf-card').first().tap();
+    await page.getByTestId('onboard-pick-confirm').tap();
+
     await expect(overlay).toBeVisible({ timeout: 3000 });
     await expect(overlay).toHaveAttribute('data-chain-mode', 'beat');
 
@@ -1289,6 +1299,86 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     await expect(zoom.getByTestId('zoom-equip-might')).toHaveText('+3');
     await expect(zoom).toContainText('Equipped unit gets +3 Might');
     await page.screenshot({ path: path.join(OUT, 'battle-equip-zoom.png') });
+
+    expect(errors).toEqual([]);
+  });
+
+  test('Explicit Player Targeting: Weaponmaster & manual Equip never auto-attach with 1 target', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').click();
+    await page.getByTestId('btn-start-match').click();
+    await passCoinFlip(page, false);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
+    await mullBtn.click();
+    await page.waitForTimeout(400);
+
+    // Seed 1 open Equipment (Long Sword, +2M) in Base + 1 Weaponmaster unit (`sfd-008-221`, 3E 3M) in Hand
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.chain = [];
+      save.state.units = [];
+      save.state.players[0].hand = [{ uid: 'wm-hand-1', cardId: 'sfd-008-221', owner: 0, controller: 0 }];
+      save.state.players[0].gear = [{ uid: 'ls-gear-1', cardId: 'sfd-022-221', owner: 0, controller: 0, exhausted: false }];
+      save.state.players[0].runes = [
+        { uid: 'r-1', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false },
+        { uid: 'r-2', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false },
+        { uid: 'r-3', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false },
+        { uid: 'r-4', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false },
+      ];
+      save.state.players[1].hand = [];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').click();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    // 1. Drag Weaponmaster unit to Base -> Choice Modal MUST open (NOT auto-attach Long Sword!)
+    const wmCard = page.locator('[data-testid="player-hand"] .rf-card').first();
+    const wmBox = await wmCard.boundingBox();
+    const baseBox = await page.locator('[data-drop-loc="base-0"]').boundingBox();
+    expect(wmBox && baseBox).toBeTruthy();
+
+    await page.mouse.move(wmBox!.x + wmBox!.width / 2, wmBox!.y + wmBox!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(baseBox!.x + baseBox!.width / 2, baseBox!.y + baseBox!.height / 2, { steps: 6 });
+    await page.mouse.up();
+
+    const modal = page.getByTestId('choice-modal');
+    await expect(modal).toBeVisible({ timeout: 3000 });
+    await expect(modal).toContainText('Weaponmaster');
+    await expect(modal).toContainText('Long Sword (+2M • Free!)');
+    await expect(page.getByTestId('choice-confirm-btn')).toHaveText('Decline / Skip');
+    await page.screenshot({ path: path.join(OUT, 'battle-weaponmaster-choice.png') });
+
+    // 2. Decline Weaponmaster -> Long Sword stays open in Base & unit stays at 3 Might!
+    await page.getByTestId('choice-confirm-btn').click();
+    await expect(modal).toBeHidden();
+    const baseUnit = page.locator('[data-drop-loc="base-0"] .rf-board-unit-slot').first();
+    await expect(baseUnit).toBeVisible();
+    await expect(baseUnit.locator('.rf-might-badge')).toHaveText('3');
+
+    // 3. Click Equip on Long Sword with ONLY 1 friendly unit -> MUST open equip-pick-bar (NOT auto-attach!)
+    await page.locator('[data-drop-loc="base-0"] .rf-gear-slot button:has-text("Equip")').first().click();
+    const equipBar = page.getByTestId('equip-pick-bar');
+    await expect(equipBar).toBeVisible();
+    await expect(equipBar).toContainText('Equip Long Sword');
+
+    // 4. Explicitly click the sole friendly unit -> Long Sword attaches & unit Might jumps 3 -> 5!
+    await baseUnit.locator('.rf-card').first().click();
+    await expect(equipBar).toBeHidden();
+    await expect(baseUnit.locator('.rf-might-badge')).toHaveText('5');
 
     expect(errors).toEqual([]);
   });
