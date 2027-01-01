@@ -497,6 +497,7 @@ export function BattleArena({
     setCutInQueue((prev) => prev.slice(1));
   }, []);
   const activeSpotlight = spotQueue[0] ?? null;
+  const visibleSpotlight = state.chain.length > 0 || chainBeat ? null : activeSpotlight;
   const advanceSpotlight = useCallback(() => {
     setSpotQueue((prev) => prev.slice(1));
   }, []);
@@ -504,6 +505,15 @@ export function BattleArena({
     setSpotQueue([]);
     setCutInQueue([]);
   }, []);
+
+  // Switching to Instant speed or Auto-Play immediately clears any queued visual beats
+  useEffect(() => {
+    if (speed === 'instant' || autoPlay) {
+      setSpotQueue([]);
+      setCutInQueue([]);
+      dismissChainBeat();
+    }
+  }, [speed, autoPlay, dismissChainBeat]);
 
   // Safe dispatch gate (enforces Tutorial Dojo coach filter if active)
   const safeDispatch = useCallback(
@@ -524,11 +534,11 @@ export function BattleArena({
   const seatNow = activeSeat(state);
   const isHumanTurn = !autoPlay && seatNow === 0 && state.winner === null;
 
-  // Web Worker AI turn driver (pauses while cut-ins, spell beats & spotlights display so player reads every enemy move!)
+  // Web Worker AI turn driver (pauses while cut-ins, spell beats & visible spotlights display so player reads every enemy move!)
   const aiBusyRef = useRef(false);
   useEffect(() => {
     if (state.winner !== null) return;
-    if (!autoPlay && (activeSpotlight || activeCutIn || chainBeat)) return;
+    if (!autoPlay && (visibleSpotlight || activeCutIn || chainBeat)) return;
     const needAi = autoPlay ? true : seatNow === 1;
     if (!needAi) return;
     if (aiBusyRef.current) return;
@@ -543,20 +553,23 @@ export function BattleArena({
       return () => window.clearTimeout(t);
     }
 
+    let cancelled = false;
     aiBusyRef.current = true;
     const delay = autoPlay ? 15 : speed === 'instant' ? 120 : speed === 'quick' ? 320 : 520;
     const timer = window.setTimeout(() => {
       void requestAiAction(state, seatNow, difficulty).then((act) => {
+        if (cancelled) return;
         aiBusyRef.current = false;
         onDispatch(act);
       });
     }, delay);
 
     return () => {
+      cancelled = true;
       window.clearTimeout(timer);
       aiBusyRef.current = false;
     };
-  }, [state, seatNow, difficulty, autoPlay, speed, activeSpotlight, activeCutIn, chainBeat, tutorialLesson, tutCompleted, acts, onDispatch]);
+  }, [state, seatNow, difficulty, autoPlay, speed, visibleSpotlight, activeCutIn, chainBeat, tutorialLesson, tutCompleted, acts, onDispatch]);
 
   // Helper: check playable hand / champion / hidden / trash Flow cards
   const playableCardUids = useMemo(() => {
@@ -1759,9 +1772,15 @@ export function BattleArena({
 
           {/* Sculpted Piltover Hextech Hexcore Conduit (End Turn / Pass Priority) */}
           <div className="rf-lever-box">
-            {state.showdown && (
+            {(state.showdown || (state.chain.length > 0 && state.chainPriority !== null)) && (
               <div className="rf-showdown-status">
-                {state.showdown.priority === 0 ? 'YOUR FOCUS' : 'FOE FOCUS'}
+                {state.chain.length > 0 && state.chainPriority !== null
+                  ? state.chainPriority === 0
+                    ? 'YOUR REACT'
+                    : 'FOE REACT'
+                  : state.showdown!.priority === 0
+                    ? 'YOUR FOCUS'
+                    : 'FOE FOCUS'}
               </div>
             )}
             {canPassPriority ? (
@@ -2409,7 +2428,7 @@ export function BattleArena({
       {/* FX Layer: Hero Cut-Ins, Kinetic Arcane FX, Spotlights, Targeting Arrows, Floating Numbers, Recap Pills */}
       <BattleFxLayer
         activeCutIn={activeCutIn}
-        activeSpotlight={liveChainItems.length > 0 || chainBeat ? null : activeSpotlight}
+        activeSpotlight={visibleSpotlight}
         queueLength={spotQueue.length}
         pops={pops}
         kineticFx={kineticFx}

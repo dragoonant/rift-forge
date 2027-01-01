@@ -138,6 +138,7 @@
 
 /* 8-Point Victory Spire */
 .rf-spire {
+  flex-shrink: 0;
   padding: 6px 8px;
   background: rgba(8, 16, 31, 0.88);
   border: 1px solid var(--rf-border-gold);
@@ -993,13 +994,13 @@
   .rf-rail-left {
     overflow: hidden;
   }
-  /* Stack Legend & Champion vertically on fold/square inner screens so cards stay large & zero overlap */
+  /* Stack Legend & Champion vertically on portrait/tall fold screens, capping card width by available height so BOTH Victory Spires stay 100% visible */
   .rf-legend-pair {
     grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
+    gap: 3px;
   }
   .rf-legend-pair .rf-card {
-    max-width: 68px;
+    max-width: clamp(38px, calc((100svh - var(--rf-topbar-h) - var(--rf-dock-h) - 210px) * 5 / 28), 68px);
   }
   .rf-hand-dock {
     grid-template-columns: auto minmax(0, 1fr);
@@ -1049,7 +1050,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .rf-legend-pair .rf-card {
-    max-width: 56px;
+    max-width: clamp(34px, calc((100svh - var(--rf-topbar-h) - var(--rf-dock-h) - 180px) * 5 / 28), 56px);
   }
   .rf-zone-tag { font-size: 7px; }
   .rf-spire-pips { display: none; }
@@ -1058,6 +1059,20 @@
   .rf-pile-btn, .rf-pile-static { flex-direction: column; padding: 4px; font-size: 8.5px; }
   .rf-deck-stack-btn { width: 34px; }
   .rf-runes-strip { max-width: 110px; }
+}
+
+/* Landscape Tablet & Foldable Inner Screen (width <= 960px, wider than tall): keep Legend + Champ side-by-side so BOTH Victory Spires never clip! */
+@media (max-width: 960px) and (min-width: 640px) and (orientation: landscape) {
+  .rf-battle-root {
+    --rf-rail-w: 116px;
+  }
+  .rf-legend-pair {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3px;
+  }
+  .rf-legend-pair .rf-card {
+    max-width: none;
+  }
 }
 
 /* Compact Landscape & Rotated Duo (placed after max-width: 760px so Legend+Champ sit side-by-side cleanly!) */
@@ -1082,10 +1097,31 @@
     --rf-dock-h: 78px;
     --rf-unit-w: 44px;
     --rf-hand-w: 50px;
-    --rf-rail-w: 112px;
+    --rf-rail-w: 104px;
+  }
+  .rf-rail {
+    gap: 2px;
   }
   .rf-rail-left {
     overflow: hidden;
+  }
+  .rf-spire {
+    padding: 2px 4px;
+  }
+  .rf-spire-label {
+    font-size: 7.5px;
+    line-height: 1.05;
+  }
+  .rf-spire-num {
+    font-size: 16px;
+    line-height: 1;
+  }
+  .rf-spire-num span {
+    font-size: 10px;
+  }
+  .rf-zone-tag {
+    font-size: 6.5px;
+    line-height: 1;
   }
   .rf-legend-pair {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -1093,6 +1129,7 @@
   }
   .rf-legend-pair .rf-card {
     width: 100%;
+    max-width: clamp(30px, calc((100svh - var(--rf-topbar-h) - var(--rf-dock-h) - 120px) * 5 / 14), 46px);
     min-width: 0;
   }
   .rf-bf-hidden-strip, .rf-spire-pips, .rf-dock-hint {

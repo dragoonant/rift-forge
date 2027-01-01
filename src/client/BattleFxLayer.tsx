@@ -68,6 +68,10 @@ export function BattleFxLayer({
   // Hero Cut-In timer + keyboard skip
   useEffect(() => {
     if (!activeCutIn) return;
+    if (activeCutIn.durationMs <= 0) {
+      onAdvanceCutIn();
+      return;
+    }
     const t = window.setTimeout(() => onAdvanceCutIn(), activeCutIn.durationMs);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') {
@@ -90,7 +94,11 @@ export function BattleFxLayer({
 
   // Countdown timer with resting-mouse guard and hard 20s pause cap
   useEffect(() => {
-    if (!activeSpotlight || activeCutIn || activeSpotlight.durationMs <= 0) return;
+    if (!activeSpotlight || activeCutIn) return;
+    if (activeSpotlight.durationMs <= 0) {
+      onAdvance();
+      return;
+    }
     if (paused) {
       if (pauseStartedRef.current === null) pauseStartedRef.current = Date.now();
       const capTimer = window.setTimeout(() => onAdvance(), 20_000);

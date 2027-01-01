@@ -10,6 +10,7 @@ const VIEWPORTS = [
   { name: 'fhd', width: 1920, height: 1080, touch: false },
   { name: 'hd', width: 1280, height: 720, touch: false },
   { name: 'tablet', width: 1024, height: 768, touch: false },
+  { name: 'fold-landscape', width: 884, height: 680, touch: true },
   { name: 'fold-inner', width: 768, height: 884, touch: true },
   { name: 'duo-single', width: 540, height: 720, touch: true },
   { name: 'phone-portrait', width: 390, height: 844, touch: true },
@@ -87,8 +88,17 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
       const box1 = await bf1.boundingBox();
       expect(box0 && box1).toBeTruthy();
       expect(Math.abs(box0!.width - box1!.width)).toBeLessThanOrEqual(4);
-      await expect(page.getByTestId('victory-spire-0')).toBeVisible();
-      await expect(page.getByTestId('victory-spire-1')).toBeVisible();
+      const spire0 = page.getByTestId('victory-spire-0');
+      const spire1 = page.getByTestId('victory-spire-1');
+      await expect(spire0).toBeVisible();
+      await expect(spire1).toBeVisible();
+      // Both Victory Spires MUST fit completely inside the left rail (never clipped off the bottom!)
+      const railBox = await page.locator('.rf-rail-left').boundingBox();
+      const s0Box = await spire0.boundingBox();
+      const s1Box = await spire1.boundingBox();
+      expect(railBox && s0Box && s1Box).toBeTruthy();
+      expect(s1Box!.y).toBeGreaterThanOrEqual(railBox!.y - 2);
+      expect(s0Box!.y + s0Box!.height).toBeLessThanOrEqual(railBox!.y + railBox!.height + 2);
       await expect(page.getByTestId('player-hand')).toBeVisible();
 
       // Verify Legend/Champ left rail cards NEVER overlap Battlefield I (Fold/Duo overlap check!)
@@ -1379,6 +1389,142 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
     await baseUnit.locator('.rf-card').first().click();
     await expect(equipBar).toBeHidden();
     await expect(baseUnit.locator('.rf-might-badge')).toHaveText('5');
+
+    expect(errors).toEqual([]);
+  });
+
+  test('AI Quick-Draw Equipment in Showdown at Full speed never deadlocks between Spotlight and Spell Chain', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').click();
+    await page.getByTestId('btn-start-match').click();
+    await passCoinFlip(page, false);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
+    await mullBtn.click();
+    await page.waitForTimeout(400);
+
+    // Seed exact Showdown state from bug report at FULL speed:
+    // Combat Showdown on BF I where AI's Watchful Sentry (2M) faces Player's 3M defender,
+    // so AI plays Sterak's Gage (Quick-Draw, +3M, 3E 2P) to win combat while holding En Garde (1E Reaction)
+    // and 5 Calm runes -> leaving 1E + En Garde in hand so kw-quick-draw enters live Chain with
+    // chainPriority === 1 while "OPPONENT PLAYED — Sterak's Gage" Spotlight is queued simultaneously.
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      localStorage.setItem('rf-prefs', JSON.stringify({ muted: true, speed: 'full' }));
+      save.state.turn = 3;
+      save.state.turnPlayer = 1;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.chain = [];
+      save.state.chainPriority = null;
+      save.state.chainPasses = 0;
+      save.state.pendingQueue = [];
+      save.state.battlefields[0].contestedBy = 1;
+      save.state.battlefields[0].controller = 0;
+      save.state.showdown = {
+        battlefieldIndex: 0,
+        isCombat: true,
+        attacker: 1,
+        defender: 0,
+        focus: 1,
+        priority: 1,
+        consecutivePasses: 0,
+        damagePhase: 'none',
+      };
+      save.state.units = [
+        {
+          uid: 'ai-sentry-1',
+          cardId: 'ogn-096-298', // Watchful Sentry (1M + 1 buff = 2M; +3M Sterak's = 5M beats 4M defender, while +2M En Garde = 4M trades)
+          owner: 1,
+          controller: 1,
+          location: 'bf-0',
+          exhausted: true,
+          damage: 0,
+          buffs: 1,
+          stunned: false,
+          movedThisTurn: 1,
+          tempMightTurn: 0,
+          tempMightCombat: 0,
+          tempKeywordsTurn: [],
+          tempAssaultTurn: 0,
+          tempShieldTurn: 0,
+          tempShieldCombat: 0,
+          combatRole: 'attacker',
+        },
+        {
+          uid: 'p0-def-1',
+          cardId: 'ogn-096-298', // 1M + 3 buffs = 4M defender
+          owner: 0,
+          controller: 0,
+          location: 'bf-0',
+          exhausted: false,
+          damage: 0,
+          buffs: 3,
+          stunned: false,
+          movedThisTurn: 0,
+          tempMightTurn: 0,
+          tempMightCombat: 0,
+          tempKeywordsTurn: [],
+          tempAssaultTurn: 0,
+          tempShieldTurn: 0,
+          tempShieldCombat: 0,
+          combatRole: 'defender',
+        },
+      ];
+      // Player 0 has 0 Energy and no Reactions (only Action cards)
+      save.state.players[0].hand = [
+        { uid: 'p0-h1', cardId: 'sfd-003-221', owner: 0, controller: 0 }, // Blood Rush (Action)
+      ];
+      save.state.players[0].runes = [
+        { uid: 'p0-r1', cardId: 'ogn-007-298', domain: 'Fury', exhausted: true },
+        { uid: 'p0-r2', cardId: 'ogn-007-298', domain: 'Fury', exhausted: true },
+      ];
+      save.state.players[0].runePool.energy = 0;
+      // AI (seat 1) has Sterak's Gage (Quick-Draw) + En Garde (1E Reaction) + 5 Calm runes
+      save.state.players[1].hand = [
+        { uid: 'ai-sg-1', cardId: 'sfd-056-221', owner: 1, controller: 1 }, // Sterak's Gage (3E 2P Quick-Draw)
+        { uid: 'ai-eg-1', cardId: 'ogn-046-298', owner: 1, controller: 1 }, // En Garde (1E Reaction)
+      ];
+      save.state.players[1].gear = [];
+      save.state.players[1].runes = [
+        { uid: 'ai-r1', cardId: 'ogn-042-298', domain: 'Calm', exhausted: false },
+        { uid: 'ai-r2', cardId: 'ogn-042-298', domain: 'Calm', exhausted: false },
+        { uid: 'ai-r3', cardId: 'ogn-042-298', domain: 'Calm', exhausted: false },
+        { uid: 'ai-r4', cardId: 'ogn-042-298', domain: 'Calm', exhausted: false },
+        { uid: 'ai-r5', cardId: 'ogn-042-298', domain: 'Calm', exhausted: false },
+      ];
+      save.state.players[1].runePool.energy = 0;
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').click();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    // Ensure Full speed is active (so Spotlights are generated)
+    await page.getByRole('button', { name: 'Full', exact: true }).click();
+
+    // AI must play Sterak's Gage, cleanly resolve the Quick-Draw Chain (without deadlocking on the suppressed Spotlight!),
+    // attach Sterak's Gage to Watchful Sentry, and pass Showdown focus to player 0.
+    await expect(page.locator('.rf-recap-rail')).toContainText("Sterak's Gage", { timeout: 10_000 });
+    await expect(page.getByTestId('btn-pass-priority')).toBeVisible({ timeout: 12_000 });
+    await expect(page.getByTestId('spell-chain-overlay')).toBeHidden({ timeout: 5_000 });
+
+    const attached = await page.evaluate(() => {
+      const save = JSON.parse(localStorage.getItem('rf-save') || '{}');
+      return save?.state?.players?.[1]?.gear?.some(
+        (g: { cardId: string; attachedToUnitUid?: string | null }) =>
+          g.cardId === 'sfd-056-221' && g.attachedToUnitUid === 'ai-sentry-1'
+      );
+    });
+    expect(attached).toBe(true);
 
     expect(errors).toEqual([]);
   });
