@@ -1,4 +1,4 @@
 export const RELEASE = {
-  version: '0.8.7',
-  title: 'Match Finale Hero Fix',
+  version: '0.9.0',
+  title: 'LoR Spell Chain & Tendrils',
 } as const;

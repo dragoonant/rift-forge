@@ -295,9 +295,14 @@ export interface ChainItem {
   label: string;
   effectId: string;
   targetUids: string[];
+  targetChainUid?: string;
+  targetLocations?: LocationId[];
   targetLocation?: LocationId;
   targetBattlefield?: 0 | 1;
   fromHiddenBattlefield?: 0 | 1;
+  targetsDeclared?: boolean;
+  awaitingTargets?: boolean;
+  declaredResume?: Record<string, unknown>;
   extraPaid?: boolean;
   extraValue?: number;
   mode?: string;
@@ -414,6 +419,9 @@ export interface LogEvent {
   sourceUid?: string;
   targetCardId?: string;
   targetUid?: string;
+  targetUids?: string[];
+  targetChainUid?: string;
+  targetLocations?: LocationId[];
   targetSeat?: Seat;
   targetLocation?: LocationId;
   battlefieldIndex?: 0 | 1;

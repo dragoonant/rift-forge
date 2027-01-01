@@ -89,7 +89,7 @@ describe('Per-Card & Legend Behaviour Tests (All 12 Origins Legends)', () => {
       { uid: 'ro4', cardId: 'ogn-214-298', domain: 'Order', exhausted: false },
     ];
     const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'sp-v' });
-    const s2 = apply(s1, { type: 'CHOOSE', choiceId: s1.pendingChoice!.id, selectedIds: [sett.uid] });
+    const s2 = s1.pendingChoice ? apply(s1, { type: 'CHOOSE', choiceId: s1.pendingChoice.id, selectedIds: [sett.uid] }) : s1;
     const saved = s2.units.find((u) => u.uid === sett.uid);
     expect(saved).toBeDefined();
     expect(saved!.location).toBe('base-0');

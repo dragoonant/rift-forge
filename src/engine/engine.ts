@@ -10,6 +10,7 @@ import {
 } from './combat.ts';
 import {
   attachEquipment,
+  declareSpellTargetsOnCast,
   deployUnitFromCard,
   doPredict,
   drawCards,
@@ -746,8 +747,6 @@ function canSpellHaveTargets(state: GameState, seat: Seat, cardId: string, fromH
       const maxM = allUnits.filter((u) => u.controller === seat).reduce((m, u) => Math.max(m, queryUnitMight(state, u)), 0);
       return targetableAll.some((u) => u.controller === opp && queryUnitMight(state, u) < maxM);
     }
-    case 'rad-144-167': // Realm of Death
-      return allUnits.some((u) => u.controller === seat) && targetableAll.some((u) => u.controller === opp);
     case 'ogs-011-024': // Flash
       return state.units.some((u) => u.controller === seat && isBattlefieldLoc(u.location) && state.battlefields[locToBfIndex(u.location)!].cardId !== 'ogn-295-298');
     case 'ogs-020-024': // Highlander, Yi
@@ -1698,6 +1697,13 @@ export function apply(prev: GameState, action: Action): GameState {
     } else if (player.nextSpellFreeRepeat) {
       player.nextSpellFreeRepeat = false;
     }
+    // Core Rules 355.4: Declare spell targets BEFORE passing Chain priority!
+    declareSpellTargetsOnCast(state, ci);
+    if (state.pendingChoice) {
+      state.chainPasses = 0;
+      state.chainPriority = null;
+      return state;
+    }
     state.chainPasses = 0;
 
     // Give opponent Reaction window ONLY if they have a playable Reaction card/hidden card (auto-pass empty reaction windows for snappy flow while obeying 1:1 Counterspell / Reaction rules!)
@@ -2004,11 +2010,25 @@ function resolveTopOfChain(state: GameState): void {
     }
 
     if (item.countered) {
-      logEvent(state, item.controller, 'SPELL_COUNTER', `${item.label} was countered and had no effect.`, { sourceCardId: item.sourceCardId });
+      logEvent(state, item.controller, 'SPELL_COUNTER', `${item.label} was countered and had no effect.`, {
+        sourceCardId: item.sourceCardId,
+        sourceUid: item.sourceUid,
+        targetUids: item.targetUids.length ? [...item.targetUids] : undefined,
+        targetChainUid: item.targetChainUid,
+        targetLocations: item.targetLocations?.length ? [...item.targetLocations] : undefined,
+        battlefieldIndex: item.targetBattlefield,
+      });
       continue;
     }
 
-    logEvent(state, item.controller, 'SPELL_RESOLVE', `${item.label} resolved.`, { sourceCardId: item.sourceCardId });
+    logEvent(state, item.controller, 'SPELL_RESOLVE', `${item.label} resolved.`, {
+      sourceCardId: item.sourceCardId,
+      sourceUid: item.sourceUid,
+      targetUids: item.targetUids.length ? [...item.targetUids] : undefined,
+      targetChainUid: item.targetChainUid,
+      targetLocations: item.targetLocations?.length ? [...item.targetLocations] : undefined,
+      battlefieldIndex: item.targetBattlefield,
+    });
     resolveChainEffect(state, item);
     if (state.pendingChoice) break;
   }

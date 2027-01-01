@@ -962,7 +962,9 @@ function choiceOptionBonus(
 ): number {
   const me = state.players[seat];
   const opp = opponentOf(seat);
-  const op = String(choice.resume?.op ?? '');
+  const rawOp = String(choice.resume?.op ?? '');
+  const declaredOp = String((choice.resume?.declaredResume as Record<string, unknown> | undefined)?.op ?? '');
+  const op = rawOp === 'lock_chain_targets' && declaredOp ? declaredOp : rawOp;
   const promptLower = choice.prompt.toLowerCase();
   const isDiscard = op.includes('discard') || promptLower.includes('discard');
   const isRecycleTrash = op.includes('recycle') && choice.options.some((o) => o.zone === 'trash');
@@ -970,15 +972,20 @@ function choiceOptionBonus(
   const isSelfSac = op === 'cull_self' || op.includes('sacrifice') || promptLower.includes('your units to sacrifice');
   const isHiddenBlade = op === 'hidden_blade';
   const isSolariChief = choice.sourceCardId === 'ogn-225-298';
+  const isHarmTarget = op === 'dmg_unit' || op === 'dmg_units_all' || op === 'multi_dmg' || op === 'kill_unit_final' || op === 'guillotine' || op === 'zenith_blade';
+  const isCounterTarget = op === 'counter_chain_item' || op === 'counter_spell';
   const isPositiveMod =
     op === 'mod_might' ||
     op === 'mod_might_multi' ||
+    op === 'en_garde' ||
+    op === 'block_spell' ||
+    op === 'ready_unit' ||
     op === 'give_assault' ||
     op === 'give_shield' ||
     op === 'fortified_shield' ||
     promptLower.includes('shield 2') ||
     promptLower.includes('gain shield');
-  const isNegativeMod = op === 'debuff_might' || op === 'stun_unit' || op === 'bounce_unit';
+  const isNegativeMod = op === 'debuff_might' || op === 'stun_unit' || op === 'bounce_unit' || op === 'move_to_base' || op === 'moonfall_pull';
 
   let bonus = 0;
 
@@ -1106,6 +1113,33 @@ function choiceOptionBonus(
       const u = state.units.find((x) => x.uid === opt.uid);
       if (u && u.controller === opp && u.stunned) {
         bonus += 100 + permanentMight(state, u) * 12;
+      }
+      continue;
+    }
+
+    // 9. CAST-TIME HARM / DAMAGE / KILL TARGETS
+    if (isHarmTarget && opt.uid) {
+      const u = state.units.find((x) => x.uid === opt.uid);
+      if (u) {
+        if (u.controller === opp) {
+          bonus += 45 + permanentMight(state, u) * 14 + unitEngineBonus(state, u);
+          if (isBattlefieldLoc(u.location)) bonus += 32;
+        } else {
+          bonus -= 260; // Never blast our own unit!
+        }
+      }
+      continue;
+    }
+
+    // 10. COUNTERSPELL CHAIN TARGETS (Counter highest-energy enemy spell!)
+    if (isCounterTarget && opt.uid) {
+      const ci = state.chain.find((c) => c.uid === opt.uid);
+      if (ci) {
+        if (ci.controller === opp) {
+          bonus += 60 + (CARDS[ci.sourceCardId]?.energy ?? 2) * 18;
+        } else {
+          bonus -= 240; // Never counter our own spell!
+        }
       }
     }
   }

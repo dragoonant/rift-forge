@@ -80,6 +80,12 @@ export function planBeatsFromLog(
   const cutIns: HeroCutIn[] = [];
   let shake = false;
 
+  const resolvedSpellCardIds = new Set(
+    events
+      .filter((e) => (e.type === 'SPELL_RESOLVE' || e.type === 'SPELL_COUNTER') && e.sourceCardId)
+      .map((e) => e.sourceCardId!)
+  );
+
   for (const ev of events) {
     const srcDef = ev.sourceCardId ? CARDS[ev.sourceCardId] : undefined;
     const srcName = srcDef?.fullName;
@@ -113,9 +119,12 @@ export function planBeatsFromLog(
       }
     }
 
+    // Spells are now showcased directly by the LoR Spell Chain Overlay & 3s Target Tendril Beat,
+    // so skip redundant full-screen Spotlight banners for Spell casts / Spell-sourced damage in the same batch.
+    const isSpellCardPlay = ev.type === 'CARD_PLAY' && srcDef?.cardType === 'Spell';
     const isSpellOrHidden =
       ev.type === 'HIDDEN_REVEAL' ||
-      (ev.type === 'CARD_PLAY' && (ev.seat === 1 || (srcDef?.cardType === 'Spell')));
+      (ev.type === 'CARD_PLAY' && ev.seat === 1 && !isSpellCardPlay);
     const isMajor =
       ev.type === 'CONQUER' ||
       ev.type === 'HOLD' ||
@@ -124,7 +133,10 @@ export function planBeatsFromLog(
       ev.type === 'HIDDEN_REVEAL' ||
       ev.type === 'SPELL_COUNTER' ||
       ev.type === 'BURN_OUT';
-    const isEffectDamage = ev.type === 'DAMAGE_UNIT' && Boolean(ev.sourceCardId);
+    const isEffectDamage =
+      ev.type === 'DAMAGE_UNIT' &&
+      Boolean(ev.sourceCardId) &&
+      !resolvedSpellCardIds.has(ev.sourceCardId!);
 
     if (speed !== 'instant' && (isSpellOrHidden || isMajor || isEffectDamage)) {
       let headline = srcName || 'Rift Event';

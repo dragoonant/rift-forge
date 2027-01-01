@@ -46,6 +46,7 @@ import { CombatForecastModal } from './CombatForecastModal.tsx';
 import { DomainIcon } from './DomainIcon.tsx';
 import { LogMessage } from './LogMessage.tsx';
 import { MatchEndFinale } from './MatchEndFinale.tsx';
+import { type ChainDisplayItem, SpellChainOverlay } from './SpellChainOverlay.tsx';
 
 interface BattleArenaProps {
   state: GameState;
@@ -167,6 +168,37 @@ export function BattleArena({
   const [kineticFx, setKineticFx] = useState<KineticFx[]>([]);
   const [recapPills, setRecapPills] = useState<SpotlightBeat[]>([]);
   const [arenaShake, setArenaShake] = useState(false);
+
+  // LoR-style 3-second click-to-skip Spell Chain Beat for uncontested spells
+  const [chainBeat, setChainBeat] = useState<{ items: ChainDisplayItem[]; key: number; durationMs: number } | null>(null);
+  const chainBeatTimerRef = useRef<number | null>(null);
+  const hadLiveLockedChainRef = useRef(false);
+
+  const dismissChainBeat = useCallback(() => {
+    if (chainBeatTimerRef.current !== null) {
+      window.clearTimeout(chainBeatTimerRef.current);
+      chainBeatTimerRef.current = null;
+    }
+    setChainBeat(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (chainBeatTimerRef.current !== null) {
+        window.clearTimeout(chainBeatTimerRef.current);
+      }
+    };
+  }, []);
+
+  // Track whether a live Chain with locked targets is currently on screen
+  useEffect(() => {
+    if (state.chain.length > 0) {
+      if (state.chain.some((c) => !c.awaitingTargets)) {
+        hadLiveLockedChainRef.current = true;
+      }
+      dismissChainBeat();
+    }
+  }, [state.chain, dismissChainBeat]);
 
   // Turn-transition banner (announces Enemy Turn Ended -> Your Turn & vice versa)
   const latestLogRef = useRef(state.log);
@@ -330,7 +362,38 @@ export function BattleArena({
       setArenaShake(true);
       window.setTimeout(() => setArenaShake(false), 380);
     }
-  }, [state.log, speed, autoPlay]);
+
+    // Trigger 3-second click-to-skip Spell Chain Beat when uncontested spell(s) resolve immediately
+    if (state.chain.length === 0) {
+      const resolvedSpells = newEvents.filter(
+        (ev) => (ev.type === 'SPELL_RESOLVE' || ev.type === 'SPELL_COUNTER') && Boolean(ev.sourceCardId)
+      );
+      if (effSpeed !== 'instant' && resolvedSpells.length > 0 && !hadLiveLockedChainRef.current) {
+        const beatItems: ChainDisplayItem[] = resolvedSpells.map((ev) => ({
+          uid: ev.sourceUid ?? `beat-${ev.id}`,
+          cardId: ev.sourceCardId!,
+          label: CARDS[ev.sourceCardId!]?.fullName ?? 'Spell',
+          controller: ev.seat,
+          targetUids: ev.targetUids ?? (ev.targetUid ? [ev.targetUid] : []),
+          targetChainUid: ev.targetChainUid,
+          targetLocations: ev.targetLocations ?? (ev.targetLocation ? [ev.targetLocation] : undefined),
+          targetBattlefield: ev.battlefieldIndex,
+          countered: ev.type === 'SPELL_COUNTER',
+        }));
+        const dur = effSpeed === 'quick' ? 1800 : 3000;
+        if (chainBeatTimerRef.current !== null) {
+          window.clearTimeout(chainBeatTimerRef.current);
+        }
+        const key = Date.now();
+        setChainBeat({ items: beatItems, key, durationMs: dur });
+        chainBeatTimerRef.current = window.setTimeout(() => {
+          chainBeatTimerRef.current = null;
+          setChainBeat((cur) => (cur && cur.key === key ? null : cur));
+        }, dur);
+      }
+      hadLiveLockedChainRef.current = false;
+    }
+  }, [state.log, state.chain.length, speed, autoPlay]);
 
   // Regional Runeterra battle music + climax escalation + manual track switcher
   const [manualTrack, setManualTrack] = useState<MusicTrackId | null>(null);
@@ -375,11 +438,15 @@ export function BattleArena({
           setLogOpen((o) => !o);
         }
       } else if (e.key === 'Escape') {
+        dismissChainBeat();
         setDragCard(null);
         setSelectedSquad([]);
         setPileView(null);
         setAcceleratePrompt(null);
         onInspect(null);
+      } else if ((e.key === ' ' || e.key === 'Enter') && chainBeat) {
+        e.preventDefault();
+        dismissChainBeat();
       }
     };
     const onBlur = () => {
@@ -392,7 +459,7 @@ export function BattleArena({
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('blur', onBlur);
     };
-  }, [onInspect]);
+  }, [onInspect, chainBeat, dismissChainBeat]);
 
   const activeCutIn = cutInQueue[0] ?? null;
   const advanceCutIn = useCallback(() => {
@@ -414,10 +481,11 @@ export function BattleArena({
         showToast(activeTutStep.nudge);
         return;
       }
+      dismissChainBeat();
       onInspect(null);
       onDispatch(action);
     },
-    [activeTutStep, tutCompleted, state, showToast, onInspect, onDispatch]
+    [activeTutStep, tutCompleted, state, showToast, dismissChainBeat, onInspect, onDispatch]
   );
 
   // Legal actions for current state
@@ -425,11 +493,11 @@ export function BattleArena({
   const seatNow = activeSeat(state);
   const isHumanTurn = !autoPlay && seatNow === 0 && state.winner === null;
 
-  // Web Worker AI turn driver (pauses while cut-ins & spotlights display so player reads every enemy move!)
+  // Web Worker AI turn driver (pauses while cut-ins, spell beats & spotlights display so player reads every enemy move!)
   const aiBusyRef = useRef(false);
   useEffect(() => {
     if (state.winner !== null) return;
-    if (!autoPlay && (activeSpotlight || activeCutIn)) return;
+    if (!autoPlay && (activeSpotlight || activeCutIn || chainBeat)) return;
     const needAi = autoPlay ? true : seatNow === 1;
     if (!needAi) return;
     if (aiBusyRef.current) return;
@@ -457,7 +525,7 @@ export function BattleArena({
       window.clearTimeout(timer);
       aiBusyRef.current = false;
     };
-  }, [state, seatNow, difficulty, autoPlay, speed, activeSpotlight, activeCutIn, tutorialLesson, tutCompleted, acts, onDispatch]);
+  }, [state, seatNow, difficulty, autoPlay, speed, activeSpotlight, activeCutIn, chainBeat, tutorialLesson, tutCompleted, acts, onDispatch]);
 
   // Helper: check playable hand / champion / hidden cards
   const playableCardUids = useMemo(() => {
@@ -483,16 +551,49 @@ export function BattleArena({
   }, [acts, isHumanTurn]);
 
   // Option A direct on-board targeting check (Gundam Forge M10 standard!):
-  // When all options of a SELECT_TARGET / assign_damage_order choice are units currently on the board,
-  // skip covering the board with a modal and highlight those exact units directly!
+  // When all options of a SELECT_TARGET / assign_damage_order choice are units currently on the board
+  // OR spells currently on the Chain (for counterspells), skip covering the board with a modal!
   const onBoardChoice = useMemo(() => {
     const ch = state.pendingChoice;
     if (!ch || ch.seat !== 0) return null;
     if (ch.kind !== 'select_target' && ch.kind !== 'assign_damage_order') return null;
     if (ch.options.length === 0) return null;
     const allOnBoard = ch.options.every((o) => o.zone === 'board' && o.uid && state.units.some((u) => u.uid === o.uid));
-    return allOnBoard ? ch : null;
-  }, [state.pendingChoice, state.units]);
+    const allOnChain = ch.options.every((o) => o.zone === 'chain' && o.uid && state.chain.some((c) => c.uid === o.uid));
+    return allOnBoard || allOnChain ? ch : null;
+  }, [state.pendingChoice, state.units, state.chain]);
+
+  const selectableChainUids = useMemo(() => {
+    const s = new Set<string>();
+    if (!onBoardChoice) return s;
+    for (const o of onBoardChoice.options) {
+      if (o.zone === 'chain' && o.uid) s.add(o.uid);
+    }
+    return s;
+  }, [onBoardChoice]);
+
+  const liveChainItems: ChainDisplayItem[] = useMemo(
+    () =>
+      state.chain.map((ci) => ({
+        uid: ci.uid,
+        cardId: ci.sourceCardId,
+        label: ci.label,
+        controller: ci.controller,
+        targetUids:
+          ci.awaitingTargets && onBoardChoice && selectableChainUids.size === 0 && pickedIds.length > 0
+            ? pickedIds
+            : ci.targetUids,
+        targetChainUid:
+          ci.awaitingTargets && onBoardChoice && selectableChainUids.size > 0 && pickedIds[0]
+            ? pickedIds[0]
+            : ci.targetChainUid,
+        targetLocations: ci.targetLocations,
+        targetBattlefield: ci.targetBattlefield,
+        countered: ci.countered,
+        awaitingTargets: ci.awaitingTargets,
+      })),
+    [state.chain, onBoardChoice, selectableChainUids, pickedIds]
+  );
 
   const handleOnBoardPick = (uid: string) => {
     if (!onBoardChoice) return;
@@ -2175,10 +2276,31 @@ export function BattleArena({
       {/* Toast Message */}
       {toast && <div className="rf-toast">{toast}</div>}
 
+      {/* Legends of Runeterra–Style Midline Spell Chain Orbs & Luminous Target Tendrils */}
+      {liveChainItems.length > 0 ? (
+        <SpellChainOverlay
+          items={liveChainItems}
+          mode="live"
+          selectableChainUids={selectableChainUids}
+          selectedChainUids={pickedIds}
+          onSelectChainOrb={handleOnBoardPick}
+          onInspect={onInspect}
+        />
+      ) : chainBeat ? (
+        <SpellChainOverlay
+          key={chainBeat.key}
+          items={chainBeat.items}
+          mode="beat"
+          beatDurationMs={chainBeat.durationMs}
+          onDismissBeat={dismissChainBeat}
+          onInspect={onInspect}
+        />
+      ) : null}
+
       {/* FX Layer: Hero Cut-Ins, Kinetic Arcane FX, Spotlights, Targeting Arrows, Floating Numbers, Recap Pills */}
       <BattleFxLayer
         activeCutIn={activeCutIn}
-        activeSpotlight={activeSpotlight}
+        activeSpotlight={liveChainItems.length > 0 || chainBeat ? null : activeSpotlight}
         queueLength={spotQueue.length}
         pops={pops}
         kineticFx={kineticFx}

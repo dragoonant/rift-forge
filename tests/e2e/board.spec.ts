@@ -720,4 +720,188 @@ test.describe('Rule 28 & 36 — Full-Window Board Geometry Across 6 Viewports', 
 
     expect(errors).toEqual([]);
   });
+
+  test('LoR Spell Chain Overlay: leftmost #1 order, animated SVG tendrils, counter-arc & 3s click-to-skip beat', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(String(e)));
+
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto('/');
+    await page.getByTestId('btn-quick-duel').click();
+    await page.getByTestId('btn-start-match').click();
+    await passCoinFlip(page, false);
+    await expect(page.getByTestId('battle-arena')).toBeVisible({ timeout: 10_000 });
+    const mullBtn = page.getByTestId('choice-confirm-btn');
+    await mullBtn.waitFor({ state: 'visible', timeout: 10_000 });
+    await mullBtn.click();
+    await page.waitForTimeout(400);
+
+    // 1. Seed a live 3-spell Chain (Hextech Ray -> Stupefy -> Defy countering Stupefy)
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      const mkUnit = (uid: string, cardId: string, seat: 0 | 1, location: string) => ({
+        uid,
+        cardId,
+        owner: seat,
+        controller: seat,
+        location,
+        exhausted: false,
+        damage: 0,
+        buffs: 0,
+        stunned: false,
+        movedThisTurn: 0,
+        isToken: false,
+        tempMightTurn: 0,
+        tempMightCombat: 0,
+        tempKeywordsTurn: [],
+        tempAssaultTurn: 0,
+        tempDeflectTurn: 0,
+        tempShieldTurn: 0,
+        tempShieldCombat: 0,
+        combatRole: 'none',
+      });
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.chainPriority = 0;
+      save.state.chainPassed = [false, false];
+      save.state.units = [
+        mkUnit('sc-foe-1', 'ogn-030-298', 1, 'bf-0'),
+        mkUnit('sc-my-1', 'ogn-039-298', 0, 'bf-1'),
+      ];
+      save.state.chain = [
+        {
+          uid: 'chain-1',
+          kind: 'spell',
+          controller: 0,
+          sourceUid: 'src-1',
+          sourceCardId: 'ogn-009-298', // Hextech Ray
+          effectId: 'ogn-009-298',
+          label: 'Hextech Ray',
+          targetUids: ['sc-foe-1'],
+          targetLocations: ['bf-0'],
+          targetsDeclared: true,
+        },
+        {
+          uid: 'chain-2',
+          kind: 'spell',
+          controller: 1,
+          sourceUid: 'src-2',
+          sourceCardId: 'ogn-095-298', // Stupefy
+          effectId: 'ogn-095-298',
+          label: 'Stupefy',
+          targetUids: ['sc-my-1'],
+          targetLocations: ['bf-1'],
+          targetsDeclared: true,
+        },
+        {
+          uid: 'chain-3',
+          kind: 'spell',
+          controller: 0,
+          sourceUid: 'src-3',
+          sourceCardId: 'ogn-045-298', // Defy
+          effectId: 'ogn-045-298',
+          label: 'Defy',
+          targetUids: [],
+          targetChainUid: 'chain-2',
+          targetsDeclared: true,
+        },
+      ];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').click();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    const overlay = page.getByTestId('spell-chain-overlay');
+    await expect(overlay).toBeVisible();
+    await expect(overlay).toHaveAttribute('data-chain-mode', 'live');
+
+    // Leftmost orb (#1) must be Defy (top of LIFO stack), #2 Stupefy, #3 Hextech Ray
+    await expect(page.getByTestId('chain-orb-0')).toHaveAttribute('aria-label', /1\..*Defy/);
+    await expect(page.getByTestId('chain-orb-1')).toHaveAttribute('aria-label', /2\..*Stupefy/);
+    await expect(page.getByTestId('chain-orb-2')).toHaveAttribute('aria-label', /3\..*Hextech Ray/);
+
+    // Animated SVG tendrils rendered for all 3 spells (2 unit tendrils + 1 foreground counter-arc)
+    const tendrils = page.getByTestId('spell-chain-tendrils');
+    await expect(tendrils).toBeVisible();
+    await expect(tendrils.locator('.rf-chain-tendril-group')).toHaveCount(2);
+    const counterArcs = page.getByTestId('spell-chain-counter-arcs');
+    await expect(counterArcs).toBeVisible();
+    await expect(counterArcs.locator('.rf-chain-tendril-group')).toHaveCount(1);
+    await page.screenshot({ path: path.join(OUT, 'battle-spell-chain.png') });
+
+    // 2. Uncontested spell triggers 3-second click-to-skip Spell Chain Beat with tendril!
+    await page.evaluate(() => {
+      const raw = localStorage.getItem('rf-save');
+      if (!raw) throw new Error('Missing rf-save');
+      const save = JSON.parse(raw);
+      save.state.turnPlayer = 0;
+      save.state.phase = 'MAIN';
+      save.state.pendingChoice = null;
+      save.state.chain = [];
+      save.state.chainPriority = null;
+      save.state.players[0].hand = [{ uid: 'hr-hand-1', cardId: 'ogn-009-298', owner: 0, controller: 0 }];
+      save.state.players[0].runes = [
+        { uid: 'r-f1', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false },
+        { uid: 'r-f2', cardId: 'ogn-007-298', domain: 'Fury', exhausted: false },
+      ];
+      save.state.players[1].hand = [];
+      save.state.players[1].runes = [];
+      save.state.units = [
+        {
+          uid: 'beat-foe-1',
+          cardId: 'ogn-030-298',
+          owner: 1,
+          controller: 1,
+          location: 'bf-0',
+          exhausted: false,
+          damage: 0,
+          buffs: 0,
+          stunned: false,
+          movedThisTurn: 0,
+          isToken: false,
+          tempMightTurn: 0,
+          tempMightCombat: 0,
+          tempKeywordsTurn: [],
+          tempAssaultTurn: 0,
+          tempDeflectTurn: 0,
+          tempShieldTurn: 0,
+          tempShieldCombat: 0,
+          combatRole: 'none',
+        },
+      ];
+      localStorage.setItem('rf-save', JSON.stringify(save));
+    });
+
+    await page.reload();
+    await page.getByTestId('btn-continue').click();
+    await expect(page.getByTestId('battle-arena')).toBeVisible();
+
+    // Drag Hextech Ray from hand onto the arena -> auto-targets sole unit & resolves uncontested!
+    const hrCard = page.locator('[data-testid="player-hand"] .rf-card').first();
+    const hrBox = await hrCard.boundingBox();
+    const bf0Box = await page.getByTestId('battlefield-0').boundingBox();
+    expect(hrBox && bf0Box).toBeTruthy();
+
+    await page.mouse.move(hrBox!.x + hrBox!.width / 2, hrBox!.y + hrBox!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(bf0Box!.x + bf0Box!.width / 2, bf0Box!.y + bf0Box!.height / 2, { steps: 6 });
+    await page.mouse.up();
+
+    // 3-second click-to-skip beat appears with Hextech Ray orb & tendril
+    await expect(overlay).toBeVisible({ timeout: 3000 });
+    await expect(overlay).toHaveAttribute('data-chain-mode', 'beat');
+    await expect(page.getByTestId('chain-orb-0')).toHaveAttribute('aria-label', /1\..*Hextech Ray/);
+    await expect(page.getByTestId('spell-chain-tendrils').locator('.rf-chain-tendril-group')).toHaveCount(1);
+
+    // Click anywhere on skip backdrop dismisses the 3-second beat immediately!
+    await page.getByTestId('chain-beat-skip-backdrop').click({ position: { x: 160, y: 160 } });
+    await expect(overlay).toBeHidden();
+
+    expect(errors).toEqual([]);
+  });
 });

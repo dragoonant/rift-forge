@@ -2286,6 +2286,245 @@ export function triggerOnEndTurn(state: GameState, seat: Seat): void {
 }
 
 /**
+ * Core Rules 355.4 (Cast-Time Target Declaration):
+ * Declare targets for targeted spells BEFORE handing Chain priority to the opponent,
+ * so the LoR-style Spell Chain Orbs and animated target tendrils show locked targets immediately.
+ */
+export function declareSpellTargetsOnCast(state: GameState, item: ChainItem): void {
+  if (item.kind !== 'spell' || item.targetsDeclared) return;
+  const seat = item.controller;
+  const opp = opponentOf(seat);
+  const fromBf = item.fromHiddenBattlefield;
+  const bfUnits = state.units.filter((u) => isBattlefieldLoc(u.location));
+  const def = CARDS[item.sourceCardId];
+  const bonusDmg = state.players[seat].nextSpellBonusDamage;
+
+  const lockUnitsOrPrompt = (
+    pool: BoardUnit[],
+    min: number,
+    max: number,
+    prompt: string,
+    declaredResume: Record<string, unknown>
+  ): void => {
+    if (pool.length < min) {
+      item.targetsDeclared = true;
+      item.declaredResume = declaredResume;
+      return;
+    }
+    if (min === 1 && max === 1 && pool.length === 1) {
+      item.targetUids = [pool[0].uid];
+      item.targetLocations = [pool[0].location];
+      item.targetsDeclared = true;
+      item.awaitingTargets = false;
+      item.declaredResume = declaredResume;
+      return;
+    }
+    item.awaitingTargets = true;
+    requestChoice(state, {
+      kind: 'select_target',
+      seat,
+      sourceCardId: item.sourceCardId,
+      prompt,
+      min,
+      max: Math.min(max, pool.length),
+      options: unitOptions(state, pool),
+      resume: {
+        op: 'lock_chain_targets',
+        chainUid: item.uid,
+        targetKind: 'unit',
+        declaredResume,
+        sourceCardId: item.sourceCardId,
+      },
+    });
+  };
+
+  switch (item.effectId) {
+    // ---- COUNTERSPELLS (target another uncountered spell orb on the Chain!) ----
+    case 'ogn-045-298': // Defy: <= 4E, <= 1P
+    case 'ogn-064-298': // Wind Wall: any spell
+    case 'unl-190-219': // Lilting Lullaby: any spell + lock spells
+    case 'ven-152-166': { // Rebuttal: <= 4E
+      const spells = state.chain.filter((ci) => {
+        if (ci.uid === item.uid || ci.kind !== 'spell' || ci.countered) return false;
+        const d = CARDS[ci.sourceCardId];
+        if (!d) return false;
+        if (item.effectId === 'ogn-045-298') return d.energy <= 4 && d.power <= 1;
+        if (item.effectId === 'ven-152-166') return d.energy <= 4;
+        return true;
+      });
+      if (spells.length === 0) return;
+      const declaredResume = { op: 'counter_chain_item', sourceCardId: item.sourceCardId, lockSpells: item.effectId === 'unl-190-219' };
+      if (spells.length === 1) {
+        item.targetChainUid = spells[0].uid;
+        item.targetsDeclared = true;
+        item.awaitingTargets = false;
+        item.declaredResume = declaredResume;
+        return;
+      }
+      item.awaitingTargets = true;
+      requestChoice(state, {
+        kind: 'select_target',
+        seat,
+        sourceCardId: item.sourceCardId,
+        prompt: `${def?.fullName ?? 'Counter'} — Choose a spell on the Chain to counter`,
+        min: 1,
+        max: 1,
+        options: spells.map((ci) => ({
+          id: ci.uid,
+          label: CARDS[ci.sourceCardId]?.fullName ?? ci.label,
+          cardId: ci.sourceCardId,
+          uid: ci.uid,
+          zone: 'chain' as const,
+        })),
+        resume: {
+          op: 'lock_chain_targets',
+          chainUid: item.uid,
+          targetKind: 'chain',
+          declaredResume,
+          sourceCardId: item.sourceCardId,
+        },
+      });
+      return;
+    }
+
+    // ---- SINGLE & MULTI-TARGET UNIT SPELLS ----
+    case 'ogn-004-298': // Cleave
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Cleave — Choose a unit to gain Assault 3 this turn', { op: 'give_assault', amount: 3, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-005-298': // Disintegrate
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits, fromBf), 1, 1, 'Disintegrate — Choose a Battlefield unit to deal 3 damage (draw 1 if killed)', { op: 'dmg_unit', amount: 3, bonusDmg, drawOnKill: true, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-009-298': // Hextech Ray
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits, fromBf), 1, 1, 'Hextech Ray — Choose a Battlefield unit to deal 3 damage', { op: 'dmg_unit', amount: 3, bonusDmg, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-014-298': // Sky Splitter
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits, fromBf), 1, 1, 'Sky Splitter — Choose a Battlefield unit to deal 5 damage', { op: 'dmg_unit', amount: 5, bonusDmg, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-024-298': // Void Seeker
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits, fromBf), 1, 1, 'Void Seeker — Choose a Battlefield unit to deal 4 damage, then draw 1', { op: 'dmg_unit', amount: 4, bonusDmg, drawAfter: 1, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-029-298': // Falling Star (1st target locked on cast; 2nd resolves on chain)
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Falling Star (1/2) — Choose first unit to deal 3 damage', { op: 'multi_dmg', amount: 3, remaining: 2, bonusDmg, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-043-298': // Charm
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp), fromBf), 1, 1, 'Charm — Choose an enemy unit to move', { op: 'move_pick_dest', sourceCardId: item.sourceCardId });
+      return;
+    case 'ogn-046-298': // En Garde
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === seat), fromBf), 1, 1, 'En Garde — Choose a friendly unit (+1 Might, or +2 if alone)', { op: 'en_garde', sourceCardId: item.sourceCardId });
+      return;
+    case 'ogn-050-298': // Rune Prison
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Rune Prison — Choose a unit to stun', { op: 'stun_unit', sourceCardId: item.sourceCardId });
+      return;
+    case 'ogn-053-298': // Stand United
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === seat), fromBf), 1, 1, 'Stand United — Choose a friendly unit to buff (+1 extra Might on buffs this turn)', { op: 'buff_unit', standUnitedBonus: true, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-057-298': // Block
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Block — Choose a unit to gain Shield 3 and Tank this turn', { op: 'block_spell', sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-058-298': // Discipline
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Discipline — Choose a unit to gain +2 Might this turn, then draw 1', { op: 'mod_might', amount: 2, drawAfter: 1, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-085-298': // Falling Comet
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits, fromBf), 1, 1, 'Falling Comet — Choose a Battlefield unit to deal 6 damage', { op: 'dmg_unit', amount: 6, bonusDmg, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-093-298': // Smoke Screen
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Smoke Screen — Choose a unit to get -4 Might this turn (min 1)', { op: 'debuff_might', amount: 4, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-095-298': // Stupefy
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Stupefy — Choose a unit to get -1 Might (min 1), then draw 1', { op: 'debuff_might', amount: 1, drawAfter: 1, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-104-298': // Retreat
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === seat), fromBf), 1, 1, 'Retreat — Return a friendly unit to hand and channel 1 Rune exhausted', { op: 'retreat_unit', sourceCardId: item.sourceCardId });
+      return;
+    case 'ogn-105-298': // Singularity (up to 2)
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 0, 2, 'Singularity — Choose up to 2 units to deal 6 damage each', { op: 'dmg_units_all', amount: 6, bonusDmg, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-146-298': // Wallop
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Wallop — Choose a unit to ready', { op: 'ready_unit', sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-154-298': // Primal Strength
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Primal Strength — Choose a unit to gain +7 Might this turn', { op: 'mod_might', amount: 7, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-168-298': // Fight or Flight
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits.filter((u) => state.battlefields[locToBfIndex(u.location)!].cardId !== 'ogn-295-298'), fromBf), 1, 1, 'Fight or Flight — Choose a Battlefield unit to move to its Base', { op: 'move_to_base', sourceCardId: item.sourceCardId });
+      return;
+    case 'ogn-169-298': // Gust
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits.filter((u) => queryUnitMight(state, u) <= 3), fromBf), 1, 1, 'Gust — Choose a Battlefield unit (3 Might or less) to return to hand', { op: 'bounce_unit', sourceCardId: item.sourceCardId });
+      return;
+    case 'ogn-172-298': // Rebuke
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits, fromBf), 1, 1, 'Rebuke — Choose a Battlefield unit to return to hand', { op: 'bounce_unit', sourceCardId: item.sourceCardId });
+      return;
+    case 'ogn-173-298': // Ride the Wind
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === seat), fromBf), 1, 1, 'Ride the Wind — Choose a friendly unit to move and ready', { op: 'move_pick_dest', readyAfter: true, sourceCardId: item.sourceCardId });
+      return;
+    case 'ogn-206-298': // Back to Back (strictly 2 allies)
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === seat), fromBf), 2, 2, 'Back to Back — Choose 2 friendly units to gain +2 Might this turn', { op: 'mod_might_multi', amount: 2, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-207-298': // Call to Glory
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Call to Glory — Choose a unit to gain +3 Might this turn', { op: 'mod_might', amount: 3, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-213-298': // Hidden Blade
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits, fromBf), 1, 1, 'Hidden Blade — Choose a Battlefield unit to kill (its controller draws 2)', { op: 'hidden_blade', sourceCardId: item.sourceCardId });
+      return;
+    case 'ogn-229-298': // Vengeance
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Vengeance — Choose a unit to kill', { op: 'kill_unit_final', sourceCardId: item.sourceCardId, bySpell: true });
+      return;
+    case 'ogn-252-298': // Super Mega Death Rocket!
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, state.units, fromBf), 1, 1, 'Super Mega Death Rocket! — Choose a unit to deal 5 damage', { op: 'dmg_unit', amount: 5, bonusDmg, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogn-254-298': { // Noxian Guillotine
+      const legion = item.wasLegionActive ?? isLegionActive(state, seat);
+      lockUnitsOrPrompt(
+        filterTargetableUnits(state, seat, state.units, fromBf),
+        1,
+        1,
+        legion ? 'Noxian Guillotine (Legion!) — Choose a unit to kill immediately' : 'Noxian Guillotine — Choose a unit (dies next time it takes damage this turn)',
+        { op: 'guillotine', legion, sourceCardId: item.sourceCardId }
+      );
+      return;
+    }
+    case 'ogn-262-298': // Zenith Blade
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits.filter((u) => u.controller === opp), fromBf), 1, 1, 'Zenith Blade — Choose an enemy unit at a Battlefield to stun', { op: 'zenith_blade', sourceCardId: item.sourceCardId });
+      return;
+    case 'ogs-003-024': // Incinerate
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits, fromBf), 1, 1, 'Incinerate — Choose a Battlefield unit to deal 4 damage', { op: 'dmg_unit', amount: 4, bonusDmg, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'ogs-012-024': // Blast of Power
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits, fromBf), 1, 1, 'Blast of Power — Choose a Battlefield unit to deal 3 damage', { op: 'dmg_unit', amount: 3, bonusDmg, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    case 'unl-186-219': // Death from Below
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits.filter((u) => u.controller === opp), fromBf), 1, 1, 'Death from Below — Choose an enemy unit at a Battlefield to kill', { op: 'kill_unit_final', sourceCardId: item.sourceCardId, bySpell: true });
+      return;
+    case 'ven-146-166': { // Siphoning Strike
+      const dmg = state.players[seat].runes.length >= 7 ? 7 : 4;
+      lockUnitsOrPrompt(filterTargetableUnits(state, seat, bfUnits.filter((u) => u.controller === opp), fromBf), 1, 1, `Siphoning Strike — Choose an enemy Battlefield unit to deal ${dmg} damage`, { op: 'dmg_unit', amount: dmg, bonusDmg, channelOnKill: true, sourceCardId: item.sourceCardId, isSpell: true });
+      return;
+    }
+    case 'unl-198-219': { // Moonfall: pick enemy target for occupied BF (if 1 occupied BF)
+      const myBfs = state.battlefields.filter((b) => unitsAt(state, bfLoc(b.index), seat).length > 0);
+      if (myBfs.length === 1) {
+        const bfIdx = myBfs[0].index;
+        item.targetBattlefield = bfIdx;
+        const loc = bfLoc(bfIdx);
+        const outsideFoes = filterTargetableUnits(state, seat, state.units.filter((u) => u.controller === opp && u.location !== loc));
+        if (outsideFoes.length > 0) {
+          lockUnitsOrPrompt(
+            outsideFoes,
+            0,
+            1,
+            `Moonfall — Optionally move up to 1 enemy unit to ${CARDS[myBfs[0].cardId].fullName} (enemy units there get -2 Might)`,
+            { op: 'moonfall_pull', bfIdx, sourceCardId: item.sourceCardId }
+          );
+        }
+      }
+      return;
+    }
+    default:
+      return;
+  }
+}
+
+/**
  * Execute a Spell, Activated Ability, or Triggered Ability from the Chain.
  * May pause execution by setting `state.pendingChoice` (resumed via `resumePendingChoice`).
  */
@@ -2297,6 +2536,56 @@ export function resolveChainEffect(state: GameState, item: ChainItem): void {
   const isSpell = item.kind === 'spell';
   const bonusDmg = isSpell ? player.nextSpellBonusDamage : 0;
   if (isSpell && player.nextSpellBonusDamage > 0) player.nextSpellBonusDamage = 0;
+
+  // Core Rules 355.4: Execute directly against targets locked at cast time (fizzling cleanly if targets left board!)
+  if (item.targetsDeclared && item.declaredResume) {
+    const dr = { ...item.declaredResume };
+    if (dr.standUnitedBonus) {
+      player.buffBonusMightThisTurn += 1;
+    }
+    if (item.targetChainUid) {
+      const targetCi = state.chain.find((ci) => ci.uid === item.targetChainUid && !ci.countered);
+      if (targetCi) {
+        targetCi.countered = true;
+        if (dr.lockSpells) {
+          state.players[targetCi.controller].spellsLockedThisTurn = true;
+        }
+        logEvent(
+          state,
+          seat,
+          'SPELL_COUNTER',
+          `${CARDS[item.sourceCardId].fullName} countered ${CARDS[targetCi.sourceCardId].fullName}!`,
+          { sourceCardId: item.sourceCardId, targetCardId: targetCi.sourceCardId, targetChainUid: targetCi.uid }
+        );
+      }
+      return;
+    }
+    const stillLegal = item.targetUids.filter((uid) => Boolean(getUnit(state, uid)));
+    const drawAfter = Number(dr.drawAfter || 0);
+    if (stillLegal.length === 0 && dr.op !== 'moonfall_pull') {
+      if (drawAfter > 0) drawCards(state, seat, drawAfter, item.sourceCardId);
+      return;
+    }
+    if (typeof dr.bonusDmg === 'number') {
+      dr.bonusDmg = bonusDmg;
+    }
+    resumePendingChoice(
+      state,
+      {
+        id: `locked-${item.uid}`,
+        kind: 'select_target',
+        seat,
+        sourceCardId: item.sourceCardId,
+        prompt: item.label,
+        min: 0,
+        max: stillLegal.length,
+        options: [],
+        resume: dr,
+      },
+      stillLegal
+    );
+    return;
+  }
 
   const dealSpellDmg = (target: BoardUnit, dmg: number): boolean => {
     payDeflectIfNeeded(state, seat, target);
@@ -4299,6 +4588,7 @@ export function resumePendingChoice(
       let killed = false;
       if (u) killed = applyDmg(u, Number(r.amount || 0));
       if (r.drawOnKill && killed) drawCards(state, seat, 1, srcId);
+      if (r.channelOnKill && killed) channelRunes(state, seat, 1, true, srcId);
       if (r.drawAfter) drawCards(state, seat, Number(r.drawAfter), srcId);
       return;
     }
@@ -4844,6 +5134,36 @@ export function resumePendingChoice(
       if (donor && self && spendBuff(state, donor)) {
         buffUnit(state, self, srcId);
         readyUnit(state, self, srcId);
+      }
+      return;
+    }
+    case 'lock_chain_targets': {
+      const ci = state.chain.find((x) => x.uid === String(r.chainUid));
+      if (!ci) return;
+      const tKind = String(r.targetKind || 'unit');
+      if (tKind === 'chain') {
+        ci.targetChainUid = selectedIds[0];
+      } else if (tKind === 'bf') {
+        ci.targetBattlefield = (Number(selectedIds[0]) === 1 ? 1 : 0) as 0 | 1;
+      } else {
+        ci.targetUids = [...selectedIds];
+        ci.targetLocations = selectedIds
+          .map((uid) => getUnit(state, uid)?.location)
+          .filter((x): x is LocationId => Boolean(x));
+      }
+      ci.targetsDeclared = true;
+      ci.awaitingTargets = false;
+      ci.declaredResume = (r.declaredResume as Record<string, unknown> | undefined) ?? undefined;
+      for (const other of state.chain) {
+        if (other.uid !== ci.uid && other.sourceCardId === ci.sourceCardId && other.controller === ci.controller && !other.targetsDeclared && other.label.includes('(Repeat)')) {
+          other.targetUids = [...ci.targetUids];
+          other.targetLocations = ci.targetLocations ? [...ci.targetLocations] : undefined;
+          other.targetChainUid = ci.targetChainUid;
+          other.targetBattlefield = ci.targetBattlefield;
+          other.targetsDeclared = true;
+          other.awaitingTargets = false;
+          other.declaredResume = ci.declaredResume;
+        }
       }
       return;
     }

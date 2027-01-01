@@ -328,21 +328,53 @@ describe('Riftbound Core Rules 1:1 Fidelity', () => {
 
     const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'ray-1' });
     expect(s1.chain.length).toBe(1);
+    expect(s1.chain[0].targetUids).toEqual([foe.uid]); // Cast-time target locked before priority passes!
     expect(s1.chainPriority).toBe(1);
 
-    // P1 responds with Stupefy on top of Hextech Ray
+    // P1 responds with Stupefy on top of Hextech Ray -> declares Stupefy target while BOTH spells sit on the Chain!
     const s2 = apply(s1, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'st-1' });
-    // P0 has no Reactions -> Stupefy pops & asks P1 to choose a unit
     expect(s2.pendingChoice?.sourceCardId).toBe('ogn-095-298');
-    expect(s2.chain.length).toBe(1); // Hextech Ray is still waiting underneath!
+    expect(s2.chain.length).toBe(2);
 
-    // P1 finishes Stupefy's choice -> Hextech Ray MUST automatically resume instead of stalling!
+    // P1 locks Stupefy's target -> P0 has no Reactions -> Stupefy resolves AND Hextech Ray resolves against locked foe!
     const s3 = apply(s2, { type: 'CHOOSE', choiceId: s2.pendingChoice!.id, selectedIds: [ally.uid] });
+    expect(s3.pendingChoice).toBeNull();
     expect(s3.chain.length).toBe(0);
-    expect(s3.pendingChoice?.sourceCardId).toBe('ogn-009-298');
-    const s4 = apply(s3, { type: 'CHOOSE', choiceId: s3.pendingChoice!.id, selectedIds: [foe.uid] });
-    expect(s4.pendingChoice).toBeNull();
-    expect(s4.chain.length).toBe(0);
+    expect(s3.units.some((u) => u.uid === foe.uid)).toBe(false); // Hextech Ray killed locked target foe!
+  });
+
+  it('Core Rules 355.4: Cast-time targets lock onto ChainItem, Counterspells lock targetChainUid, and missing targets fizzle cleanly', () => {
+    const s0 = createGame({
+      seed: 1099,
+      p0DeckId: 'kaisa-void-arcana',
+      p1DeckId: 'ahri-spirit-control',
+      firstPlayer: 0,
+      skipMulligan: true,
+    });
+    s0.players[0].runePool.energy = 6;
+    s0.players[0].runePool.anyPower = 4;
+    s0.players[1].runePool.energy = 6;
+    s0.players[1].runePool.anyPower = 4;
+    const foe1 = deployUnitFromCard(s0, 1, { uid: 'f1', cardId: 'ogn-052-298', owner: 1, controller: 1 }, 'bf-0', false);
+    deployUnitFromCard(s0, 1, { uid: 'f2', cardId: 'ogn-052-298', owner: 1, controller: 1 }, 'bf-1', false);
+    s0.players[0].hand = [{ uid: 'ray-1', cardId: 'ogn-009-298', owner: 0, controller: 0 }]; // Hextech Ray (1E, 0P)
+    s0.players[1].hand = [{ uid: 'defy-1', cardId: 'ogn-045-298', owner: 1, controller: 1 }]; // Defy (Reaction counter!)
+
+    // P0 casts Hextech Ray with 2 BF units -> prompted to lock cast-time target first
+    const s1 = apply(s0, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'ray-1' });
+    expect(s1.chain.length).toBe(1);
+    expect(s1.pendingChoice?.sourceCardId).toBe('ogn-009-298');
+
+    // P0 locks Hextech Ray onto f1 -> priority passes to P1 with targetUids already visible!
+    const s2 = apply(s1, { type: 'CHOOSE', choiceId: s1.pendingChoice!.id, selectedIds: [foe1.uid] });
+    expect(s2.chain.length).toBe(1);
+    expect(s2.chain[0].targetUids).toEqual([foe1.uid]);
+    expect(s2.chainPriority).toBe(1);
+
+    // P1 casts Defy -> auto-locks targetChainUid onto Hextech Ray and counters it on resolution!
+    const s3 = apply(s2, { type: 'PLAY_CARD', sourceZone: 'hand', cardUid: 'defy-1' });
+    expect(s3.chain.length).toBe(0);
+    expect(s3.units.some((u) => u.uid === foe1.uid)).toBe(true); // Countered -> f1 survived!
   });
 
   it('P0-3: Temporary units killed in Beginning Phase lose Battlefield control BEFORE Hold Scoring (Core Rules 816.1.b + 323.5)', () => {
